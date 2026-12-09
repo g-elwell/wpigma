@@ -1,1 +1,1 @@
-WPigma v0.2.1 development build; WordPress Scripts canonical build pending CI.
+WPigma v0.2.2 development preview: visual design tokens, source layers and reset. Offline build; canonical build not verified.
