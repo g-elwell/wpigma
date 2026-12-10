@@ -16,12 +16,12 @@ try {
 		const title = document.createElement('h2'); title.textContent = config.title; meta.append(title);
 		const links = document.createElement('div'); links.className = 'links';
 		const href = '../iframe.html?id=' + encodeURIComponent(item.id) + '&viewMode=story';
-		const link = document.createElement('a'); link.href = href; link.textContent = 'Interactive preview'; links.append(link);
+		const link = document.createElement('a'); link.href = './view.html?id=' + encodeURIComponent(item.id); link.textContent = 'Interactive preview'; links.append(link);
 		const story = document.createElement('a'); story.href = '../?path=/story/' + encodeURIComponent(item.id); story.textContent = 'Storybook controls'; links.append(story);
 		const size = document.createElement('p'); size.textContent = config.width + ' × ' + config.height; links.append(size); meta.append(links);
 		const preview = document.createElement('div'); preview.className = 'preview';
 		const frame = document.createElement('iframe'); frame.src = href; frame.title = config.title; frame.loading = 'lazy'; frame.tabIndex = -1; frame.setAttribute('inert',''); frame.style.width = config.width + 'px'; frame.style.height = config.height + 'px'; preview.append(frame);
-		const zoom = document.createElement('a'); zoom.href = href; zoom.setAttribute('aria-label', 'Open ' + config.title); preview.append(zoom);
+		const zoom = document.createElement('a'); zoom.href = link.href; zoom.setAttribute('aria-label', 'Open ' + config.title); preview.append(zoom);
 		new ResizeObserver(([entry]) => { const scale = Math.min(1, entry.contentRect.width / config.width); frame.style.transform = 'scale(' + scale + ')'; preview.style.height = config.height * scale + 'px'; }).observe(preview);
 		card.append(meta, preview); root.append(card);
 	}

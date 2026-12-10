@@ -1,7 +1,7 @@
 import { useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
 import Inspector from '../src/inspector';
-import { writePath } from '../src/document';
+import { editDocument } from '../src/document';
 import { Brand, DraftStatus, DesignSystemNavigation, InspectorHeading, NavigationRow, ShellTools, MobileTabs, WorkspaceLayout } from '../src/ui';
 
 export default { title: 'Patterns/Workspace' };
@@ -11,7 +11,7 @@ const initial = { version: 3, settings: {}, styles: {} };
 
 function TokenInspector( { mode = 'tokens' } ) {
 	const [ document, setDocument ] = useState( initial );
-	return <><InspectorHeading title={ mode === 'tokens' ? 'Design tokens' : 'Global styles' } description="Active theme" /><Inspector mode={ mode } target={ [] } document={ document } base={ base } effective={ base } onChange={ ( path, next ) => setDocument( ( previous ) => writePath( previous, path, next ) ) } /></>;
+	return <><InspectorHeading title={ mode === 'tokens' ? 'Design tokens' : 'Global styles' } description="Active theme" /><Inspector mode={ mode } target={ [] } document={ document } base={ base } effective={ base } onChange={ ( path, next ) => setDocument( ( previous ) => editDocument( previous, path, next ) ) } /></>;
 }
 
 function Navigation( { selection, onSelect } ) {

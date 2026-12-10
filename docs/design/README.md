@@ -1,6 +1,6 @@
 # Design review
 
-Run `npm install` with Node 22, then `npm run design:dev` for Storybook at port 6006; open /review/ for the mobile-first gallery. The gallery discovers Storybook's story index automatically and uses design/public/manifest.json for intentional desktop/mobile viewport dimensions. Clicking a card opens the interactive story; it does not claim that the desktop editor itself is a mobile UI.
+Run `npm install` with Node 22, then `npm run design:dev` for Storybook at port 6006; open /review/ for the mobile-first gallery. The gallery discovers Storybook's story index automatically and uses design/public/manifest.json for intentional desktop/mobile viewport dimensions. Clicking a card opens a fixed-viewport interactive viewer with Fit and 100% zoom, plus a responsive preview link; it does not claim that the desktop editor itself is a mobile UI.
 
 For a static build run `npm run design:build` then `npm run design:serve`. Vercel builds the static site using vercel.json; the gallery is /review/ and Storybook is /. Git-linked previews deploy per branch when connected; use synthetic fixtures only, never authenticated site data, credentials or customer screenshots. Production is main.
 

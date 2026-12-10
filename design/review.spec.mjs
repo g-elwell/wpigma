@@ -36,3 +36,14 @@ test( 'mobile gallery exposes previews', async ( { page } ) => {
 	await expect( page.getByRole( 'link', { name: 'Interactive preview' } ) ).toHaveCount( manifest.length );
 	expect( await page.evaluate( () => document.documentElement.scrollWidth ) ).toBeLessThanOrEqual( 390 );
 } );
+
+test( 'desktop review keeps a desktop viewport on mobile', async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/review/view.html?id=patterns-workspace--desktop' );
+	const frame = page.locator( '#stage iframe' );
+	await expect( frame ).toBeVisible();
+	expect( await frame.evaluate( ( element ) => element.contentWindow.innerWidth ) ).toBe( 1440 );
+	await page.getByRole( 'button', { name: '100%' } ).click();
+	await expect( page.getByRole( 'button', { name: '100%' } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+	expect( await page.locator( '#viewport' ).evaluate( ( element ) => element.scrollWidth ) ).toBeGreaterThan( 390 );
+} );

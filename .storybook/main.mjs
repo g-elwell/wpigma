@@ -2,8 +2,8 @@ import { transformWithEsbuild } from 'vite';
 
 export default {
 	stories: [ '../design/**/*.stories.jsx' ],
-	addons: [ '@storybook/addon-essentials' ],
-	framework: { name: '@storybook/react-vite', options: {} },
+	addons: [ '@storybook/addon-docs' ],
+	framework: { name: '@storybook/react-vite', options: { reactDocgen: false } },
 	staticDirs: [ { from: '../design/public', to: '/review' } ],
 	async viteFinal( config ) {
 		// The production WordPress build accepts JSX in .js. Keep that convention.
