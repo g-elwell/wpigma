@@ -70,30 +70,53 @@ test( 'shared frame header and canvas toolbar are interactive', async ( { page }
 	await expect( page.locator( '.wpigma-preview-card' ) ).toHaveCount( 1 );
 } );
 
-test( 'design directions use identical fixtures with distinct chrome', async ( { page } ) => {
+
+test( 'Studio is the production design language, with isolated canvas content', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
-	const measures = [];
-	for ( const direction of [ 'current', 'precision', 'refined', 'studio' ] ) {
-		await page.goto( '/iframe.html?id=patterns-workspace--exploration-' + direction + '&viewMode=story' );
-		await expect( page.locator( '[data-direction="' + direction + '"]' ) ).toBeVisible();
-		await expect( page.locator( '.wpigma-preview-card' ) ).toHaveCount( 2 );
-		await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Global styles', exact: true } ) ).toBeVisible();
-		await expect( page.locator( '.wpigma-zoom' ) ).toContainText( '80%' );
-		measures.push( await page.locator( '.wpigma-app' ).evaluate( ( el ) => ( { canvas: getComputedStyle( el ).getPropertyValue( '--wpigma-canvas' ).trim(), height: getComputedStyle( el ).getPropertyValue( '--wpigma-control-height' ).trim(), text: el.querySelector( '.wpigma-story-page' ).textContent } ) ) );
-		await page.getByRole( 'button', { name: 'Design tokens', exact: true } ).click();
-		await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Design tokens', exact: true } ) ).toBeVisible();
-	}
-	expect( new Set( measures.map( ( item ) => item.canvas ) ).size ).toBe( 4 );
-	expect( measures[ 1 ].height ).toBe( '28px' );
-	expect( measures[ 2 ].height ).toBe( '34px' );
-	expect( new Set( measures.map( ( item ) => item.text ) ).size ).toBe( 1 );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	const left = page.locator( '.wpigma-left' );
+	const right = page.locator( '.wpigma-inspector' );
+	await expect( left ).toBeVisible();
+	await expect( right ).toBeVisible();
+	const measures = await page.locator( '.wpigma-layout' ).evaluate( ( el ) => {
+		const l = el.querySelector( '.wpigma-left' );
+		const r = el.querySelector( '.wpigma-inspector' );
+		const canvas = el.querySelector( '.wpigma-canvas' );
+		return { canvas: getComputedStyle( canvas ).backgroundColor, radius: getComputedStyle( l ).borderRadius, gutter: canvas.getBoundingClientRect().left - l.getBoundingClientRect().right, content: getComputedStyle( el.querySelector( '.wpigma-story-page' ) ).backgroundColor, control: getComputedStyle( l ).getPropertyValue( '--wpigma-control-height' ).trim(), right: r.getBoundingClientRect().width };
+	} );
+	expect( measures.canvas ).toBe( 'rgb(226, 227, 231)' );
+	expect( measures.radius ).toBe( '12px' );
+	expect( measures.gutter ).toBeGreaterThanOrEqual( 10 );
+	expect( measures.content ).toBe( 'rgb(250, 248, 241)' );
+	expect( measures.control ).toBe( '32px' );
+	await page.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	await expect( left ).toBeHidden();
+	await expect( right ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	await expect( left ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Design tokens', exact: true } ).click();
+	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
+	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
 } );
 
-test( 'mobile direction switcher links to the same fixed viewport', async ( { page } ) => {
+test( 'Studio mobile navigation preserves touch targets', async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
-	await page.goto( '/review/view.html?id=patterns-workspace--exploration-precision' );
-	await expect( page.getByRole( 'navigation', { name: 'Compare design directions' } ).getByRole( 'link', { name: 'Precision' } ) ).toHaveAttribute( 'aria-current', 'page' );
-	await page.getByRole( 'link', { name: 'Refined', exact: true } ).click();
-	await expect( page.frameLocator( '#stage iframe' ).locator( '[data-direction="refined"]' ) ).toBeVisible();
-	expect( await page.locator( '#stage iframe' ).evaluate( ( el ) => el.contentWindow.innerWidth ) ).toBe( 1440 );
+	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	await page.locator( '.wpigma-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	const row = page.getByRole( 'button', { name: 'Global styles', exact: true } );
+	await expect( row ).toBeVisible();
+	expect( ( await row.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	await row.click();
+	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Global styles', exact: true } ) ).toBeVisible();
+} );
+
+test( 'native dialog retains focus and can be dismissed', async ( { page } ) => {
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--overlays&viewMode=story' );
+	const trigger = page.getByRole( 'button', { name: 'Review publication' } );
+	await trigger.click();
+	await expect( page.getByRole( 'dialog' ) ).toBeVisible();
+	await expect( page.getByRole( 'button', { name: 'Publish live' } ) ).toBeDisabled();
+	await page.keyboard.press( 'Escape' );
+	await expect( page.getByRole( 'dialog' ) ).toBeHidden();
+	await expect( trigger ).toBeFocused();
 } );

@@ -4,6 +4,7 @@ import '../src/ui/foundations.css';
 import '../src/index.css';
 import '../src/shell.css';
 import '../src/tokens.css';
+import '../src/ui/studio.css';
 import './preview.css';
 
 export default {

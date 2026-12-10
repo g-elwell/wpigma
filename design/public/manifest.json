@@ -1,35 +1,10 @@
 [
   {
-    "id": "patterns-workspace--exploration-current",
-    "title": "Current design",
+    "id": "patterns-workspace--studio-properties",
+    "title": "Studio — properties workspace",
+    "description": "Selected design language, with the global styles inspector.",
     "width": 1440,
-    "height": 900,
-    "group": "explorations",
-    "description": "Existing production styling as a control."
-  },
-  {
-    "id": "patterns-workspace--exploration-precision",
-    "title": "Precision",
-    "width": 1440,
-    "height": 900,
-    "group": "explorations",
-    "description": "Compact, neutral, flat panels; maximum usable canvas."
-  },
-  {
-    "id": "patterns-workspace--exploration-refined",
-    "title": "Refined",
-    "width": 1440,
-    "height": 900,
-    "group": "explorations",
-    "description": "Warmer neutrals, larger controls, a more relaxed rhythm."
-  },
-  {
-    "id": "patterns-workspace--exploration-studio",
-    "title": "Studio",
-    "width": 1440,
-    "height": 900,
-    "group": "explorations",
-    "description": "Inset floating panels and layered surfaces."
+    "height": 900
   },
   {
     "id": "foundations-interface-tokens--tokens",
@@ -78,5 +53,11 @@
     "title": "Mobile workspace",
     "width": 390,
     "height": 844
+  },
+  {
+    "id": "foundations-interface-tokens--overlays",
+    "title": "Dialogs and feedback",
+    "width": 720,
+    "height": 620
   }
 ]

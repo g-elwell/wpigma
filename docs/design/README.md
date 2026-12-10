@@ -12,6 +12,8 @@ For exploratory design work, create distinct stories under an Explorations title
 
 The preview compiles all first-party JSX (including the Storybook decorator) with the automatic React runtime. Chromium and WebKit smoke tests cover every indexed story; a working gallery shell alone is not a passing preview. Shared frame headers and canvas toolbars are used in both production and review fixtures. Baselines are browser-specific under design/baselines/.
 
-## Design-language exploration
+## Studio iteration
 
-The gallery starts with four comparable 1440 × 900 workspaces: Current (the production control), Precision (compact neutral chrome), Refined (warmer and roomier), and Studio (inset panels). All use the same shared workspace fixture, 80% starting zoom and Global styles selection. Switch to Design tokens to review swatches, and click a token to review the portal. The mobile viewer links directly between directions. Experimental variables and rules live only in .storybook/preview.css and are not shipped in the plugin. Select a direction before moving its tokens into src/ui/foundations.css and consolidating production CSS. No exploratory screenshot is an approved regression baseline.
+Studio was selected from the comparative explorations. The standard stories now import the same Studio CSS and semantic foundations as WordPress; there is no separate experimental CSS. The earlier comparison deployment is retained as historical evidence. Review the two full workspace stories, token inspector, native controls and feedback/overlay story. Browser tests verify computed design tokens, frame isolation, collapse behaviour, mobile touch targets, dialog focus and every story rendering. Screenshot approval is still manual.
+
+Impeccable's upstream Operate, polish and craft-floor references informed this pass. The skill launcher and detector were not available in the remote editing environment, so this is a source-led refinement with Playwright evidence, not a completed Impeccable CLI audit. See PRODUCT.md and DESIGN.md for the committed visual world.

@@ -1,6 +1,22 @@
 import { Button } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
+const paths = {
+	palette: <><rect x="4" y="4" width="7" height="7" rx="1.2"/><rect x="13" y="4" width="7" height="7" rx="1.2"/><rect x="4" y="13" width="7" height="7" rx="1.2"/><rect x="13" y="13" width="7" height="7" rx="1.2"/></>,
+	styles: <><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2" fill="var(--wpigma-surface)"/><circle cx="15" cy="12" r="2" fill="var(--wpigma-surface)"/><circle cx="10" cy="17" r="2" fill="var(--wpigma-surface)"/></>,
+	settings: <><circle cx="12" cy="12" r="3"/><path d="m10 4-1 2-3 1-2 3 1 2-1 2 2 3 3 1 1 2h4l1-2 3-1 2-3-1-2 1-2-2-3-3-1-1-2z"/></>,
+	layers: <><path d="M4 5h16v14H4zM9 5v14"/></>,
+	inspector: <><path d="M4 5h16v14H4zM15 5v14"/></>,
+	plus: <path d="M12 5v14M5 12h14"/>,
+	minus: <path d="M5 12h14"/>,
+	swap: <path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/>,
+	more: <><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></>,
+};
+
+function ChromeIcon( { name } ) {
+	return <svg aria-hidden="true" focusable="false" className="wpigma-chrome-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{ paths[ name ] }</svg>;
+}
+
 export function Brand( { themeName } ) {
 	return <div className="wpigma-brand"><span className="wpigma-mark" aria-hidden="true">W</span><div><strong>WPigma</strong><small>{ themeName }</small></div></div>;
 }
@@ -14,10 +30,10 @@ export function NavigationRow( { active, onClick, children } ) {
 }
 
 export function DesignSystemNavigation( { selection, onSelect } ) {
-	const items = [ [ 'tokens', __( 'Design tokens', 'wpigma' ) ], [ 'global-styles', __( 'Global styles', 'wpigma' ) ], [ 'global-settings', __( 'Global settings', 'wpigma' ) ] ];
+	const items = [ [ 'tokens', __( 'Design tokens', 'wpigma' ), 'palette' ], [ 'global-styles', __( 'Global styles', 'wpigma' ), 'styles' ], [ 'global-settings', __( 'Global settings', 'wpigma' ), 'settings' ] ];
 	return <nav className="wpigma-design-system" aria-label={ __( 'Design system', 'wpigma' ) }>
 		<h2 className="wpigma-navigation-heading">{ __( 'Design system', 'wpigma' ) }</h2>
-		{ items.map( ( [ type, label ] ) => <NavigationRow key={ type } active={ selection.type === type } onClick={ () => onSelect( { type } ) }>{ label }</NavigationRow> ) }
+		{ items.map( ( [ type, label, icon ] ) => <NavigationRow key={ type } active={ selection.type === type } onClick={ () => onSelect( { type } ) }><ChromeIcon name={ icon } />{ label }</NavigationRow> ) }
 	</nav>;
 }
 
@@ -26,7 +42,7 @@ export function InspectorHeading( { title, description } ) {
 }
 
 export function ShellTools( { leftCollapsed, rightCollapsed, onToggleLeft, onToggleRight } ) {
-	return <div className="wpigma-shell-tools"><Button aria-pressed={ ! leftCollapsed } onClick={ onToggleLeft }>{ __( 'Layers', 'wpigma' ) }</Button><span className="wpigma-shell-spacer" /><Button aria-pressed={ ! rightCollapsed } onClick={ onToggleRight }>{ __( 'Inspector', 'wpigma' ) }</Button></div>;
+	return <div className="wpigma-shell-tools"><Button aria-pressed={ ! leftCollapsed } onClick={ onToggleLeft }><ChromeIcon name="layers" />{ __( 'Layers', 'wpigma' ) }</Button><span className="wpigma-shell-spacer" /><Button aria-pressed={ ! rightCollapsed } onClick={ onToggleRight }><ChromeIcon name="inspector" />{ __( 'Inspector', 'wpigma' ) }</Button></div>;
 }
 
 export function MobileTabs( { active, onChange } ) {
@@ -52,9 +68,9 @@ export function FrameHeader( { frame, onToggleRenderer, onConfigure, ...events }
 			<span className="wpigma-frame-name" title={ frame.name }>{ frame.name }</span>
 			<span className="wpigma-frame-size">{ frame.width } × { frame.height }</span>
 			<Button size="small" className="wpigma-renderer-toggle" disabled={ frame.source === 'url' } aria-label={ toggleLabel } title={ toggleLabel } onClick={ ( event ) => { event.stopPropagation(); onToggleRenderer(); } }>
-				{ editor ? __( 'Editor', 'wpigma' ) : __( 'Front end', 'wpigma' ) } <span aria-hidden="true">⇄</span>
+				{ editor ? __( 'Editor', 'wpigma' ) : __( 'Front end', 'wpigma' ) } <ChromeIcon name="swap" />
 			</Button>
-			<Button size="small" label={ __( 'Edit frame', 'wpigma' ) } onClick={ onConfigure }>⋯</Button>
+			<Button size="small" label={ __( 'Edit frame', 'wpigma' ) } onClick={ onConfigure }><ChromeIcon name="more" /></Button>
 		</header>
 	);
 }
@@ -62,15 +78,15 @@ export function FrameHeader( { frame, onToggleRenderer, onConfigure, ...events }
 export function CanvasToolbar( { canAdd, focus, zoom, hasSelection, onAdd, onModeChange, onZoomChange, onFit } ) {
 	return (
 		<div className="wpigma-floating-tools">
-			<Button variant="primary" disabled={ ! canAdd } onClick={ onAdd }>+ { __( 'Add frame', 'wpigma' ) }</Button>
+			<Button variant="primary" disabled={ ! canAdd } onClick={ onAdd }><ChromeIcon name="plus" /> { __( 'Add frame', 'wpigma' ) }</Button>
 			<div className="wpigma-segment">
 				<Button aria-pressed={ focus } className={ focus ? 'is-active' : '' } onClick={ () => onModeChange( 'focus' ) }>{ __( 'Focus', 'wpigma' ) }</Button>
 				<Button aria-pressed={ ! focus } className={ ! focus ? 'is-active' : '' } onClick={ () => onModeChange( 'canvas' ) }>{ __( 'Canvas', 'wpigma' ) }</Button>
 			</div>
 			{ ! focus && <div className="wpigma-segment wpigma-zoom">
-				<Button label={ __( 'Zoom out', 'wpigma' ) } disabled={ zoom <= 10 } onClick={ () => onZoomChange( zoom - 10 ) }>−</Button>
+				<Button label={ __( 'Zoom out', 'wpigma' ) } disabled={ zoom <= 10 } onClick={ () => onZoomChange( zoom - 10 ) }><ChromeIcon name="minus" /></Button>
 				<span>{ zoom }%</span>
-				<Button label={ __( 'Zoom in', 'wpigma' ) } disabled={ zoom >= 100 } onClick={ () => onZoomChange( zoom + 10 ) }>+</Button>
+				<Button label={ __( 'Zoom in', 'wpigma' ) } disabled={ zoom >= 100 } onClick={ () => onZoomChange( zoom + 10 ) }><ChromeIcon name="plus" /></Button>
 				<Button title={ __( 'Fit all frames (Shift + 1)', 'wpigma' ) } onClick={ () => onFit( false ) }>{ __( 'Fit', 'wpigma' ) }</Button>
 				<Button disabled={ ! hasSelection } title={ __( 'Fit selected frame (Shift + 2)', 'wpigma' ) } onClick={ () => onFit( true ) }>{ __( 'Fit selection', 'wpigma' ) }</Button>
 			</div> }

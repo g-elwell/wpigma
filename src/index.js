@@ -16,6 +16,7 @@ import { Brand, DraftStatus, DesignSystemNavigation, InspectorHeading, ShellTool
 import './ui/foundations.css';
 import './index.css';
 import './shell.css';
+import './ui/studio.css';
 
 const elements = [ 'button', 'link', 'heading', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'caption', 'cite' ];
 const fallbackStates = [ ':hover', ':focus', ':focus-visible', ':active', ':visited', ':link', ':any-link' ];
