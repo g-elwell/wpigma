@@ -2,6 +2,7 @@ import { Button, ColorPicker, SelectControl, TextControl, TextareaControl, Toggl
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import './tokens.css';
+import { PropertyRow, ChromeIcon } from './ui';
 import { isObject, readPath, updatePreset, removePreset, tokenRows, writeTokenList } from './document';
 
 const styleGroups = {
@@ -49,11 +50,22 @@ function Field( { name, path, document, effective, base, onChange, presets, sche
 	const complex = isObject( schemaType ) || Array.isArray( schemaType ) || isObject( value ) || Array.isArray( value ) || ( value === undefined && objectFields.has( name ) );
 	const displayed = typeof value === 'number' || typeof value === 'string' ? String( value ) : '';
 	const setValue = ( next ) => onChange( path, next );
-	return <div className={ 'wpigma-field ' + ( complex || isColor ? 'is-complex' : 'is-compact' ) }>
-		<div className="wpigma-field-heading"><strong>{ label( name ) }</strong><span className={ own === undefined ? 'wpigma-inherited' : 'wpigma-override' }>{ own === undefined ? __( 'Inherited / unset', 'wpigma' ) : __( 'Override', 'wpigma' ) }</span>{ own !== undefined && <Button size="small" variant="tertiary" onClick={ () => setValue( undefined ) }>{ __( 'Reset', 'wpigma' ) }</Button> }</div>
-		{ isBoolean ? <ToggleControl label={ label( name ) } checked={ Boolean( value ) } onChange={ setValue } /> : complex ? <JSONField key={ JSON.stringify( value ) } title={ label( name ) } value={ value } onChange={ setValue } /> : <TextControl label={ label( name ) } hideLabelFromVision value={ displayed } onChange={ ( next ) => setValue( next === '' ? undefined : next ) } /> }
-		{ isColor && <><div className="wpigma-color-tools"><Button variant="secondary" size="small" onClick={ () => setShowColor( ! showColor ) }>{ __( 'Pick colour', 'wpigma' ) }</Button>{ presets.length > 0 && <SelectControl label={ __( 'Colour token', 'wpigma' ) } hideLabelFromVision value="" options={ [ { label: __( 'Use token…', 'wpigma' ), value: '' }, ...presets.map( ( item ) => ( { label: item.name || item.slug, value: item.slug } ) ) ] } onChange={ ( slug ) => slug && setValue( 'var:preset|color|' + slug ) } /> }</div>{ showColor && <ColorPicker color={ /^#[a-f0-9]{3,8}$/i.test( displayed ) ? displayed : '#000000' } onChange={ setValue } enableAlpha /> }</> }
-	</div>;
+	let source = 'unset';
+	if ( own !== undefined ) { source = 'override'; }
+	else if ( value !== undefined ) { source = 'inherited'; }
+	const nameLabel = label( name );
+	let control;
+	if ( isBoolean ) {
+		control = <ToggleControl label={ nameLabel } hideLabelFromVision checked={ Boolean( value ) } onChange={ setValue } />;
+	} else if ( complex ) {
+		control = <details className="wpigma-property-complex"><summary>{ __( 'Edit value (JSON)', 'wpigma' ) }</summary><JSONField key={ JSON.stringify( value ) } title={ nameLabel } value={ value } onChange={ setValue } /></details>;
+	} else {
+		control = <div className={ isColor ? 'wpigma-colour-value' : undefined }>{ isColor && <span className="wpigma-property-swatch" aria-hidden="true" style={ { backgroundColor: /^#[a-f0-9]{3,8}$/i.test( displayed ) ? displayed : undefined } } /> }<TextControl label={ nameLabel } hideLabelFromVision value={ displayed } onChange={ ( next ) => setValue( next === '' ? undefined : next ) } /></div>;
+	}
+	return <PropertyRow name={ nameLabel } source={ source } onReset={ own === undefined ? undefined : () => setValue( undefined ) } wide={ complex || isColor }>
+		{ control }
+		{ isColor && <><div className="wpigma-color-tools"><Button variant="secondary" size="small" aria-expanded={ showColor } onClick={ () => setShowColor( ! showColor ) }>{ __( 'Pick colour', 'wpigma' ) }</Button>{ presets.length > 0 && <SelectControl label={ __( 'Colour token', 'wpigma' ) } hideLabelFromVision value="" options={ [ { label: __( 'Use token…', 'wpigma' ), value: '' }, ...presets.map( ( item ) => ( { label: item.name || item.slug, value: item.slug } ) ) ] } onChange={ ( slug ) => slug && setValue( 'var:preset|color|' + slug ) } /> }</div>{ showColor && <ColorPicker color={ /^#[a-f0-9]{3,8}$/i.test( displayed ) ? displayed : '#000000' } onChange={ setValue } enableAlpha /> }</> }
+	</PropertyRow>;
 }
 
 function presetList( data ) {
@@ -118,7 +130,7 @@ function Tokens( { type, document, base, onChange } ) {
 	const inherited = row?.layers.filter( ( layer ) => layer.origin !== 'custom' ).at( -1 );
 	const change = ( changes ) => save( updatePreset( list, item.slug, { ...item, ...changes } ) );
 	return <PanelBody title={ type.name } initialOpen={ type.field === 'color' }>
-		<p className="wpigma-muted">{ __( 'Select a token to edit its value or inspect its source.', 'wpigma' ) }</p>
+		<div className="wpigma-token-section-meta"><span>{ rows.length } { __( 'tokens', 'wpigma' ) }</span><span>{ __( 'Select to edit', 'wpigma' ) }</span></div>
 		<div className="wpigma-palette-grid wpigma-token-grid">{ rows.map( ( entry ) => <Button key={ entry.item.slug } className={ 'wpigma-palette-tile ' + ( selected === entry.item.slug ? 'is-selected' : '' ) } onClick={ ( event ) => { if ( selected === entry.item.slug ) { close(); } else { setAnchor( event.currentTarget ); setSelected( entry.item.slug ); } } } aria-pressed={ selected === entry.item.slug }><TokenPreview type={ type } item={ entry.item } /><span>{ entry.item.name || entry.item.slug }</span><small title={ displayToken( entry.item[ type.field ] ) }>{ displayToken( entry.item[ type.field ] ) }</small><small className="wpigma-token-origin">{ originLabel( entry.origin ) }</small></Button> ) }</div>
 		{ item && <TokenEditor { ...( narrow ? { title: __( 'Edit token', 'wpigma' ), onRequestClose: close, className: 'wpigma-token-sheet' } : { anchor, placement: 'left-start', onClose: close, className: 'wpigma-token-popover' } ) }><div className="wpigma-token wpigma-token-detail">
 			<div className="wpigma-token-title"><strong>{ item.name || item.slug }</strong><code>{ item.slug }</code><Button className="wpigma-token-close" label={ __( 'Close token editor', 'wpigma' ) } onClick={ close }>×</Button></div>
@@ -128,8 +140,8 @@ function Tokens( { type, document, base, onChange } ) {
 			<div className="wpigma-token-layers"><strong>{ __( 'Source layers', 'wpigma' ) }</strong>{ [ ...row.layers ].reverse().map( ( layer ) => <div key={ layer.origin }><span>{ originLabel( layer.origin ) }{ layer.origin === row.origin ? ' · ' + __( 'Current', 'wpigma' ) : '' }</span><code>{ displayToken( layer.item[ type.field ] ) }</code></div> ) }</div>
 			{ row.origin === 'custom' && <Button variant="secondary" isDestructive={ ! inherited } onClick={ () => { save( removePreset( list, item.slug ) ); if ( ! inherited ) { close(); } } }>{ inherited ? __( 'Reset to inherited value', 'wpigma' ) : __( 'Remove token', 'wpigma' ) }</Button> }
 		</div></TokenEditor> }
-		<TextControl label={ __( 'New preset slug', 'wpigma' ) } value={ slug } onChange={ setSlug } />
-		<Button variant="secondary" onClick={ ( event ) => { try { if ( rows.some( ( entry ) => entry.item.slug === slug ) ) { throw new Error( __( 'This slug already exists.', 'wpigma' ) ); } save( updatePreset( list, slug, { name: slug, [ type.field ]: type.initial } ) ); setAnchor( event.currentTarget ); setSelected( slug ); setSlug( '' ); setError( '' ); } catch ( e ) { setError( e.message ); } } }>{ __( 'Add token', 'wpigma' ) }</Button>
+		<div className="wpigma-token-create"><TextControl label={ __( 'New preset slug', 'wpigma' ) } value={ slug } onChange={ setSlug } />
+		<Button variant="secondary" disabled={ ! slug.trim() } onClick={ ( event ) => { try { if ( rows.some( ( entry ) => entry.item.slug === slug ) ) { throw new Error( __( 'This slug already exists.', 'wpigma' ) ); } save( updatePreset( list, slug, { name: slug, [ type.field ]: type.initial } ) ); setAnchor( event.currentTarget ); setSelected( slug ); setSlug( '' ); setError( '' ); } catch ( e ) { setError( e.message ); } } }><ChromeIcon name="plus" />{ __( 'Add token', 'wpigma' ) }</Button></div>
 		{ error && <Notice status="error" isDismissible={ false }>{ error }</Notice> }
 	</PanelBody>;
 }

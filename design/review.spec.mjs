@@ -120,3 +120,31 @@ test( 'native dialog retains focus and can be dismissed', async ( { page } ) => 
 	await expect( page.getByRole( 'dialog' ) ).toBeHidden();
 	await expect( trigger ).toBeFocused();
 } );
+
+test( 'shared layer disclosure preserves selection and nested block opens inspector', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	const nav = page.locator( '.wpigma-left' );
+	const frame = nav.locator( '.wpigma-frame-layer' ).first();
+	await frame.getByRole( 'button', { name: 'Collapse frame' } ).click();
+	await expect( frame.getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
+	await expect( nav.getByRole( 'button', { name: 'Global styles', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+	await frame.getByRole( 'button', { name: 'Expand frame' } ).click();
+	const heading = frame.getByRole( 'button', { name: 'Heading', exact: true } );
+	await heading.click();
+	await expect( heading ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Heading', exact: true } ) ).toBeVisible();
+} );
+test( 'property source distinguishes unset, inherited and override and can reset', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	const inspector = page.locator( '.wpigma-inspector' );
+	const size = inspector.locator( '.wpigma-field' ).filter( { has: page.getByText( 'Font size', { exact: true } ) } ).first();
+	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Inherited' );
+	await size.getByRole( 'textbox' ).fill( '24px' );
+	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Override' );
+	await size.getByRole( 'button', { name: 'Reset: Font size' } ).click();
+	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Inherited' );
+	await expect( size.getByRole( 'textbox' ) ).toHaveValue( '16px' );
+	await expect( inspector.locator( '.wpigma-property-source.is-unset' ).first() ).toBeVisible();
+} );

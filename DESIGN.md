@@ -40,3 +40,7 @@ Capture and annotate specific external references under docs/design/references b
 6. Test functional changes in actual WordPress as well. A fixture layout is not evidence of native rendering parity.
 
 See [review tooling](docs/design/README.md).
+
+### Navigation and properties
+
+Use the shared LayerRow and FrameSection for hierarchical navigation. Disclosure and selection are distinct native buttons; icons and indentation communicate hierarchy without decorative colour. PropertyRow separates the readable property label and explicit source (Inherited, Not set, Override) from the value. Reset is a labelled contextual action; complex JSON editing is progressively disclosed. Colour controls display a literal swatch only for literal hex colours; token references remain textual to avoid misrepresenting the resolved value. Maintain keyboard and touch accessibility.

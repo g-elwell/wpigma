@@ -1,4 +1,4 @@
-import { FrameHeader, CanvasToolbar } from './ui';
+import { FrameHeader, CanvasToolbar, LayerRow, FrameSection } from './ui';
 import { useState, useEffect, useMemo, useRef } from '@wordpress/element';
 import { Button, Modal, SelectControl, TextControl, Spinner, Notice, SlotFillProvider } from '@wordpress/components';
 import { useSelect, useDispatch } from '@wordpress/data';
@@ -206,10 +206,8 @@ function BlockLayer( { block, path, frameId, selection, blockTypes, onInspect } 
 	const containsSelection = inFrame && isPathAncestor( path, selection.blockPath );
 	useEffect( () => { if ( containsSelection ) { setExpanded( true ); } }, [ containsSelection ] );
 	const name = blockTypes.find( ( item ) => item.name === block.name )?.title || block.name;
-	return <li><div className={ 'wpigma-layer-row' + ( active ? ' is-active' : '' ) }>
-		{ hasChildren ? <Button className="wpigma-layer-toggle" label={ expanded ? __( 'Collapse block', 'wpigma' ) : __( 'Expand block', 'wpigma' ) } aria-expanded={ expanded } onClick={ () => setExpanded( ! expanded ) }>{ expanded ? '▾' : '▸' }</Button> : <span className="wpigma-layer-indent" aria-hidden="true" /> }
-		<Button className="wpigma-layer-name" aria-pressed={ active } onClick={ () => onInspect( frameId, block.name, '', path ) }><span aria-hidden="true">▫</span> { name }</Button>
-	</div>{ hasChildren && expanded && <BlockLayers blocks={ block.innerBlocks } parentPath={ path } frameId={ frameId } selection={ selection } blockTypes={ blockTypes } onInspect={ onInspect } /> }</li>;
+	const icons = { 'core/heading': 'text', 'core/paragraph': 'text', 'core/image': 'image', 'core/group': 'group', 'core/columns': 'group', 'core/column': 'group' };
+	return <li><LayerRow name={ name } icon={ icons[ block.name ] || 'block' } active={ active } containsSelection={ containsSelection } expanded={ expanded } onToggle={ hasChildren ? () => setExpanded( ! expanded ) : undefined } onSelect={ () => onInspect( frameId, block.name, '', path ) } />{ hasChildren && expanded && <BlockLayers blocks={ block.innerBlocks } parentPath={ path } frameId={ frameId } selection={ selection } blockTypes={ blockTypes } onInspect={ onInspect } /> }</li>;
 }
 function BlockLayers( { blocks, parentPath = [], frameId, selection, blockTypes, onInspect } ) {
 	return <ul className="wpigma-layer-tree">{ blocks.map( ( block, index ) => <BlockLayer key={ index + ':' + block.name } block={ block } path={ [ ...parentPath, index ] } frameId={ frameId } selection={ selection } blockTypes={ blockTypes } onInspect={ onInspect } /> ) }</ul>;
@@ -220,10 +218,7 @@ function FrameLayer( { frame, selection, data, home, blockTypes, onSelect, onIns
 	const active = selection.type === 'frame' && selection.frameId === frame.id;
 	const containsSelection = selection.type === 'block' && selection.frameId === frame.id;
 	useEffect( () => { if ( containsSelection ) { setExpanded( true ); } }, [ containsSelection ] );
-	return <div className="wpigma-frame-layer"><div className={ 'wpigma-layer-row' + ( active ? ' is-active' : '' ) }>
-		<Button className="wpigma-layer-toggle" label={ expanded ? __( 'Collapse frame', 'wpigma' ) : __( 'Expand frame', 'wpigma' ) } aria-expanded={ expanded } onClick={ () => setExpanded( ! expanded ) }>{ expanded ? '▾' : '▸' }</Button>
-		<Button className="wpigma-layer-name" aria-pressed={ active } onClick={ () => onSelect( frame.id ) }><span aria-hidden="true">▣</span> { frame.name }</Button>
-	</div>{ expanded && ( source.blocks.length ? <BlockLayers blocks={ source.blocks } frameId={ frame.id } selection={ selection } blockTypes={ blockTypes } onInspect={ onInspect } /> : <p className="wpigma-layer-empty">{ __( 'No block structure available for this preview.', 'wpigma' ) }</p> ) }</div>;
+	return <div className="wpigma-frame-layer"><LayerRow name={ frame.name } icon="frame" kind="frame" active={ active } containsSelection={ containsSelection } expanded={ expanded } onToggle={ () => setExpanded( ! expanded ) } onSelect={ () => onSelect( frame.id ) } />{ expanded && ( source.blocks.length ? <BlockLayers blocks={ source.blocks } frameId={ frame.id } selection={ selection } blockTypes={ blockTypes } onInspect={ onInspect } /> : <p className="wpigma-layer-empty">{ __( 'No block structure available for this preview.', 'wpigma' ) }</p> ) }</div>;
 }
 export function FrameNavigator( { editor, bootstrap, blockTypes, selection, onRequest, onFrameSelect, onInspect } ) {
 	const canvas = useSelect( ( select ) => select( canvasStore ).getCanvas( editor.id ), [ editor.id ] );
@@ -231,11 +226,10 @@ export function FrameNavigator( { editor, bootstrap, blockTypes, selection, onRe
 	const content = useContent();
 	const data = useMemo( () => getContent( content ), [ content.posts, content.pages, content.templates, content.parts, content.patterns, content.savedPatterns ] );
 	const activate = ( id ) => { if ( id !== canvas?.active ) { change( editor.id, { type: 'select', id } ); } };
-	return <section className="wpigma-frame-navigator" aria-label={ __( 'Frames', 'wpigma' ) }>
-		<div className="wpigma-section-row"><h2 className="wpigma-navigation-heading">{ __( 'Frames', 'wpigma' ) }</h2><Button className="wpigma-add-frame" variant="secondary" disabled={ ! canvas || canvas.frames.length >= MAX_FRAMES } onClick={ () => onRequest( { type: 'add' } ) }>+ { __( 'Add new', 'wpigma' ) }</Button></div>
+	return <FrameSection count={ canvas?.frames.length } canAdd={ !! canvas && canvas.frames.length < MAX_FRAMES } onAdd={ () => onRequest( { type: 'add' } ) }>
 		{ canvas?.frames.map( ( frame ) => <FrameLayer key={ frame.id } frame={ frame } selection={ selection } data={ data } home={ bootstrap.home } blockTypes={ blockTypes } onSelect={ ( id ) => { activate( id ); onFrameSelect( id ); } } onInspect={ ( id, name, element, path ) => { activate( id ); onInspect( id, name, element, path ); } } /> ) }
 		{ ! canvas?.frames.length && <p className="wpigma-layer-empty">{ canvas ? __( 'Add a preview frame to begin.', 'wpigma' ) : __( 'Loading frames…', 'wpigma' ) }</p> }
-	</section>;
+	</FrameSection>;
 }
 export function FrameInspector( { editor, frameId: selectedId, onRequest, onClear, onSelect } ) {
 	const canvas = useSelect( ( select ) => select( canvasStore ).getCanvas( editor.id ), [ editor.id ] );

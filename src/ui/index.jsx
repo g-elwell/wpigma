@@ -10,10 +10,18 @@ const paths = {
 	plus: <path d="M12 5v14M5 12h14"/>,
 	minus: <path d="M5 12h14"/>,
 	swap: <path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/>,
+	chevronDown: <path d="m6 9 6 6 6-6" />,
+	chevronRight: <path d="m9 6 6 6-6 6" />,
+	frame: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></>,
+	block: <rect x="6" y="6" width="12" height="12" rx="2" />,
+	text: <path d="M5 5h14M12 5v14M8 19h8" />,
+	image: <><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m3 17 5-5 4 4 4-6 5 7"/></>,
+	group: <><rect x="3" y="3" width="18" height="18" rx="2" strokeDasharray="3 3"/><rect x="8" y="8" width="8" height="8" rx="1"/></>,
+	reset: <path d="M4 11a8 8 0 1 1 2 6M4 5v6h6" />,
 	more: <><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></>,
 };
 
-function ChromeIcon( { name } ) {
+export function ChromeIcon( { name } ) {
 	return <svg aria-hidden="true" focusable="false" className="wpigma-chrome-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{ paths[ name ] }</svg>;
 }
 
@@ -35,6 +43,37 @@ export function DesignSystemNavigation( { selection, onSelect } ) {
 		<h2 className="wpigma-navigation-heading">{ __( 'Design system', 'wpigma' ) }</h2>
 		{ items.map( ( [ type, label, icon ] ) => <NavigationRow key={ type } active={ selection.type === type } onClick={ () => onSelect( { type } ) }><ChromeIcon name={ icon } />{ label }</NavigationRow> ) }
 	</nav>;
+}
+
+/** Shared two-action hierarchy row. The disclosure and selection are separate
+ * native buttons: expanding a frame never changes the selected style target. */
+export function LayerRow( { active, expanded, onToggle, onSelect, name, icon = 'block', kind = 'block', containsSelection = false } ) {
+	const isFrame = kind === 'frame';
+	const collapseLabel = isFrame ? __( 'Collapse frame', 'wpigma' ) : __( 'Collapse block', 'wpigma' );
+	const expandLabel = isFrame ? __( 'Expand frame', 'wpigma' ) : __( 'Expand block', 'wpigma' );
+	return <div className={ 'wpigma-layer-row' + ( active ? ' is-active' : '' ) + ( containsSelection ? ' contains-selection' : '' ) }>
+		{ onToggle ? <Button className="wpigma-layer-toggle" label={ expanded ? collapseLabel : expandLabel } aria-expanded={ expanded } onClick={ onToggle }><ChromeIcon name={ expanded ? 'chevronDown' : 'chevronRight' } /></Button> : <span className="wpigma-layer-indent" aria-hidden="true" /> }
+		<Button className="wpigma-layer-name" aria-pressed={ !! active } onClick={ onSelect } title={ name }><ChromeIcon name={ icon } /><span className="wpigma-layer-label">{ name }</span></Button>
+	</div>;
+}
+
+export function FrameSection( { count, canAdd, onAdd, children } ) {
+	return <section className="wpigma-frame-navigator" aria-label={ __( 'Frames', 'wpigma' ) }>
+		<div className="wpigma-section-row"><h2 className="wpigma-navigation-heading">{ __( 'Frames', 'wpigma' ) } { Number.isInteger( count ) && <span className="wpigma-section-count">{ count }</span> }</h2><Button className="wpigma-add-frame" variant="tertiary" label={ __( 'Add frame', 'wpigma' ) } disabled={ ! canAdd } onClick={ onAdd }><ChromeIcon name="plus" /></Button></div>
+		{ children }
+	</section>;
+}
+
+/** Source and reset affordance are consistent for every inspector property. */
+export function PropertyRow( { name, source, onReset, wide = false, children } ) {
+	const sourceLabel = { inherited: __( 'Inherited', 'wpigma' ), unset: __( 'Not set', 'wpigma' ), override: __( 'Override', 'wpigma' ) }[ source ];
+	return <div className={ 'wpigma-field ' + ( wide ? 'is-complex' : 'is-compact' ) }>
+		<div className="wpigma-field-heading">
+			<div className="wpigma-property-label"><strong>{ name }</strong><span className={ 'wpigma-property-source is-' + source }>{ sourceLabel }</span></div>
+			{ onReset && <Button className="wpigma-property-reset" variant="tertiary" label={ __( 'Reset', 'wpigma' ) + ': ' + name } onClick={ onReset }><ChromeIcon name="reset" /></Button> }
+		</div>
+		<div className="wpigma-property-control">{ children }</div>
+	</div>;
 }
 
 export function InspectorHeading( { title, description } ) {
