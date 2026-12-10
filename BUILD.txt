@@ -1,1 +1,1 @@
-WPigma v0.2.2 development preview: visual design tokens, source layers and reset. Offline build; canonical build not verified.
+Canonical WordPress Scripts build from 32a0289782a602328743eb8ad0b75f7ae05b714f
