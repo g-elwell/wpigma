@@ -1,0 +1,32 @@
+<?php
+// Offline unit smoke test; intentionally does not load or simulate WordPress rendering.
+class WP_Error {
+	public function __construct( public $code, public $message, public $data ) {}
+}
+class WP_Theme_JSON { const LATEST_SCHEMA = 3; }
+function __( $text, $domain = '' ) { return $text; }
+function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
+function wp_parse_url( $url ) { return parse_url( $url ); }
+function home_url( $path ) { return 'https://example.test' . $path; }
+function remove_query_arg( $name, $url ) { return $url; }
+require __DIR__ . '/../inc/designs.php';
+require __DIR__ . '/../inc/preview.php';
+function check( $value, $message ) { if ( ! $value ) { throw new RuntimeException( $message ); } echo "PASS: $message\n"; }
+$valid = '{"version":3,"settings":{},"styles":{"unknown":{"value":1}}}';
+check( is_object( WPigma\parse_document( $valid ) ) && ! ( WPigma\parse_document( $valid ) instanceof WP_Error ), 'Valid user layer accepted' );
+check( WPigma\parse_document( '{"version":3,"settings":[],"styles":{}}' ) instanceof WP_Error, 'Invalid object shape rejected' );
+check( WPigma\parse_document( '{"version":2,"settings":{},"styles":{}}' ) instanceof WP_Error, 'Older schema rejected rather than silently modified' );
+check( WPigma\parse_document( '{"version":3,"settings":{},"styles":{"css":"</style><script>"}}' ) instanceof WP_Error, 'Style-tag escape rejected' );
+check( WPigma\parse_document( str_repeat( 'a', 1048577 ) ) instanceof WP_Error, 'Oversized document rejected' );
+check( is_string( WPigma\preview_url( 'https://example.test/article/' ) ), 'Same-site public URL accepted' );
+foreach ( array( 'https://other.test/article/', 'https://example.test/wp-admin/', 'https://example.test/wp-json/wp/v2/posts', 'https://example.test/?rest_route=/wp/v2/posts', 'https://example.test/?action=delete', 'https://example.test/%2e%2e/wp-admin/', 'https://user@example.test/article/', 'http://example.test/article/' ) as $url ) {
+	check( WPigma\preview_url( $url ) instanceof WP_Error, 'Rejected ' . $url );
+}
+require __DIR__ . '/../inc/canvas.php';
+$frame = array( 'id' => 'one', 'source' => 'composition', 'renderer' => 'editor', 'width' => 390, 'height' => 844, 'x' => 32, 'y' => 32, 'name' => 'Example', 'block' => '', 'record' => '', 'post' => '', 'url' => '', 'markup' => '<!-- wp:paragraph /-->' );
+$canvas = array( 'version' => 1, 'mode' => 'canvas', 'zoom' => 50, 'active' => 'one', 'frames' => array( $frame ) );
+check( WPigma\validate_canvas( $canvas ) === $canvas, 'Canvas round trip preserves composition markup and viewport' );
+check( WPigma\validate_canvas( array_replace( $canvas, array( 'frames' => array( $frame, $frame ) ) ) ) instanceof WP_Error, 'Duplicate frame IDs rejected' );
+check( WPigma\validate_canvas( array_replace( $canvas, array( 'frames' => array( array_replace( $frame, array( 'width' => 20000 ) ) ) ) ) ) instanceof WP_Error, 'Excessive viewport dimensions rejected' );
+check( WPigma\validate_canvas( array_replace( $canvas, array( 'active' => 'missing' ) ) ) instanceof WP_Error, 'Missing active frame rejected' );
+check( WPigma\validate_canvas( array_replace( $canvas, array( 'frames' => array(), 'active' => '' ) ) ) === array_replace( $canvas, array( 'frames' => array(), 'active' => '' ) ), 'Empty canvas accepted' );

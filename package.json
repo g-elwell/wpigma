@@ -1,0 +1,33 @@
+{
+  "name": "wpigma",
+  "version": "0.2.0",
+  "description": "A visual design workspace for WordPress block themes.",
+  "private": true,
+  "license": "GPL-2.0-or-later",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "wp-scripts start",
+    "build": "wp-scripts build",
+    "format": "wp-scripts format",
+    "lint:js": "wp-scripts lint-js src",
+    "lint:css": "wp-scripts lint-style src",
+    "test:unit": "node --test tests/*.test.cjs",
+    "plugin-zip": "wp-scripts plugin-zip",
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop"
+  },
+  "dependencies": {
+    "@wordpress/api-fetch": "wp-7.1",
+    "@wordpress/block-editor": "wp-7.1",
+    "@wordpress/block-library": "wp-7.1",
+    "@wordpress/blocks": "wp-7.1",
+    "@wordpress/components": "wp-7.1",
+    "@wordpress/core-data": "wp-7.1",
+    "@wordpress/data": "wp-7.1",
+    "@wordpress/dom-ready": "wp-7.1",
+    "@wordpress/element": "wp-7.1",
+    "@wordpress/i18n": "wp-7.1"
+  },
+  "devDependencies": { "@wordpress/scripts": "latest", "@wordpress/env": "latest" },
+  "files": [ "plugin.php", "inc", "build", "LICENSE.txt", "readme.txt" ]
+}

@@ -1,0 +1,54 @@
+const { test } = require( 'node:test' );
+const assert = require( 'node:assert/strict' );
+const { readFileSync } = require( 'node:fs' );
+const { join } = require( 'node:path' );
+const modulePromise = import( 'data:text/javascript;base64,' + readFileSync( join( __dirname, '../src/document.js' ) ).toString( 'base64' ) );
+const doc = () => ( { version: 3, settings: {}, styles: { typography: { lineHeight: '1.5' }, future: { untouched: true } } } );
+test( 'changes only the requested override, preserving unknown properties', async () => {
+	const { editDocument } = await modulePromise;
+	const original = doc();
+	const next = editDocument( original, [ 'styles', 'typography', 'fontSize' ], '20px' );
+	assert.deepEqual( next.styles.typography, { lineHeight: '1.5', fontSize: '20px' } );
+	assert.equal( original.styles.typography.fontSize, undefined );
+	assert.equal( next.styles.future, original.styles.future );
+} );
+test( 'reset removes override and prunes empty paths', async () => {
+	const { editDocument } = await modulePromise;
+	const initial = { version: 3, settings: {}, styles: { blocks: { 'core/button': { color: { text: '#fff' } } } } };
+	assert.deepEqual( editDocument( initial, [ 'styles', 'blocks', 'core/button', 'color', 'text' ], undefined ), { version: 3, settings: {}, styles: {} } );
+} );
+test( 'array replacement never merges by index', async () => {
+	const { editDocument } = await modulePromise;
+	const initial = { version: 3, settings: { color: { palette: [ { slug: 'a' }, { slug: 'b' } ] } }, styles: {} };
+	assert.deepEqual( editDocument( initial, [ 'settings', 'color', 'palette' ], [ { slug: 'b' } ] ).settings.color.palette, [ { slug: 'b' } ] );
+} );
+test( 'preset changes identify entries by slug, not array index', async () => {
+	const { updatePreset, removePreset } = await modulePromise;
+	const initial = [ { slug: 'a', color: 'red' }, { slug: 'b', color: 'blue', custom: true } ];
+	assert.deepEqual( updatePreset( initial, 'b', { color: 'green' } ), [ { slug: 'a', color: 'red' }, { slug: 'b', color: 'green', custom: true } ] );
+	assert.deepEqual( removePreset( initial, 'a' ), [ initial[ 1 ] ] );
+	assert.throws( () => updatePreset( initial, 'Bad Slug', {} ) );
+} );
+test( 'JSON round trip and stable equality preserve object and array shapes', async () => {
+	const { parseDocument, stableJSON } = await modulePromise;
+	assert.deepEqual( parseDocument( JSON.stringify( doc() ), 3 ), doc() );
+	assert.equal( stableJSON( { a: 1, b: 2 } ), stableJSON( { b: 2, a: 1 } ) );
+	assert.notEqual( stableJSON( [] ), stableJSON( {} ) );
+	assert.throws( () => parseDocument( '{"version":2,"styles":{},"settings":{}}', 3 ) );
+	assert.throws( () => parseDocument( '{"version":3,"styles":[],"settings":{}}', 3 ) );
+} );
+test( 'literal block names and custom keys work; unsafe paths are rejected', async () => {
+	const { editDocument, readPath } = await modulePromise;
+	const next = editDocument( doc(), [ 'settings', 'custom', 'key.with.dots' ], 0 );
+	assert.equal( readPath( next, [ 'settings', 'custom', 'key.with.dots' ] ), 0 );
+	assert.throws( () => editDocument( doc(), [ 'styles', '__proto__', 'polluted' ], true ) );
+	assert.equal( {}.polluted, undefined );
+} );
+test( 'new draft uses live revision and has no native post ID', async () => {
+	const { fromRecord, dirty } = await modulePromise;
+	const editor = fromRecord( { id: 42, revision: 'live-hash', document: JSON.stringify( doc() ) }, 'Draft A' );
+	assert.equal( editor.id, 0 );
+	assert.equal( editor.baseRevision, 'live-hash' );
+	assert.equal( dirty( editor ), false );
+	assert.equal( dirty( { ...editor, name: 'Draft B' } ), true );
+} );

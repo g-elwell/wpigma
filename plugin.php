@@ -1,0 +1,33 @@
+<?php
+/**
+ * Plugin Name: WPigma
+ * Description: A visual design workspace for WordPress block themes.
+ * Version: 0.2.0
+ * Requires at least: 7.1
+ * Requires PHP: 8.0
+ * License: GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain: wpigma
+ *
+ * @package wpigma
+ */
+
+namespace WPigma;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'WPIGMA_FILE', __FILE__ );
+require_once __DIR__ . '/inc/designs.php';
+require_once __DIR__ . '/inc/canvas.php';
+require_once __DIR__ . '/inc/class-rest-design-controller.php';
+require_once __DIR__ . '/inc/preview.php';
+require_once __DIR__ . '/inc/admin.php';
+
+add_action( 'init', __NAMESPACE__ . '\\register_designs' );
+add_action( 'init', __NAMESPACE__ . '\\enable_preview', 0 );
+add_action( 'rest_api_init', static function () {
+	( new REST_Design_Controller() )->register_routes();
+} );
+add_action( 'admin_menu', __NAMESPACE__ . '\\register_admin_page' );
