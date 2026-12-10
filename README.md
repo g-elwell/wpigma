@@ -1,16 +1,16 @@
-# WPigma
+# Pigment
 
-A WordPress-native visual design environment for block themes. WPigma edits the active theme's Global Styles **user layer**, not theme files. Independent drafts are stored as private WordPress posts; publication uses the native Global Styles REST controller.
+A WordPress-native visual design environment for block themes. Pigment edits the active theme's Global Styles **user layer**, not theme files. Independent drafts are stored as private WordPress posts; publication uses the native Global Styles REST controller.
 
 ## Architecture and AI readiness
 
-WPigma exposes and extends native WordPress design capabilities without replacing them. See [engineering instructions](AGENTS.md) and the [architecture and delivery plan](docs/ARCHITECTURE.md). The first server-side abilities read native styles, list/create drafts and apply revision-checked changes to drafts. Theme-context and path-level provenance abilities expose native declarations and resolved values. Save a draft and use **Preview site** to browse the frontend with that draft applied for up to an hour. The admin toolbar switches drafts and exits preview. The preview is bound to the current browser login session; cached sites require the configuration described below. Client abilities and AI integration are planned separately.
+Pigment exposes and extends native WordPress design capabilities without replacing them. See [engineering instructions](AGENTS.md) and the [architecture and delivery plan](docs/ARCHITECTURE.md). The first server-side abilities read native styles, list/create drafts and apply revision-checked changes to drafts. Theme-context and path-level provenance abilities expose native declarations and resolved values. Save a draft and use **Preview site** to browse the frontend with that draft applied for up to an hour. The admin toolbar switches drafts and exits preview. The preview is bound to the current browser login session; cached sites require the configuration described below. Client abilities and AI integration are planned separately.
 
-## Try WPigma in WordPress Playground
+## Try Pigment in WordPress Playground
 
-[Launch WPigma in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fwpigma%2Fplayground-build%2Fplayground.zip)
+[Launch Pigment in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fwpigma%2Fplayground-build%2Fplayground.zip)
 
-The demo installs WPigma on WordPress 7.1 with PHP 8.3 and Twenty Twenty-Five, creates sample pages and posts, signs you in and opens Appearance → WPigma. Changes are made to a disposable site, not your live WordPress installation.
+The demo installs Pigment on WordPress 7.1 with PHP 8.3 and Twenty Twenty-Five, creates sample pages and posts, signs you in and opens Appearance → Pigment. Changes are made to a disposable site, not your live WordPress installation.
 
 The `playground-build` branch initially contains the offline v0.2 development preview. The `Publish Playground preview` workflow rebuilds it using WordPress Scripts after successful smoke tests on pushes to `main`. A failed build leaves the last available preview intact. Check `BUILD.txt` in that branch for its provenance. The source repository must be public for this unauthenticated launch link; private repositories can use the local Playground CLI instead. The separate CI workflow performs additional standards checks.
 
@@ -28,7 +28,7 @@ The Playground setup has not yet been run against WordPress; see `docs/VALIDATIO
 
 ## Install the development preview
 
-On a disposable WordPress 7.1+ installation with PHP 8.0+ and an active block theme, upload the supplied preview ZIP via Plugins → Add New → Upload Plugin. Activate it and open Appearance → WPigma. The preview distribution was assembled offline and has not been exercised against a running WordPress installation. Do not use it on a production site until the integration checks pass.
+On a disposable WordPress 7.1+ installation with PHP 8.0+ and an active block theme, upload the supplied preview ZIP via Plugins → Add New → Upload Plugin. Activate it and open Appearance → Pigment. The preview distribution was assembled offline and has not been exercised against a running WordPress installation. Do not use it on a production site until the integration checks pass.
 
 ## Development
 
