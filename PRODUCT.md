@@ -1,4 +1,4 @@
-# WPigma product context
+# Pigment product context
 
 ## Purpose
 
@@ -10,7 +10,7 @@ WordPress designers, engineers and theme builders working on actual sites. They 
 
 ## Design mode
 
-Operate: users are completing precise editing tasks. Prioritise scanability, familiar control behaviour, consistency, trustworthy draft/publish states and an unobstructed canvas. The user selected Studio from the four visual explorations; use the approved design contract in DESIGN.md.
+Operate: users are completing precise editing tasks. Prioritise scanability, familiar control behaviour, consistency, trustworthy draft/publish states and an unobstructed canvas. Use the approved Pigment modernist identity and canvas-first design contract in DESIGN.md. The application extends WordPress rather than introducing an alternative design format.
 
 ## Constraints
 
