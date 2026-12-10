@@ -253,7 +253,6 @@ function Field( {
 	);
 }
 
-
 const tokenTypes = [
 	{
 		path: [ 'color', 'palette' ],
@@ -475,7 +474,11 @@ function Tokens( { type, document, base, onChange } ) {
 							).map( ( color, index ) => (
 								<ColourField
 									key={ index }
-									label={ __( 'Colour', 'wpigma' ) + ' ' + ( index + 1 ) }
+									label={
+										__( 'Colour', 'wpigma' ) +
+										' ' +
+										( index + 1 )
+									}
 									value={ color }
 									allowTokens={ false }
 									inline
@@ -483,7 +486,9 @@ function Tokens( { type, document, base, onChange } ) {
 										change( {
 											colors: item.colors.map(
 												( existing, position ) =>
-													position === index ? value : existing
+													position === index
+													? value
+													: existing
 											),
 										} )
 									}
