@@ -1,0 +1,47 @@
+name: Capture WPigma screenshots
+on:
+  push:
+    branches: [preview-screenshots]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 3cbebf0275b647e4d7218bb68be67acf8bd350f3
+          path: published
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install screenshot tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/capture"
+          cd "$RUNNER_TEMP/capture"
+          npm install playwright @wp-playground/cli
+          npx playwright install --with-deps chromium
+      - name: Start actual Playground
+        run: |
+          "$RUNNER_TEMP/capture/node_modules/.bin/wp-playground" server --blueprint="$GITHUB_WORKSPACE/published/playground.zip" --port=9400 > "$RUNNER_TEMP/playground.log" 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:9400/wp-login.php -o /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/playground.log"
+          exit 1
+      - name: Capture actual interface
+        run: |
+          cp playground/capture-screenshots.cjs "$RUNNER_TEMP/capture/"
+          mkdir -p "$GITHUB_WORKSPACE/screenshots"
+          node "$RUNNER_TEMP/capture/capture-screenshots.cjs" "$GITHUB_WORKSPACE/screenshots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wpigma-screenshots
+          path: screenshots/*.png
+      - name: Playground diagnostics
+        if: failure()
+        run: cat "$RUNNER_TEMP/playground.log" || true
