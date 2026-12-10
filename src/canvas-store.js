@@ -7,35 +7,104 @@ const writes = new Map();
 const route = ( id ) => `/wpigma/v1/canvas/${ id }`;
 const persist = ( id, value, dispatch ) => {
 	const previous = writes.get( id ) || Promise.resolve();
-	const pending = previous.catch( () => {} ).then( async () => {
-		try {
-			await apiFetch( { path: route( id ), method: 'POST', data: { canvas: value } } );
-			dispatch.saved( id, value );
-		} catch ( error ) { dispatch.failed( id, error.message ); }
-	} );
+	const pending = previous
+		.catch( () => {} )
+		.then( async () => {
+			try {
+				await apiFetch( {
+					path: route( id ),
+					method: 'POST',
+					data: { canvas: value },
+				} );
+				dispatch.saved( id, value );
+			} catch ( error ) {
+				dispatch.failed( id, error.message );
+			}
+		} );
 	writes.set( id, pending );
-	pending.finally( () => { if ( writes.get( id ) === pending ) { writes.delete( id ); } } );
+	pending.finally( () => {
+		if ( writes.get( id ) === pending ) {
+			writes.delete( id );
+		}
+	} );
 	return pending;
 };
 export const canvasStore = createReduxStore( 'wpigma/canvas', {
 	reducer( state = {}, action ) {
 		const entry = state[ action.id ] || {};
 		switch ( action.type ) {
-			case 'LOADED': return entry.value ? state : { ...state, [ action.id ]: { value: action.value, status: 'saved' } };
-			case 'LOAD_FAILED': return entry.value ? state : { ...state, [ action.id ]: { value: initialCanvas(), status: 'load-error', error: action.error } };
-			case 'RECOVERED': return { ...state, [ action.id ]: { value: action.value, status: 'saved', error: '' } };
-			case 'LOCAL_CHANGED': return { ...state, [ action.id ]: { ...entry, value: action.value } };
-			case 'CHANGED': return { ...state, [ action.id ]: { value: action.value, status: 'saving' } };
-			case 'SAVED': return entry.value !== action.value ? state : { ...state, [ action.id ]: { ...entry, status: 'saved', error: '' } };
-			case 'FAILED': return { ...state, [ action.id ]: { ...entry, status: 'error', error: action.error } };
-			default: return state;
+			case 'LOADED':
+				return entry.value
+					? state
+					: {
+							...state,
+							[ action.id ]: {
+								value: action.value,
+								status: 'saved',
+							},
+						};
+			case 'LOAD_FAILED':
+				return entry.value
+					? state
+					: {
+							...state,
+							[ action.id ]: {
+								value: initialCanvas(),
+								status: 'load-error',
+								error: action.error,
+							},
+						};
+			case 'RECOVERED':
+				return {
+					...state,
+					[ action.id ]: {
+						value: action.value,
+						status: 'saved',
+						error: '',
+					},
+				};
+			case 'LOCAL_CHANGED':
+				return {
+					...state,
+					[ action.id ]: { ...entry, value: action.value },
+				};
+			case 'CHANGED':
+				return {
+					...state,
+					[ action.id ]: { value: action.value, status: 'saving' },
+				};
+			case 'SAVED':
+				return entry.value !== action.value
+					? state
+					: {
+							...state,
+							[ action.id ]: {
+								...entry,
+								status: 'saved',
+								error: '',
+							},
+						};
+			case 'FAILED':
+				return {
+					...state,
+					[ action.id ]: {
+						...entry,
+						status: 'error',
+						error: action.error,
+					},
+				};
+			default:
+				return state;
 		}
 	},
 	selectors: {
 		getCanvas: ( state, id ) => state[ id ]?.value,
 		getStatus: ( state, id ) => state[ id ]?.status,
 		getError: ( state, id ) => state[ id ]?.error,
-		hasPending: ( state ) => Object.values( state ).some( ( entry ) => [ 'saving', 'error', 'load-error' ].includes( entry.status ) ),
+		hasPending: ( state ) =>
+			Object.values( state ).some( ( entry ) =>
+				[ 'saving', 'error', 'load-error' ].includes( entry.status )
+			),
 	},
 	actions: {
 		loaded: ( id, value ) => ( { type: 'LOADED', id, value } ),
@@ -45,34 +114,75 @@ export const canvasStore = createReduxStore( 'wpigma/canvas', {
 		changed: ( id, value ) => ( { type: 'CHANGED', id, value } ),
 		saved: ( id, value ) => ( { type: 'SAVED', id, value } ),
 		failed: ( id, error ) => ( { type: 'FAILED', id, error } ),
-		change: ( id, action ) => ( { select, dispatch } ) => {
-			const value = changeCanvas( select.getCanvas( id ) || initialCanvas(), action );
-			if ( select.getStatus( id ) === 'load-error' ) { dispatch.localChanged( id, value ); return; }
-			dispatch.changed( id, value );
-			return persist( id, value, dispatch );
-		},
-		copy: ( from, to ) => ( { select, dispatch } ) => {
-			const value = select.getCanvas( from ) || initialCanvas();
-			dispatch.changed( to, value );
-			return persist( to, value, dispatch );
-		},
-		retry: ( id ) => async ( { select, dispatch } ) => {
-			const value = select.getCanvas( id );
-			if ( select.getStatus( id ) === 'load-error' ) {
-				try { dispatch.recovered( id, normalizeCanvas( await apiFetch( { path: route( id ) } ) ) ); }
-				catch { /* Preserve the latest temporary edits if the read still fails. */ }
-				return;
-			}
-			if ( value ) { dispatch.changed( id, value ); return persist( id, value, dispatch ); }
-			try { dispatch.loaded( id, normalizeCanvas( await apiFetch( { path: route( id ) } ) ) ); }
-			catch ( error ) { dispatch.loadFailed( id, error.message ); }
-		},
+		change:
+			( id, action ) =>
+			( { select, dispatch } ) => {
+				const value = changeCanvas(
+					select.getCanvas( id ) || initialCanvas(),
+					action
+				);
+				if ( select.getStatus( id ) === 'load-error' ) {
+					dispatch.localChanged( id, value );
+					return;
+				}
+				dispatch.changed( id, value );
+				return persist( id, value, dispatch );
+			},
+		copy:
+			( from, to ) =>
+			( { select, dispatch } ) => {
+				const value = select.getCanvas( from ) || initialCanvas();
+				dispatch.changed( to, value );
+				return persist( to, value, dispatch );
+			},
+		retry:
+			( id ) =>
+			async ( { select, dispatch } ) => {
+				if ( select.getStatus( id ) === 'load-error' ) {
+					try {
+						dispatch.recovered(
+							id,
+							normalizeCanvas(
+								await apiFetch( { path: route( id ) } )
+							)
+						);
+					} catch {
+						/* Preserve the latest temporary edits if the read still fails. */
+					}
+					return;
+				}
+				const value = select.getCanvas( id );
+				if ( value ) {
+					dispatch.changed( id, value );
+					return persist( id, value, dispatch );
+				}
+				try {
+					dispatch.loaded(
+						id,
+						normalizeCanvas(
+							await apiFetch( { path: route( id ) } )
+						)
+					);
+				} catch ( error ) {
+					dispatch.loadFailed( id, error.message );
+				}
+			},
 	},
 	resolvers: {
-		getCanvas: ( id ) => async ( { dispatch } ) => {
-			try { dispatch.loaded( id, normalizeCanvas( await apiFetch( { path: route( id ) } ) ) ); }
-			catch ( error ) { dispatch.loadFailed( id, error.message ); }
-		},
+		getCanvas:
+			( id ) =>
+			async ( { dispatch } ) => {
+				try {
+					dispatch.loaded(
+						id,
+						normalizeCanvas(
+							await apiFetch( { path: route( id ) } )
+						)
+					);
+				} catch ( error ) {
+					dispatch.loadFailed( id, error.message );
+				}
+			},
 	},
 } );
 register( canvasStore );

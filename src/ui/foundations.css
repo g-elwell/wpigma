@@ -1,33 +1,52 @@
-/* Application chrome only. Never derive these values from the edited theme. */
-#wpigma-root, body.wpigma-fullscreen, .wpigma-ui-scope {
-	--wpigma-ink: #20252c;
-	--wpigma-muted: #68717d;
-	--wpigma-border: #e0e3e8;
+/* Studio: application chrome only. Never derive these values from the edited theme.
+   The body scope also serves native WordPress dialog/popover portals. */
+#wpigma-root,
+ body:has(#wpigma-root) {
+	--wpigma-ink: #202124;
+	--wpigma-muted: #62646c;
+	--wpigma-border: #dbdce0;
 	--wpigma-accent: #3858e9;
 	--wpigma-accent-ink: #2948d4;
 	--wpigma-selected: #edf0fe;
 	--wpigma-surface: #fff;
-	--wpigma-subtle: #f9f9fa;
-	--wpigma-canvas: #e7e9ed;
-	--wpigma-canvas-dot: #bbc0c9;
-	--wpigma-soft-border: #f1f2f4;
-	--wpigma-control-border: #d9dce2;
-	--wpigma-token-surface: #f3f4f6;
+	--wpigma-subtle: #f4f4f6;
+	--wpigma-hover: #eeeff2;
+	--wpigma-canvas: #e2e3e7;
+	--wpigma-canvas-dot: #c6c8cf;
+	--wpigma-soft-border: #ededf0;
+	--wpigma-control-border: #d5d6dd;
+	--wpigma-control-edge: #898b94;
+	--wpigma-token-surface: #f4f4f6;
 	--wpigma-warning: #6a5a29;
 	--wpigma-warning-surface: #fbf5df;
-	--wpigma-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--wpigma-danger: #a4262c;
+	--wpigma-font: -apple-system, blinkmacsystemfont, "Segoe UI", sans-serif;
 	--wpigma-text-small: 11px;
 	--wpigma-text: 12px;
-	--wpigma-text-heading: 13px;
+	--wpigma-text-heading: 14px;
+	--wpigma-text-title: 16px;
 	--wpigma-space-1: 4px;
 	--wpigma-space-2: 8px;
 	--wpigma-space-3: 12px;
 	--wpigma-space-4: 16px;
-	--wpigma-radius: 4px;
-	--wpigma-control-height: 30px;
+	--wpigma-space-5: 24px;
+	--wpigma-radius: 6px;
+	--wpigma-panel-radius: 12px;
+	--wpigma-toolbar-radius: 12px;
+	--wpigma-control-height: 32px;
 	--wpigma-touch-height: 44px;
-	--wpigma-shadow: 0 3px 14px #0002;
+	--wpigma-header-height: 52px;
+	--wpigma-section-space: 16px;
+	--wpigma-row-space: 6px;
+	--wpigma-workspace-inset: 12px;
+	--wpigma-swatch-height: 48px;
+	--wpigma-shadow-panel: 0 2px 8px #2021240d;
+	--wpigma-shadow: 0 4px 12px #20212414, 0 12px 28px #2021240d;
+	--wpigma-shadow-frame: 0 1px 4px #20212416;
+	--wpigma-focus-ring: 2px solid var(--wpigma-accent);
 }
-#wpigma-root, .wpigma-ui-scope {
+
+#wpigma-root,
+ body.wpigma-fullscreen {
 	--wp-admin-theme-color: var(--wpigma-accent);
 }

@@ -1,11 +1,16 @@
-/**
+/*
  * Immutable document operations. Native WordPress resolves all design inheritance.
  * Paths are arrays so block names and custom token keys remain literal.
  */
-export const isObject = ( value ) => value !== null && typeof value === 'object' && ! Array.isArray( value );
+export const isObject = ( value ) =>
+	value !== null && typeof value === 'object' && ! Array.isArray( value );
 const forbidden = new Set( [ '__proto__', 'constructor', 'prototype' ] );
 export function readPath( document, path ) {
-	return path.reduce( ( value, key ) => value && Object.hasOwn( value, key ) ? value[ key ] : undefined, document );
+	return path.reduce(
+		( value, key ) =>
+			value && Object.hasOwn( value, key ) ? value[ key ] : undefined,
+		document
+	);
 }
 export function writePath( document, path, value ) {
 	if ( ! path.length || path.some( ( key ) => forbidden.has( key ) ) ) {
@@ -29,12 +34,26 @@ export function writePath( document, path, value ) {
 }
 export function editDocument( document, path, value ) {
 	const result = writePath( document, path, value );
-	return { ...result, settings: result.settings || {}, styles: result.styles || {} };
+	return {
+		...result,
+		settings: result.settings || {},
+		styles: result.styles || {},
+	};
 }
 export function parseDocument( text, version ) {
 	const doc = JSON.parse( text );
-	if ( ! isObject( doc ) || doc.version !== version || ! isObject( doc.settings ) || ! isObject( doc.styles ) || Object.keys( doc ).some( ( key ) => ! [ 'version', 'settings', 'styles' ].includes( key ) ) ) {
-		throw new Error( 'Expected the current version, settings and styles objects only.' );
+	if (
+		! isObject( doc ) ||
+		doc.version !== version ||
+		! isObject( doc.settings ) ||
+		! isObject( doc.styles ) ||
+		Object.keys( doc ).some(
+			( key ) => ! [ 'version', 'settings', 'styles' ].includes( key )
+		)
+	) {
+		throw new Error(
+			'Expected the current version, settings and styles objects only.'
+		);
 	}
 	return doc;
 }
@@ -43,49 +62,108 @@ export function stableJSON( value ) {
 		return '[' + value.map( stableJSON ).join( ',' ) + ']';
 	}
 	if ( isObject( value ) ) {
-		return '{' + Object.keys( value ).sort().map( ( key ) => JSON.stringify( key ) + ':' + stableJSON( value[ key ] ) ).join( ',' ) + '}';
+		return (
+			'{' +
+			Object.keys( value )
+				.sort()
+				.map(
+					( key ) =>
+						JSON.stringify( key ) + ':' + stableJSON( value[ key ] )
+				)
+				.join( ',' ) +
+			'}'
+		);
 	}
 	return JSON.stringify( value );
 }
 export function updatePreset( list, slug, changes ) {
 	if ( ! /^[a-z0-9][a-z0-9-]*$/.test( slug ) ) {
-		throw new Error( 'Use a lowercase preset slug with letters, numbers or hyphens.' );
+		throw new Error(
+			'Use a lowercase preset slug with letters, numbers or hyphens.'
+		);
 	}
 	const existing = list.find( ( item ) => item.slug === slug );
-	return existing ? list.map( ( item ) => item.slug === slug ? { ...item, ...changes, slug } : item ) : [ ...list, { ...changes, slug } ];
+	return existing
+		? list.map( ( item ) =>
+				item.slug === slug ? { ...item, ...changes, slug } : item
+			)
+		: [ ...list, { ...changes, slug } ];
 }
 export function removePreset( list, slug ) {
 	return list.filter( ( item ) => item.slug !== slug );
 }
 export function dirty( editor ) {
-	return !! editor && ( editor.name !== editor.savedName || stableJSON( editor.document ) !== stableJSON( editor.savedDocument ) );
+	return (
+		!! editor &&
+		( editor.name !== editor.savedName ||
+			stableJSON( editor.document ) !==
+				stableJSON( editor.savedDocument ) )
+	);
 }
 export function fromRecord( record, name ) {
 	const document = JSON.parse( record.document );
-	return { id: name ? 0 : record.id, name: name || record.name, document, savedDocument: document, savedName: name || record.name, revision: name ? null : record.revision, baseRevision: name ? record.revision : record.baseRevision, undo: [], redo: [] };
+	return {
+		id: name ? 0 : record.id,
+		name: name || record.name,
+		document,
+		savedDocument: document,
+		savedName: name || record.name,
+		revision: name ? null : record.revision,
+		baseRevision: name ? record.revision : record.baseRevision,
+		undo: [],
+		redo: [],
+	};
 }
 
-/** Resolve preset rows from the immutable base and the current user document. */
+/**
+ * Resolve preset rows from the immutable base and current user document.
+ * @param {Object|Array} base    Base preset data.
+ * @param {Object|Array} current Current user preset data.
+ */
 export function tokenRows( base, current ) {
 	const rows = new Map();
 	const add = ( items, origin ) => {
-		if ( ! Array.isArray( items ) ) { return; }
+		if ( ! Array.isArray( items ) ) {
+			return;
+		}
 		for ( const item of items ) {
-			if ( ! item || typeof item.slug !== 'string' ) { continue; }
+			if ( ! item || typeof item.slug !== 'string' ) {
+				continue;
+			}
 			const row = rows.get( item.slug ) || { layers: [] };
-			rows.set( item.slug, { ...row, item, origin, layers: [ ...row.layers, { origin, item } ] } );
+			rows.set( item.slug, {
+				...row,
+				item,
+				origin,
+				layers: [ ...row.layers, { origin, item } ],
+			} );
 		}
 	};
-	if ( Array.isArray( base ) ) { add( base, 'theme' ); }
-	else { for ( const origin of [ 'default', 'blocks', 'theme' ] ) { add( base?.[ origin ], origin ); } }
+	if ( Array.isArray( base ) ) {
+		add( base, 'theme' );
+	} else {
+		for ( const origin of [ 'default', 'blocks', 'theme' ] ) {
+			add( base?.[ origin ], origin );
+		}
+	}
 	add( Array.isArray( current ) ? current : current?.custom, 'custom' );
 	return [ ...rows.values() ];
 }
 
-/** Preserve native array/origin shape and remove empty custom layers on reset. */
+/**
+ * Preserve native array/origin shape and remove empty custom layers on reset.
+ * @param {Object|Array} current Existing preset data.
+ * @param {Array}        next    Updated custom presets.
+ */
 export function writeTokenList( current, next ) {
-	if ( Array.isArray( current ) || current === undefined ) { return next.length ? next : undefined; }
+	if ( Array.isArray( current ) || current === undefined ) {
+		return next.length ? next : undefined;
+	}
 	const result = { ...current };
-	if ( next.length ) { result.custom = next; } else { delete result.custom; }
+	if ( next.length ) {
+		result.custom = next;
+	} else {
+		delete result.custom;
+	}
 	return Object.keys( result ).length ? result : undefined;
 }

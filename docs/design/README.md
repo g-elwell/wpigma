@@ -11,3 +11,11 @@ Shared production components live in src/ui. The story layout uses the real shar
 For exploratory design work, create distinct stories under an Explorations title, register viewport dimensions if necessary, capture variations, and request review before changing shared components. Prefer the WordPress design system skill and native public APIs, then project design rules; use external design critique skills as optional aids.
 
 The preview compiles all first-party JSX (including the Storybook decorator) with the automatic React runtime. Chromium and WebKit smoke tests cover every indexed story; a working gallery shell alone is not a passing preview. Shared frame headers and canvas toolbars are used in both production and review fixtures. Baselines are browser-specific under design/baselines/.
+
+## Studio iteration
+
+Studio was selected from the comparative explorations. The standard stories now import the same Studio CSS and semantic foundations as WordPress; there is no separate experimental CSS. The earlier comparison deployment is retained as historical evidence. Review the two full workspace stories, token inspector, native controls and feedback/overlay story. Browser tests verify computed design tokens, frame isolation, collapse behaviour, mobile touch targets, dialog focus and every story rendering. Screenshot approval is still manual.
+
+Impeccable's upstream Operate, polish and craft-floor references informed this pass. The skill launcher and detector were not available in the remote editing environment, so this is a source-led refinement with Playwright evidence, not a completed Impeccable CLI audit. See PRODUCT.md and DESIGN.md for the committed visual world.
+
+The navigation and property refinement uses the same LayerRow, FrameSection, PropertyRow and Inspector in production and Storybook. The nested fixture tree uses synthetic block names; it is not a real WordPress data source. Browser checks cover disclosure versus selection and property override/reset. Continue to verify real site integration separately.

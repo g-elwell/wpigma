@@ -69,3 +69,82 @@ test( 'shared frame header and canvas toolbar are interactive', async ( { page }
 	await page.getByRole( 'button', { name: 'Focus', exact: true } ).click();
 	await expect( page.locator( '.wpigma-preview-card' ) ).toHaveCount( 1 );
 } );
+
+
+test( 'Studio is the production design language, with isolated canvas content', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	const left = page.locator( '.wpigma-left' );
+	const right = page.locator( '.wpigma-inspector' );
+	await expect( left ).toBeVisible();
+	await expect( right ).toBeVisible();
+	const measures = await page.locator( '.wpigma-layout' ).evaluate( ( el ) => {
+		const l = el.querySelector( '.wpigma-left' );
+		const r = el.querySelector( '.wpigma-inspector' );
+		const canvas = el.querySelector( '.wpigma-canvas' );
+		return { canvas: getComputedStyle( canvas ).backgroundColor, radius: getComputedStyle( l ).borderRadius, gutter: canvas.getBoundingClientRect().left - l.getBoundingClientRect().right, content: getComputedStyle( el.querySelector( '.wpigma-story-page' ) ).backgroundColor, control: getComputedStyle( l ).getPropertyValue( '--wpigma-control-height' ).trim(), right: r.getBoundingClientRect().width };
+	} );
+	expect( measures.canvas ).toBe( 'rgb(226, 227, 231)' );
+	expect( measures.radius ).toBe( '12px' );
+	expect( measures.gutter ).toBeGreaterThanOrEqual( 10 );
+	expect( measures.content ).toBe( 'rgb(250, 248, 241)' );
+	expect( measures.control ).toBe( '32px' );
+	await page.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	await expect( left ).toBeHidden();
+	await expect( right ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	await expect( left ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Design tokens', exact: true } ).click();
+	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
+	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
+} );
+
+test( 'Studio mobile navigation preserves touch targets', async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	await page.locator( '.wpigma-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	const row = page.getByRole( 'button', { name: 'Global styles', exact: true } );
+	await expect( row ).toBeVisible();
+	expect( ( await row.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	await row.click();
+	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Global styles', exact: true } ) ).toBeVisible();
+} );
+
+test( 'native dialog retains focus and can be dismissed', async ( { page } ) => {
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--overlays&viewMode=story' );
+	const trigger = page.getByRole( 'button', { name: 'Review publication' } );
+	await trigger.click();
+	await expect( page.getByRole( 'dialog' ) ).toBeVisible();
+	await expect( page.getByRole( 'button', { name: 'Publish live' } ) ).toBeDisabled();
+	await page.keyboard.press( 'Escape' );
+	await expect( page.getByRole( 'dialog' ) ).toBeHidden();
+	await expect( trigger ).toBeFocused();
+} );
+
+test( 'shared layer disclosure preserves selection and nested block opens inspector', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	const nav = page.locator( '.wpigma-left' );
+	const frame = nav.locator( '.wpigma-frame-layer' ).first();
+	await frame.getByRole( 'button', { name: 'Collapse frame' } ).click();
+	await expect( frame.getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
+	await expect( nav.getByRole( 'button', { name: 'Global styles', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+	await frame.getByRole( 'button', { name: 'Expand frame' } ).click();
+	const heading = frame.getByRole( 'button', { name: 'Heading', exact: true } );
+	await heading.click();
+	await expect( heading ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Heading', exact: true } ) ).toBeVisible();
+} );
+test( 'property source distinguishes unset, inherited and override and can reset', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	const inspector = page.locator( '.wpigma-inspector' );
+	const size = inspector.locator( '.wpigma-field' ).filter( { has: page.getByText( 'Font size', { exact: true } ) } ).first();
+	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Inherited' );
+	await size.getByRole( 'textbox' ).fill( '24px' );
+	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Override' );
+	await size.getByRole( 'button', { name: 'Reset: Font size' } ).click();
+	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Inherited' );
+	await expect( size.getByRole( 'textbox' ) ).toHaveValue( '16px' );
+	await expect( inspector.locator( '.wpigma-property-source.is-unset' ).first() ).toBeVisible();
+} );

@@ -1,5 +1,12 @@
 [
   {
+    "id": "patterns-workspace--studio-properties",
+    "title": "Studio — properties workspace",
+    "description": "Selected design language, with the global styles inspector.",
+    "width": 1440,
+    "height": 900
+  },
+  {
     "id": "foundations-interface-tokens--tokens",
     "title": "Interface foundations",
     "width": 800,
@@ -46,5 +53,11 @@
     "title": "Mobile workspace",
     "width": 390,
     "height": 844
+  },
+  {
+    "id": "foundations-interface-tokens--overlays",
+    "title": "Dialogs and feedback",
+    "width": 720,
+    "height": 620
   }
 ]

@@ -1,23 +1,31 @@
 # WPigma interface design system
 
-Status: initial direction; visual approval is required before treating a screenshot as a baseline.
+Status: Studio selected by the product owner; active production design language. Individual visual regression baselines still require explicit approval.
 
 ## Direction
 
-A professional canvas-first design environment inside WordPress. Figma inspires hierarchy, density and contextual controls, not a pixel-perfect clone. WordPress remains the component and capability foundation. Avoid decorative dashboards, excess cards, prominent borders, gradients and large headings. Let the canvas dominate. Panels should be neutral, predictable and quiet.
+Studio is a calm, canvas-first design environment inside WordPress. The inset white navigation and inspector panels float over a cool neutral workspace, with 12px corners, small gutters and low elevation. Preserve functional density and let the edited artefact dominate. Figma inspires hierarchy, density and contextual controls, not a pixel-perfect clone. WordPress remains the component and capability foundation. Avoid decorative dashboards, excess cards, prominent borders, gradients and large headings. Let the canvas dominate. Panels should be neutral, predictable and quiet.
 
 ## Foundations
 
 The authoritative interface tokens are in `src/ui/foundations.css`. These are **not** the theme's design tokens. Scope application chrome separately from native block previews and front-end documents. Use semantic CSS variables for chrome, not ad hoc hex values or edited-theme presets. Use native components directly when appropriate and extract WPigma-specific components only when they encode a repeated convention. Prefer simple composition over wrappers for every WordPress primitive. Keep the existing WP Scripts production pipeline and dependency extraction; Storybook is a separate development-only preview.
 
-Use compact 30px desktop navigation/control targets where appropriate, 44px minimum for touch controls, readable labels, visible focus, explicit pressed/selected states and meaningful accessible names. Avoid colour as the sole status signal. Use the token scale for repeated spacing and radius. Keep canvas dimensions independent of zoom.
+Use compact 32px desktop navigation/control targets where appropriate, 44px minimum for touch controls, readable labels, visible focus, explicit pressed/selected states and meaningful accessible names. Avoid colour as the sole status signal. Use the token scale for repeated spacing and radius. Keep canvas dimensions independent of zoom.
+
+## Studio contract
+
+- The 12px workspace inset and panel radius are structural; preserve adjustable sidebar widths, collapse behaviour and mobile tabs. At 900px and below use one panel at a time, not tiny floating desktop panels.
+- 12px interface text, 11px metadata, 14px headings and 16px dialog titles. One system sans-serif family; tabular numerals for dimensions and zoom. Align controls to a 4px spacing rhythm.
+- Use blue only for primary actions, selection and focus. Use neutral hover, explicit labels for status and warning/danger only where meaningful. Input boundaries and text must retain contrast; touch targets at least 44px in the mobile workspace. Avoid decorative motion.
+- Use real consistent SVG icons, not Unicode substitutes. Native WordPress components provide semantics, keyboard and focus behaviour. Portal styling must match the application. Never apply native control overrides to theme frame content.
+- `src/ui/foundations.css` defines semantic values; `src/ui/studio.css` applies shared component treatments after existing layout CSS. Storybook imports the exact same production styles. No alternate preview styling for the selected design language.
 
 ## Visual references
 
 - [Figma UI3 design rationale](https://www.figma.com/blog/our-approach-to-designing-ui3/): hierarchy, contextual panels and canvas prominence.
 - [WordPress design system](https://wordpress.org/design/): component conventions and accessibility.
 - [WordPress components](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-components/): supported native React primitives.
-- [Impeccable](https://impeccable.style/): optional design critique guidance; subordinate to this document.
+- [Impeccable](https://impeccable.style/): Use its Operate, polish and craft-floor guidance for refinement; the approved Studio brief takes precedence.
 - [WordPress agent skills](https://github.com/WordPress/agent-skills): consult the WP design system skill as applicable.
 
 Capture and annotate specific external references under docs/design/references before copying a pattern. Record what to adopt and what to avoid. Do not reproduce third-party branding.
@@ -32,3 +40,7 @@ Capture and annotate specific external references under docs/design/references b
 6. Test functional changes in actual WordPress as well. A fixture layout is not evidence of native rendering parity.
 
 See [review tooling](docs/design/README.md).
+
+### Navigation and properties
+
+Use the shared LayerRow and FrameSection for hierarchical navigation. Disclosure and selection are distinct native buttons; icons and indentation communicate hierarchy without decorative colour. PropertyRow separates the readable property label and explicit source (Inherited, Not set, Override) from the value. Reset is a labelled contextual action; complex JSON editing is progressively disclosed. Colour controls display a literal swatch only for literal hex colours; token references remain textual to avoid misrepresenting the resolved value. Maintain keyboard and touch accessibility.

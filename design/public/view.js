@@ -10,6 +10,7 @@ try {
 	const { title, width, height } = manifest.find(item => item.id === id) || { title: item.title + ' / ' + item.name, width: 900, height: 640 };
 	document.querySelector('#title').textContent = title;
 	document.querySelector('#dimensions').textContent = width + ' × ' + height + ' · fixed review viewport';
+	
 	const url = '../iframe.html?id=' + encodeURIComponent(id) + '&viewMode=story';
 	document.querySelector('#responsive').href = url;
 	const frame = document.createElement('iframe'); frame.title = title; frame.src = url; frame.style.width = width + 'px'; frame.style.height = height + 'px'; stage.append(frame);

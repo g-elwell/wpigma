@@ -14,14 +14,49 @@ import { __ } from '@wordpress/i18n';
 export function getDefaultPreview() {
 	return [
 		createBlock( 'core/group', { layout: { type: 'constrained' } }, [
-			createBlock( 'core/heading', { content: __( 'Design with intention.', 'wpigma' ), level: 1 } ),
-			createBlock( 'core/paragraph', { content: __( 'Preview your design system across a collection of familiar WordPress blocks.', 'wpigma' ) } ),
-			createBlock( 'core/buttons', {}, [ createBlock( 'core/button', { text: __( 'Primary action', 'wpigma' ) } ), createBlock( 'core/button', { text: __( 'Secondary action', 'wpigma' ), className: 'is-style-outline' } ) ] ),
+			createBlock( 'core/heading', {
+				content: __( 'Design with intention.', 'wpigma' ),
+				level: 1,
+			} ),
+			createBlock( 'core/paragraph', {
+				content: __(
+					'Preview your design system across a collection of familiar WordPress blocks.',
+					'wpigma'
+				),
+			} ),
+			createBlock( 'core/buttons', {}, [
+				createBlock( 'core/button', {
+					text: __( 'Primary action', 'wpigma' ),
+				} ),
+				createBlock( 'core/button', {
+					text: __( 'Secondary action', 'wpigma' ),
+					className: 'is-style-outline',
+				} ),
+			] ),
 			createBlock( 'core/separator' ),
-			createBlock( 'core/heading', { content: __( 'Typography', 'wpigma' ), level: 2 } ),
-			createBlock( 'core/paragraph', { content: __( 'The quick brown fox jumps over the lazy dog. <a href="#">An example link</a>.', 'wpigma' ) } ),
-			createBlock( 'core/list', {}, [ createBlock( 'core/list-item', { content: __( 'First item', 'wpigma' ) } ), createBlock( 'core/list-item', { content: __( 'Second item', 'wpigma' ) } ) ] ),
-			createBlock( 'core/quote', {}, [ createBlock( 'core/paragraph', { content: __( 'Design is a way to communicate.', 'wpigma' ) } ) ] ),
+			createBlock( 'core/heading', {
+				content: __( 'Typography', 'wpigma' ),
+				level: 2,
+			} ),
+			createBlock( 'core/paragraph', {
+				content: __(
+					'The quick brown fox jumps over the lazy dog. <a href="#">An example link</a>.',
+					'wpigma'
+				),
+			} ),
+			createBlock( 'core/list', {}, [
+				createBlock( 'core/list-item', {
+					content: __( 'First item', 'wpigma' ),
+				} ),
+				createBlock( 'core/list-item', {
+					content: __( 'Second item', 'wpigma' ),
+				} ),
+			] ),
+			createBlock( 'core/quote', {}, [
+				createBlock( 'core/paragraph', {
+					content: __( 'Design is a way to communicate.', 'wpigma' ),
+				} ),
+			] ),
 		] ),
 	];
 }
@@ -78,7 +113,7 @@ export function getBlockPreview( blockName ) {
 	let preview;
 	try {
 		preview = [ createBlock( blockName ) ];
-	} catch ( e ) {
+	} catch {
 		preview = [];
 	}
 	return preview;
@@ -118,4 +153,3 @@ export function getElementPreview( elementName ) {
 			return null;
 	}
 }
-
