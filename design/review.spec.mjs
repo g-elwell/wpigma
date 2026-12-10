@@ -261,3 +261,25 @@ test( 'shared fields select native presets and edit corners and dimensions delib
 	await page.getByRole( 'combobox', { name: 'Font size', exact: true } ).selectOption( 'var:preset|font-size|heading' );
 	await expect( page.getByTestId( 'size-value' ) ).toHaveText( 'var:preset|font-size|heading' );
 } );
+
+test( 'preset controls appear only when actual tokens exist', async ( { page } ) => {
+	await page.setViewportSize( { width: 1000, height: 1200 } );
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );
+	const withTokens = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Border radius', exact: true } ) } );
+	const select = withTokens.getByRole( 'combobox', { name: 'Radius', exact: true } );
+	await expect( select.locator( 'option' ) ).toHaveCount( 4 );
+	await expect( select.locator( 'option[value="4px"]' ) ).toHaveCount( 0 );
+	const without = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Radius without tokens' } ) } );
+	await expect( without.getByRole( 'combobox', { name: 'Plain radius', exact: true } ) ).toHaveCount( 0 );
+	await expect( without.getByRole( 'button', { name: 'Custom value…' } ) ).toHaveCount( 0 );
+	await expect( without.getByRole( 'slider', { name: 'Corner radius (px)' } ) ).toBeVisible();
+	await without.getByRole( 'textbox', { name: 'Plain radius' } ).fill( '18px' );
+	await without.getByRole( 'button', { name: 'Apply value' } ).click();
+	await expect( page.getByTestId( 'plain-radius-value' ) ).toHaveText( '"18px"' );
+	await page.getByRole( 'button', { name: 'Plain colour', exact: true } ).click();
+	const colour = page.getByRole( 'dialog', { name: 'Plain colour' } );
+	await expect( colour.getByRole( 'button', { name: 'Tokens', exact: true } ) ).toHaveCount( 0 );
+	await expect( colour.getByRole( 'textbox', { name: 'CSS colour', exact: true } ) ).toBeVisible();
+	await page.keyboard.press( 'Escape' );
+	await expect( page.getByRole( 'combobox', { name: 'Alignment', exact: true } ) ).toBeVisible();
+} );

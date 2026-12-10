@@ -591,8 +591,9 @@ function CustomColour( { initialValue, onApply, allowExpressions } ) {
 function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 	const slug = colourReference( value );
 	const selected = tokens.find( ( token ) => token.slug === slug );
+	const hasTokens = allowTokens && tokens.length > 0;
 	const [ mode, setMode ] = useState(
-		allowTokens && tokens.length && ( slug || ! value )
+		hasTokens && ( slug || ! value )
 			? 'tokens'
 			: 'custom'
 	);
@@ -608,7 +609,7 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 	);
 	return (
 		<div className="wpigma-colour-chooser">
-			{ allowTokens && (
+			{ hasTokens && (
 				<div
 					className="wpigma-colour-modes"
 					role="group"
@@ -628,7 +629,7 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 					</Button>
 				</div>
 			) }
-			{ mode === 'tokens' && (
+			{ hasTokens && mode === 'tokens' && (
 				<>
 					<TextControl
 						label={ __( 'Search colour tokens', 'wpigma' ) }
@@ -664,7 +665,7 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 					</div>
 				</>
 			) }
-			{ mode === 'custom' && (
+			{ ( ! hasTokens || mode === 'custom' ) && (
 				<CustomColour
 					key={ value }
 					initialValue={ slug ? selected?.color : value }
@@ -1278,18 +1279,15 @@ export function ValueField( {
 					value: 'var:preset|' + definition.preset + '|' + item.slug,
 				} ) )
 			: [];
-	const suggested =
-		definition.options ||
-		( definition.css === 'border-radius'
-			? [ '0px', '4px', '8px', '16px', '24px', '9999px' ]
-			: [] );
-	const options = [ ...presetOptions, ...choices( suggested ) ];
+	const options = [ ...presetOptions, ...choices( definition.options || [] ) ];
+	const hasChoices = options.length > 0;
+	const showCustom = ! hasChoices || custom;
 	let selected = String( value ?? '' );
 	if ( slug && presetOptions.length ) {
 		selected = 'var:preset|' + definition.preset + '|' + slug;
 	}
 	const hasSelected = options.some( ( item ) => item.value === selected );
-	if ( selected && ! hasSelected ) {
+	if ( hasChoices && selected && ! hasSelected ) {
 		options.push( { value: selected, label: selected } );
 	}
 	const closedChoice =
@@ -1306,7 +1304,7 @@ export function ValueField( {
 				definition={ definition }
 				value={ literalValue( value, definition, tokens ) }
 			/>
-			{ options.length > 0 && (
+			{ hasChoices && (
 				<SelectControl
 					label={ label }
 					hideLabelFromVision
@@ -1329,16 +1327,18 @@ export function ValueField( {
 			) }
 			{ ! closedChoice && (
 				<>
-					<Button
-						variant="tertiary"
-						aria-expanded={ custom }
-						onClick={ () => setCustom( ! custom ) }
-					>
-						{ custom
-							? __( 'Hide custom value', 'wpigma' )
-							: __( 'Custom value…', 'wpigma' ) }
-					</Button>
-					{ custom && (
+					{ hasChoices && (
+						<Button
+							variant="tertiary"
+							aria-expanded={ custom }
+							onClick={ () => setCustom( ! custom ) }
+						>
+							{ custom
+								? __( 'Hide custom value', 'wpigma' )
+								: __( 'Custom value…', 'wpigma' ) }
+						</Button>
+					) }
+					{ showCustom && (
 						<CustomValue
 							key={ selected }
 							label={ label }
@@ -1539,14 +1539,16 @@ export function DuotoneField( { label, value, tokens = [], onChange } ) {
 					{ token.name || token.slug }
 				</Button>
 			) ) }
-			<Button
-				variant="tertiary"
-				aria-expanded={ custom }
-				onClick={ () => setCustom( ! custom ) }
-			>
-				{ __( 'Custom colours…', 'wpigma' ) }
-			</Button>
-			{ custom &&
+			{ tokens.length > 0 && (
+				<Button
+					variant="tertiary"
+					aria-expanded={ custom }
+					onClick={ () => setCustom( ! custom ) }
+				>
+					{ __( 'Custom colours…', 'wpigma' ) }
+				</Button>
+			) }
+			{ ( ! tokens.length || custom ) &&
 				colours.map( ( colour, index ) => (
 					<ColourField
 						key={ index }
