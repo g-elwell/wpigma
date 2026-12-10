@@ -13,6 +13,7 @@ import { useSelect, useDispatch } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
 import { parse, serialize } from '@wordpress/blocks';
 // The WordPress package is resolved by dependency extraction in the production build.
+
 import {
 	BlockPreview,
 	BlockEditorProvider,
@@ -20,7 +21,6 @@ import {
 	BlockContextProvider,
 	BlockTools,
 	Inserter,
-// eslint-disable-next-line import/no-unresolved
 } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
 import { store } from './store';
