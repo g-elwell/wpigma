@@ -11,7 +11,7 @@ import {
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import './tokens.css';
-import { PropertyRow, ChromeIcon, ColourField, ValueField, BoxField, UnitsField, DuotoneField, ImageValueField, PRESET_FIELDS, fieldDefinition } from './ui';
+import { PropertyRow, ChromeIcon, ColourField, ValueField, BoxField, UnitsField, DuotoneField, ImageValueField, StructuredSettingsField, PRESET_FIELDS, fieldDefinition } from './ui';
 import {
 	isObject,
 	readPath,
@@ -39,7 +39,7 @@ const styleGroups = {
 		'textShadow',
 	],
 	spacing: [ 'blockGap', 'padding', 'margin' ],
-	border: [ 'color', 'radius', 'style', 'width' ],
+	border: [ 'color', 'radius', 'style', 'width', 'top', 'right', 'bottom', 'left' ],
 	outline: [ 'color', 'offset', 'style', 'width' ],
 	dimensions: [ 'aspectRatio', 'width', 'height', 'minWidth', 'minHeight' ],
 	background: [
@@ -196,7 +196,15 @@ function Field( {
 	}
 	const nameLabel = label( name );
 	let control;
-	if ( definition?.kind === 'boolean' || schemaType === 'boolean' || typeof value === 'boolean' ) {
+	if ( path[ 0 ] === 'styles' && group === 'border' && [ 'top', 'right', 'bottom', 'left' ].includes( name ) && ! value?.ref && ( value === undefined || isObject( value ) ) ) {
+		control = <div className="wpigma-value-field">
+			<ColourField label={ __( 'Colour', 'wpigma' ) } value={ value?.color } tokens={ presets.color || [] } onChange={ ( next ) => setValue( { ...( own || {} ), color: next } ) } />
+			<ValueField label={ __( 'Width', 'wpigma' ) } definition={ fieldDefinition( 'styles', 'border', 'width' ) } value={ value?.width } units={ units } onChange={ ( next ) => setValue( { ...( own || {} ), width: next } ) } />
+			<ValueField label={ __( 'Style', 'wpigma' ) } definition={ fieldDefinition( 'styles', 'border', 'style' ) } value={ value?.style } onChange={ ( next ) => setValue( { ...( own || {} ), style: next } ) } />
+		</div>;
+	} else if ( [ 'fluid', 'scale', 'setting-choice' ].includes( definition?.kind ) ) {
+		control = <StructuredSettingsField label={ nameLabel } kind={ definition.kind } value={ value } own={ own } onChange={ setValue } />;
+	} else if ( definition?.kind === 'boolean' || schemaType === 'boolean' || typeof value === 'boolean' ) {
 		control = (
 			<ToggleControl
 				label={ nameLabel }
@@ -205,7 +213,7 @@ function Field( {
 				onChange={ setValue }
 			/>
 		);
-	} else if ( definition?.kind === 'radius' || definition?.kind === 'box' ) {
+	} else if ( ( definition?.kind === 'radius' || definition?.kind === 'box' ) && ! value?.ref ) {
 		control = <BoxField label={ nameLabel } value={ value } own={ own } definition={ definition } tokens={ selectedTokens } units={ units } onChange={ setValue } />;
 	} else if ( definition?.kind === 'units' ) {
 		control = <UnitsField value={ value } onChange={ setValue } />;
@@ -213,9 +221,9 @@ function Field( {
 		control = <DuotoneField label={ nameLabel } value={ value } tokens={ selectedTokens } onChange={ setValue } />;
 	} else if ( definition?.kind === 'image' && ! value?.ref ) {
 		control = <ImageValueField key={ JSON.stringify( value ) } label={ nameLabel } value={ value } onChange={ setValue } />;
-	} else if ( ! complex && definition && ! isColor ) {
+	} else if ( ! complex && definition && ! isColor && definition.kind !== 'image' ) {
 		control = <ValueField label={ nameLabel } value={ value } definition={ definition } tokens={ selectedTokens } units={ units } onChange={ setValue } />;
-	} else if ( complex ) {
+	} else if ( complex || ( path[ 0 ] === 'styles' && group === 'border' && [ 'top', 'right', 'bottom', 'left' ].includes( name ) ) ) {
 		control = (
 			<details className="wpigma-property-complex">
 				<summary>{ __( 'Edit value (JSON)', 'wpigma' ) }</summary>
@@ -255,7 +263,7 @@ function Field( {
 			onReset={
 				own === undefined ? undefined : () => setValue( undefined )
 			}
-			wide={ complex || !! definition }
+			wide={ complex || !! definition || ( group === 'border' && [ 'top', 'right', 'bottom', 'left' ].includes( name ) ) }
 		>
 			{ control }
 		</PropertyRow>

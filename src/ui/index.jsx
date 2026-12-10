@@ -1,4 +1,4 @@
-import { Button, ColorPicker, Modal, Popover, TextControl, SelectControl, RangeControl, ToggleControl } from '@wordpress/components';
+import { Button, ColorPicker, Modal, Popover, TextControl, SelectControl, RangeControl, ToggleControl, GradientPicker } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -819,6 +819,15 @@ export function fieldDefinition( mode, group, name ) {
 		if ( group === 'viewport' || ( group === 'layout' && [ 'contentSize', 'wideSize' ].includes( name ) ) ) {
 			return dimension( 'width' );
 		}
+		if ( group === 'typography' && name === 'fluid' ) {
+			return { kind: 'fluid' };
+		}
+		if ( group === 'spacing' && name === 'spacingScale' ) {
+			return { kind: 'scale' };
+		}
+		if ( group === 'typography' && name === 'textIndent' ) {
+			return { kind: 'setting-choice', options: [ 'false', 'true', 'subsequent' ] };
+		}
 		if ( group === 'spacing' && name === 'units' ) {
 			return { kind: 'units' };
 		}
@@ -890,8 +899,8 @@ function CustomValue( { label, value, definition, onChange, units } ) {
 	const [ draft, setDraft ] = useState( String( value ?? '' ) );
 	const match = /^(-?\d*\.?\d+)([a-z%]*)$/i.exec( draft );
 	const isDimension = [ 'dimension', 'radius', 'box' ].includes( definition.kind );
-	const allowedUnits = [ ...new Set( [ ...( definition.unitless ? [ '' ] : [] ), ...units, ...( match?.[ 2 ] ? [ match[ 2 ] ] : [] ) ] ) ];
-	const valid = !! draft.trim() && window.CSS.supports( definition.css || 'width', draft.trim() );
+	const allowedUnits = [ ...new Set( [ ...( definition.unitless || match?.[ 2 ] === '' ? [ '' ] : [] ), ...units, ...( match?.[ 2 ] ? [ match[ 2 ] ] : [] ) ] ) ];
+	const valid = !! draft.trim() && window.CSS.supports( definition.css || 'width', draft.trim() ) && ( definition.css !== 'background-image' || ! /url\s*\(/i.test( draft ) );
 	const canSlide = isDimension && ( ! draft || ( match && match[ 2 ] === 'px' ) );
 	return (
 		<div className="wpigma-value-custom">
@@ -905,6 +914,14 @@ function CustomValue( { label, value, definition, onChange, units } ) {
 					onChange={ ( next ) => setDraft( next + 'px' ) }
 				/>
 			) }
+			{ definition.css === 'background-image' && (
+				<GradientPicker
+					value={ /^(linear|radial)-gradient\(/i.test( draft ) ? draft : null }
+					gradients={ [] }
+					clearable={ false }
+					onChange={ ( next ) => setDraft( next || '' ) }
+				/>
+			) }
 			<div className="wpigma-value-input">
 				<TextControl
 					label={ label }
@@ -915,7 +932,7 @@ function CustomValue( { label, value, definition, onChange, units } ) {
 					<SelectControl
 						label={ __( 'Unit', 'wpigma' ) }
 						value={ match[ 2 ] }
-						options={ choices( allowedUnits ) }
+						options={ allowedUnits.map( ( unit ) => ( { value: unit, label: unit || __( 'Unitless', 'wpigma' ) } ) ) }
 						onChange={ ( unit ) => setDraft( match[ 1 ] + unit ) }
 					/>
 				) }
@@ -989,7 +1006,7 @@ export function BoxField( { label, value, own, definition, tokens, units, onChan
 	if ( radius ) {
 		keys = cornerKeys;
 	} else if ( definition.axes ) {
-		keys = [ 'vertical', 'horizontal' ];
+		keys = [ 'top', 'left' ];
 	}
 	const uniform = object ? undefined : value;
 	const update = ( key, next ) => {
@@ -1004,7 +1021,13 @@ export function BoxField( { label, value, own, definition, tokens, units, onChan
 		}
 		onChange( { ...current, [ key ]: next } );
 	};
-	const field = ( key ) => <ValueField key={ key } label={ sideLabel( key ) } value={ object ? value[ key ] : uniform } definition={ definition } tokens={ tokens } units={ units } onChange={ ( next ) => update( key, next ) } />;
+	const nameFor = ( key ) => {
+		if ( definition.axes ) {
+			return key === 'top' ? __( 'Row gap', 'wpigma' ) : __( 'Column gap', 'wpigma' );
+		}
+		return sideLabel( key );
+	};
+	const field = ( key ) => <ValueField key={ key } label={ nameFor( key ) } value={ object ? value[ key ] : uniform } definition={ definition } tokens={ tokens } units={ units } onChange={ ( next ) => update( key, next ) } />;
 	return (
 		<div className="wpigma-box-field">
 			<div className="wpigma-box-modes" role="group" aria-label={ label }>
@@ -1013,7 +1036,7 @@ export function BoxField( { label, value, own, definition, tokens, units, onChan
 			</div>
 			{ split ? (
 				<div className="wpigma-box-grid">
-					{ keys.map( ( key ) => <div key={ key }><small>{ sideLabel( key ) }</small>{ field( key ) }</div> ) }
+					{ keys.map( ( key ) => <div key={ key }><small>{ nameFor( key ) }</small>{ field( key ) }</div> ) }
 				</div>
 			) : (
 				<ValueField label={ label } value={ uniform } definition={ definition } tokens={ tokens } units={ units } onChange={ ( next ) => {
@@ -1053,4 +1076,32 @@ export function ImageValueField( { label, value, onChange } ) {
 		<TextControl label={ label } value={ draft } onChange={ setDraft } help={ __( 'Image URL or site-relative path.', 'wpigma' ) } />
 		<Button variant="secondary" disabled={ ! valid } onClick={ () => onChange( { ...( typeof value === 'object' ? value : {} ), url: draft } ) }>{ __( 'Apply image', 'wpigma' ) }</Button>
 	</div>;
+}
+
+export function StructuredSettingsField( { label, kind, value, own, onChange } ) {
+	const isFluid = kind === 'fluid';
+	const current = value && typeof value === 'object' ? value : {};
+	const update = ( key, next ) => onChange( { ...( own && typeof own === 'object' ? own : {} ), [ key ]: next } );
+	if ( kind === 'setting-choice' ) {
+		const options = [ { label: __( 'Disabled', 'wpigma' ), value: 'false' }, { label: __( 'Enabled', 'wpigma' ), value: 'true' }, { label: __( 'Subsequent paragraphs', 'wpigma' ), value: 'subsequent' } ];
+		return <SelectControl label={ label } value={ String( value ?? '' ) } options={ [ { label: __( 'Choose…', 'wpigma' ), value: '', disabled: true }, ...options ] } onChange={ ( next ) => { if ( next ) { onChange( next === 'subsequent' ? next : next === 'true' ); } } } />;
+	}
+	return (
+		<div className="wpigma-value-field">
+			{ isFluid && <ToggleControl label={ __( 'Enable fluid typography', 'wpigma' ) } checked={ value === true || !! ( value && typeof value === 'object' ) } onChange={ onChange } /> }
+			{ ( ! isFluid || value ) && (
+				<>
+					{ isFluid ? (
+						[ 'minFontSize', 'minViewportWidth', 'maxViewportWidth' ].map( ( key ) => <ValueField key={ key } label={ { minFontSize: __( 'Minimum font size', 'wpigma' ), minViewportWidth: __( 'Minimum viewport', 'wpigma' ), maxViewportWidth: __( 'Maximum viewport', 'wpigma' ) }[ key ] } definition={ dimension( 'width' ) } value={ current[ key ] } onChange={ ( next ) => update( key, next ) } /> )
+					) : (
+						<>
+							<SelectControl label={ __( 'Scale operator', 'wpigma' ) } value={ current.operator || '' } options={ [ { label: __( 'Choose…', 'wpigma' ), value: '', disabled: true }, { label: __( 'Multiply', 'wpigma' ), value: '*' }, { label: __( 'Add', 'wpigma' ), value: '+' } ] } onChange={ ( next ) => { if ( next ) { update( 'operator', next ); } } } />
+							{ [ 'increment', 'steps', 'mediumStep' ].map( ( key ) => <TextControl key={ key } type="number" label={ { increment: __( 'Increment', 'wpigma' ), steps: __( 'Steps', 'wpigma' ), mediumStep: __( 'Middle size', 'wpigma' ) }[ key ] } value={ current[ key ] ?? '' } min={ 0 } step={ key === 'steps' ? 1 : 'any' } onChange={ ( next ) => { if ( next !== '' && Number.isFinite( Number( next ) ) && Number( next ) >= 0 ) { update( key, Number( next ) ); } } } /> ) }
+							<SelectControl label={ __( 'Unit', 'wpigma' ) } value={ current.unit || '' } options={ [ { label: __( 'Choose…', 'wpigma' ), value: '', disabled: true }, ...choices( [ 'px', 'rem', 'em', '%', 'vw', 'vh' ] ) ] } onChange={ ( next ) => { if ( next ) { update( 'unit', next ); } } } />
+						</>
+					) }
+				</>
+			) }
+		</div>
+	);
 }

@@ -13,7 +13,7 @@ Basis: WPigma's bootstrap exposes WP_Theme_JSON::VALID_STYLES / VALID_SETTINGS (
 | Border/outline width and offset | ValueField | CSS length/keywords |
 | Border/outline style | ValueField choice | CSS keywords |
 | Dimensions / aspect ratio | ValueField | dimension/aspect-ratio references or CSS value |
-| Gradients | ValueField | gradient reference and sample; validated CSS expression |
+| Gradients | ValueField + native GradientPicker | gradient reference, visual stops/angle or validated CSS expression |
 | Box/text shadow | ValueField | shadow/text-shadow reference and sample; validated CSS expression |
 | Duotone | DuotoneField | native colour array, preset colour pair or custom pair |
 | Background position/size/repeat/attachment/clip | ValueField choice | CSS keywords; compound size/position custom |
@@ -22,9 +22,9 @@ Basis: WPigma's bootstrap exposes WP_Theme_JSON::VALID_STYLES / VALID_SETTINGS (
 | Allowed spacing units | UnitsField | native array |
 | Layout widths / breakpoints | ValueField | CSS length |
 | Preset definitions | Tokens + literal-only ValueField / ColourField | native list entries |
-| CSS, custom variables, font faces, fluid typography, spacingScale, border-side objects, arbitrary refs and unknown objects | existing advanced JSON/text fallback | preserve native structure |
+| CSS, custom variables, font faces, arbitrary refs and unknown objects | existing advanced JSON/text fallback | preserve native structure |
 
-Do not invent preset categories or force arbitrary CSS into numeric fields. Duotone does not have a native CSS preset reference in PRESETS_METADATA; selecting a pair copies its colours. Gradient and shadow editors are preset-first but do not yet implement stop/layer manipulation. Image URL editor is not yet a media-library selector. Setting fluid, spacingScale and per-side border composites remain advanced editors. No new theme.json interpreter. Known property fields are shared; unknown schema values stay editable. Preserve existing references and do not commit on mode switch.
+Do not invent preset categories or force arbitrary CSS into numeric fields. Duotone does not have a native CSS preset reference in PRESETS_METADATA; selecting a pair copies its colours. Gradient custom editing uses native GradientPicker for stops and angle; shadow custom editing remains CSS-based. Image URL editor is not yet a media-library selector. Fluid and spacingScale have structured controls; per-side borders use shared colour, width and style controls. Native ref objects remain advanced editors. No new theme.json interpreter. Known property fields are shared; unknown schema values stay editable. Preserve existing references and do not commit on mode switch.
 
 Sources:
 - https://developer.wordpress.org/block-editor/reference-guides/theme-json-reference/theme-json-living/
