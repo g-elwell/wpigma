@@ -1,6 +1,6 @@
 /* Canonical Studio component treatment, loaded after base layout and native controls.
    Canvas document content is deliberately excluded from native control overrides. */
-{
+.wpigma-app {
 	border: 0;
 	color: var(--wpigma-ink);
 	font-size: var(--wpigma-text);
