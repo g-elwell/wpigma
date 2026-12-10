@@ -187,3 +187,56 @@ test( 'Pigment button colours remain legible at rest, hover and keyboard focus',
 	await assertColours( selected, 'rgb(16, 16, 20)', 'rgb(238, 239, 242)' );
 	await expect( button( 'Disabled' ) ).toBeDisabled();
 } );
+
+test( 'colour field preserves references and separates custom edits from token definitions', async ( { page } ) => {
+	await page.setViewportSize( { width: 1100, height: 1100 } );
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--colour-fields&viewMode=story' );
+	const trigger = page.getByRole( 'button', { name: 'Text colour', exact: true } );
+	await expect( trigger ).toContainText( 'Linked token' );
+	await trigger.click();
+	const chooser = page.getByRole( 'dialog', { name: 'Text colour' } );
+	await chooser.getByRole( 'textbox', { name: 'Search colour tokens' } ).fill( 'moss' );
+	await expect( chooser.locator( '.wpigma-colour-option' ) ).toHaveCount( 2 );
+	await chooser.getByRole( 'button', { name: /Moss alternative/ } ).click();
+	await expect( page.getByTestId( 'text-value' ) ).toHaveText( 'var:preset|color|moss-alt' );
+	await expect( trigger ).toContainText( 'Moss alternative' );
+	await trigger.click();
+	await chooser.getByRole( 'button', { name: 'Custom', exact: true } ).click();
+	await expect( chooser.getByRole( 'textbox', { name: 'CSS colour', exact: true } ) ).toHaveValue( '#44644a' );
+	await chooser.getByRole( 'textbox', { name: 'CSS colour', exact: true } ).fill( '#aabbcc80' );
+	await expect( page.getByTestId( 'text-value' ) ).toHaveText( 'var:preset|color|moss-alt' );
+	await chooser.getByRole( 'button', { name: 'Apply colour' } ).click();
+	await expect( page.getByTestId( 'text-value' ) ).toHaveText( '#aabbcc80' );
+	await expect( trigger ).toContainText( 'Custom colour' );
+	await expect( page.getByRole( 'button', { name: 'Missing colour' } ) ).toContainText( 'Missing token' );
+	const literal = page.locator( '.wpigma-colour-inline' );
+	await expect( literal.getByRole( 'button', { name: 'Tokens', exact: true } ) ).toHaveCount( 0 );
+	await literal.getByRole( 'textbox', { name: 'CSS colour', exact: true } ).fill( 'var(--wp--preset--color--ink)' );
+	await expect( literal.getByRole( 'button', { name: 'Apply colour' } ) ).toBeDisabled();
+} );
+
+test( 'mobile colour field uses a dialog and selects a token', async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--colour-fields&viewMode=story' );
+	await page.getByRole( 'button', { name: 'Border colour', exact: true } ).click();
+	const dialog = page.getByRole( 'dialog', { name: 'Border colour' } );
+	await expect( dialog ).toBeVisible();
+	await dialog.getByRole( 'button', { name: /Paper/ } ).click();
+	await expect( page.getByTestId( 'border-value' ) ).toHaveText( 'var:preset|color|paper' );
+	await expect( dialog ).toBeHidden();
+} );
+
+test( 'global styles inspector uses the shared colour picker and native reset', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	const inspector = page.locator( '.wpigma-inspector' );
+	const field = inspector.locator( '.wpigma-field' ).filter( { has: inspector.getByRole( 'button', { name: 'Text', exact: true } ) } );
+	await field.getByRole( 'button', { name: 'Text', exact: true } ).click();
+	const dialog = page.getByRole( 'dialog', { name: 'Text' } );
+	await dialog.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
+	await dialog.getByRole( 'button', { name: /Moss/ } ).click();
+	await expect( field.locator( '.wpigma-property-source' ) ).toHaveText( 'Override' );
+	await expect( field.getByRole( 'button', { name: 'Text', exact: true } ) ).toContainText( 'Moss' );
+	await field.getByRole( 'button', { name: 'Reset: Text', exact: true } ).click();
+	await expect( field.locator( '.wpigma-property-source' ) ).toHaveText( 'Inherited' );
+} );

@@ -1,6 +1,6 @@
 import { Button, TextControl, SelectControl, ToggleControl, Modal, Notice } from '@wordpress/components';
 import { useState } from '@wordpress/element';
-import { Brand, DraftStatus, NavigationRow, InspectorHeading } from '../src/ui';
+import { Brand, DraftStatus, NavigationRow, InspectorHeading, ColourField } from '../src/ui';
 
 export default { title: 'Foundations/Interface tokens' };
 
@@ -22,3 +22,19 @@ function OverlayDemo() {
 	return <div className="wpigma-story-demo"><h1>Dialogs and feedback</h1><div className="wpigma-story-row"><Button variant="primary" onClick={ () => setOpen( true ) }>Review publication</Button><Button isBusy disabled>Saving draft</Button></div><Notice status="warning" isDismissible={ false }>This draft contains unpublished changes.</Notice><Notice status="error" isDismissible={ false }>Preview could not be loaded. Try refreshing the frame.</Notice>{ open && <Modal title="Publish styles?" onRequestClose={ () => setOpen( false ) }><p>This replaces the live Global Styles overrides for the active theme. Existing theme files are not changed.</p><div className="wpigma-story-row"><Button variant="secondary" onClick={ () => setOpen( false ) }>Cancel</Button><Button variant="primary" disabled>Publish live</Button></div></Modal> }</div>;
 }
 export const Overlays = { render: () => <OverlayDemo /> };
+
+function ColourFieldDemo() {
+	const tokens = [
+		{ slug: 'ink', name: 'Ink', color: '#20252c' },
+		{ slug: 'paper', name: 'Paper', color: '#faf8f1' },
+		{ slug: 'moss', name: 'Moss', color: '#44644a' },
+		{ slug: 'moss-alt', name: 'Moss alternative', color: '#44644a' },
+		{ slug: 'clay', name: 'Clay', color: '#bd7757' },
+	];
+	const [ text, setText ] = useState( 'var:preset|color|ink' );
+	const [ background, setBackground ] = useState( '#faf8f1' );
+	const [ border, setBorder ] = useState( undefined );
+	const [ literal, setLiteral ] = useState( '#44644a' );
+	return <div className="wpigma-story-demo"><h1>Colour field</h1><p>Linked design tokens and custom colours share one control.</p><div className="wpigma-story-panel" style={ { padding: 16 } }><h2>Text</h2><ColourField label="Text colour" value={ text } tokens={ tokens } onChange={ setText } /><code data-testid="text-value">{ text }</code><h2>Background</h2><ColourField label="Background colour" value={ background } tokens={ tokens } onChange={ setBackground } /><code data-testid="background-value">{ background }</code><h2>Border</h2><ColourField label="Border colour" value={ border } tokens={ tokens } onChange={ setBorder } /><code data-testid="border-value">{ border }</code><h2>Unavailable token</h2><ColourField label="Missing colour" value="var:preset|color|removed" tokens={ tokens } onChange={ () => {} } /><h2>Literal token definition</h2><ColourField label="Token value" value={ literal } onChange={ setLiteral } allowTokens={ false } inline /><code data-testid="literal-value">{ literal }</code></div></div>;
+}
+export const ColourFields = { render: () => <ColourFieldDemo /> };

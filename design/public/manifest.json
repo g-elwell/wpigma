@@ -19,6 +19,13 @@
     "height": 620
   },
   {
+    "id": "foundations-interface-tokens--colour-fields",
+    "title": "Colour picker",
+    "description": "Select a linked token or a custom colour in a single field.",
+    "width": 1000,
+    "height": 1100
+  },
+  {
     "id": "patterns-workspace--navigation-panel",
     "title": "Navigation",
     "width": 380,
