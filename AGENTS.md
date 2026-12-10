@@ -37,6 +37,10 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 
 - Use the shared `ColourField` for all WPigma solid-colour editing. Preserve preset references by slug and never collapse them into literal hex values. Use literal-only mode when defining palette or duotone entries. Keep reset and inheritance with the parent field.
 
+- Consult docs/design/field-audit.md and reuse the shared property field registry (`fieldDefinition`, `ValueField`, `BoxField`, `ColourField`, `UnitsField`) for settable values. Prefer native preset references and constrained choices; preserve unsupported values with advanced editing rather than coercing them.
+
+- Only show preset selectors for existing applicable theme tokens; never invent convenience presets. If none exist, show the custom editor directly. Keep intrinsic enum choices separate from design tokens.
+
 ## Build and dependency management
 
 - Use the pinned pnpm version from package.json; commit pnpm-lock.yaml with dependency changes. CI and deployments must use frozen installs. Do not add a second package-manager lockfile.

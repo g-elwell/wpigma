@@ -11,7 +11,19 @@ import {
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import './tokens.css';
-import { PropertyRow, ChromeIcon, ColourField } from './ui';
+import {
+	PropertyRow,
+	ChromeIcon,
+	ColourField,
+	ValueField,
+	BoxField,
+	UnitsField,
+	DuotoneField,
+	ImageValueField,
+	StructuredSettingsField,
+	PRESET_FIELDS,
+	fieldDefinition,
+} from './ui';
 import {
 	isObject,
 	readPath,
@@ -34,16 +46,31 @@ const styleGroups = {
 		'textDecoration',
 		'textTransform',
 		'writingMode',
+		'textIndent',
+		'textColumns',
+		'textShadow',
 	],
 	spacing: [ 'blockGap', 'padding', 'margin' ],
-	border: [ 'color', 'radius', 'style', 'width' ],
+	border: [
+		'color',
+		'radius',
+		'style',
+		'width',
+		'top',
+		'right',
+		'bottom',
+		'left',
+	],
 	outline: [ 'color', 'offset', 'style', 'width' ],
-	dimensions: [ 'aspectRatio', 'minHeight' ],
+	dimensions: [ 'aspectRatio', 'width', 'height', 'minWidth', 'minHeight' ],
 	background: [
 		'backgroundImage',
 		'backgroundPosition',
 		'backgroundSize',
 		'backgroundRepeat',
+		'backgroundAttachment',
+		'backgroundClip',
+		'gradient',
 	],
 	filter: [ 'duotone' ],
 };
@@ -93,7 +120,6 @@ const label = ( name ) =>
 	name
 		.replace( /([a-z])([A-Z])/g, '$1 $2' )
 		.replace( /^./, ( first ) => first.toUpperCase() );
-const colorFields = new Set( [ 'text', 'background', 'color' ] );
 const objectFields = new Set( [
 	'padding',
 	'margin',
@@ -108,6 +134,10 @@ const objectFields = new Set( [
 	'gradients',
 	'fontSizes',
 	'fontFamilies',
+	'radiusSizes',
+	'dimensionSizes',
+	'aspectRatios',
+	'textShadowPresets',
 	'presets',
 	'spacingSizes',
 	'viewport',
@@ -163,21 +193,17 @@ function Field( {
 	const inherited = readPath( base, path );
 	const value =
 		own === undefined ? ( readPath( effective, path ) ?? inherited ) : own;
-	const isSetting = path[ 0 ] === 'settings';
-	const isBoolean =
-		typeof value === 'boolean' ||
-		( isSetting && schemaType === 'boolean' ) ||
-		( isSetting &&
-			value === undefined &&
-			! [ 'contentSize', 'wideSize', 'mobile', 'tablet' ].includes(
-				name
-			) &&
-			! objectFields.has( name ) &&
-			schemaType !== 'string' );
-	const isColor =
-		! isSetting &&
-		colorFields.has( name ) &&
-		path[ path.length - 2 ] !== 'typography';
+	const group =
+		path[ path.length - 2 ] === path[ 0 ] ||
+		[ 'blocks', 'elements' ].includes( path[ path.length - 3 ] )
+			? ''
+			: path[ path.length - 2 ];
+	const definition = fieldDefinition( path[ 0 ], group, name );
+	const isColor = definition?.kind === 'colour';
+	const selectedTokens = presets[ definition?.preset ] || [];
+	const units =
+		readPath( effective, [ 'settings', 'spacing', 'units' ] ) ||
+		readPath( base, [ 'settings', 'spacing', 'units' ] );
 	const complex =
 		isObject( schemaType ) ||
 		Array.isArray( schemaType ) ||
@@ -197,7 +223,67 @@ function Field( {
 	}
 	const nameLabel = label( name );
 	let control;
-	if ( isBoolean ) {
+	if (
+		path[ 0 ] === 'styles' &&
+		group === 'border' &&
+		[ 'top', 'right', 'bottom', 'left' ].includes( name ) &&
+		! value?.ref &&
+		( value === undefined || isObject( value ) )
+	) {
+		control = (
+			<div className="wpigma-value-field">
+				<ColourField
+					label={ __( 'Colour', 'wpigma' ) }
+					value={ value?.color }
+					tokens={ presets.color || [] }
+					onChange={ ( next ) =>
+						setValue( { ...( own || {} ), color: next } )
+					}
+				/>
+				<ValueField
+					label={ __( 'Width', 'wpigma' ) }
+					definition={ fieldDefinition(
+						'styles',
+						'border',
+						'width'
+					) }
+					value={ value?.width }
+					units={ units }
+					onChange={ ( next ) =>
+						setValue( { ...( own || {} ), width: next } )
+					}
+				/>
+				<ValueField
+					label={ __( 'Style', 'wpigma' ) }
+					definition={ fieldDefinition(
+						'styles',
+						'border',
+						'style'
+					) }
+					value={ value?.style }
+					onChange={ ( next ) =>
+						setValue( { ...( own || {} ), style: next } )
+					}
+				/>
+			</div>
+		);
+	} else if (
+		[ 'fluid', 'scale', 'setting-choice' ].includes( definition?.kind )
+	) {
+		control = (
+			<StructuredSettingsField
+				label={ nameLabel }
+				kind={ definition.kind }
+				value={ value }
+				own={ own }
+				onChange={ setValue }
+			/>
+		);
+	} else if (
+		definition?.kind === 'boolean' ||
+		schemaType === 'boolean' ||
+		typeof value === 'boolean'
+	) {
 		control = (
 			<ToggleControl
 				label={ nameLabel }
@@ -206,7 +292,63 @@ function Field( {
 				onChange={ setValue }
 			/>
 		);
-	} else if ( complex ) {
+	} else if (
+		( definition?.kind === 'radius' || definition?.kind === 'box' ) &&
+		! value?.ref
+	) {
+		control = (
+			<BoxField
+				label={ nameLabel }
+				value={ value }
+				own={ own }
+				definition={ definition }
+				tokens={ selectedTokens }
+				units={ units }
+				onChange={ setValue }
+			/>
+		);
+	} else if ( definition?.kind === 'units' ) {
+		control = <UnitsField value={ value } onChange={ setValue } />;
+	} else if ( definition?.kind === 'duotone' ) {
+		control = (
+			<DuotoneField
+				label={ nameLabel }
+				value={ value }
+				tokens={ selectedTokens }
+				onChange={ setValue }
+			/>
+		);
+	} else if ( definition?.kind === 'image' && ! value?.ref ) {
+		control = (
+			<ImageValueField
+				key={ JSON.stringify( value ) }
+				label={ nameLabel }
+				value={ value }
+				onChange={ setValue }
+			/>
+		);
+	} else if (
+		! complex &&
+		definition &&
+		! isColor &&
+		definition.kind !== 'image'
+	) {
+		control = (
+			<ValueField
+				label={ nameLabel }
+				value={ value }
+				definition={ definition }
+				tokens={ selectedTokens }
+				units={ units }
+				onChange={ setValue }
+			/>
+		);
+	} else if (
+		complex ||
+		( path[ 0 ] === 'styles' &&
+			group === 'border' &&
+			[ 'top', 'right', 'bottom', 'left' ].includes( name ) )
+	) {
 		control = (
 			<details className="wpigma-property-complex">
 				<summary>{ __( 'Edit value (JSON)', 'wpigma' ) }</summary>
@@ -223,7 +365,7 @@ function Field( {
 			<ColourField
 				label={ nameLabel }
 				value={ displayed }
-				tokens={ presets }
+				tokens={ presets.color || [] }
 				onChange={ setValue }
 			/>
 		);
@@ -246,13 +388,17 @@ function Field( {
 			onReset={
 				own === undefined ? undefined : () => setValue( undefined )
 			}
-			wide={ complex || isColor }
+			wide={
+				complex ||
+				!! definition ||
+				( group === 'border' &&
+					[ 'top', 'right', 'bottom', 'left' ].includes( name ) )
+			}
 		>
 			{ control }
 		</PropertyRow>
 	);
 }
-
 
 const tokenTypes = [
 	{
@@ -296,6 +442,34 @@ const tokenTypes = [
 		name: __( 'Duotone', 'wpigma' ),
 		field: 'colors',
 		initial: [ '#222222', '#ffffff' ],
+	},
+	{
+		path: [ 'border', 'radiusSizes' ],
+		name: __( 'Border radii', 'wpigma' ),
+		field: 'size',
+		initial: '8px',
+		definition: { kind: 'radius', css: 'border-radius' },
+	},
+	{
+		path: [ 'dimensions', 'dimensionSizes' ],
+		name: __( 'Dimensions', 'wpigma' ),
+		field: 'size',
+		initial: '100px',
+		definition: { kind: 'dimension', css: 'width' },
+	},
+	{
+		path: [ 'dimensions', 'aspectRatios' ],
+		name: __( 'Aspect ratios', 'wpigma' ),
+		field: 'ratio',
+		initial: '16/9',
+		definition: { kind: 'preset', css: 'aspect-ratio' },
+	},
+	{
+		path: [ 'typography', 'textShadowPresets' ],
+		name: __( 'Text shadows', 'wpigma' ),
+		field: 'textShadow',
+		initial: '1px 1px 2px #0003',
+		definition: { kind: 'preset', css: 'text-shadow' },
 	},
 ];
 const originLabel = ( origin ) =>
@@ -475,7 +649,11 @@ function Tokens( { type, document, base, onChange } ) {
 							).map( ( color, index ) => (
 								<ColourField
 									key={ index }
-									label={ __( 'Colour', 'wpigma' ) + ' ' + ( index + 1 ) }
+									label={
+										__( 'Colour', 'wpigma' ) +
+										' ' +
+										( index + 1 )
+									}
 									value={ color }
 									allowTokens={ false }
 									inline
@@ -483,7 +661,9 @@ function Tokens( { type, document, base, onChange } ) {
 										change( {
 											colors: item.colors.map(
 												( existing, position ) =>
-													position === index ? value : existing
+													position === index
+														? value
+														: existing
 											),
 										} )
 									}
@@ -499,9 +679,27 @@ function Tokens( { type, document, base, onChange } ) {
 							/>
 						) }
 						{ ! [ 'color', 'colors' ].includes( type.field ) && (
-							<TextControl
+							<ValueField
 								label={ __( 'Value', 'wpigma' ) }
-								value={ displayToken( item[ type.field ] ) }
+								value={ item[ type.field ] }
+								definition={
+									type.definition || {
+										kind:
+											type.field === 'size'
+												? 'dimension'
+												: 'preset',
+										css: {
+											gradient: 'background-image',
+											fontFamily: 'font-family',
+											shadow: 'box-shadow',
+											size:
+												type.path[ 0 ] === 'typography'
+													? 'font-size'
+													: 'padding',
+										}[ type.field ],
+									}
+								}
+								allowTokens={ false }
 								onChange={ ( value ) =>
 									change( { [ type.field ]: value } )
 								}
@@ -600,24 +798,59 @@ export default function Inspector( {
 	onChange,
 	schema,
 } ) {
-	const palettePath = [ 'settings', 'color', 'palette' ];
-	const presets = tokenRows(
-		readPath( base, palettePath ) || readPath( effective, palettePath ),
-		readPath( document, palettePath )
-	).map( ( row ) => row.item );
+	const presets = Object.fromEntries(
+		Object.entries( PRESET_FIELDS ).map( ( [ type, metadata ] ) => {
+			const root = [ 'settings', ...metadata.path ];
+			const scoped = [ 'settings', ...target, ...metadata.path ];
+			const global = tokenRows(
+				readPath( base, root ) || readPath( effective, root ),
+				readPath( document, root )
+			);
+			const local = target.length
+				? tokenRows(
+						readPath( base, scoped ) ||
+							readPath( effective, scoped ),
+						readPath( document, scoped )
+					)
+				: [];
+			const items = new Map(
+				[ ...global, ...local ].map( ( row ) => [
+					row.item.slug,
+					row.item,
+				] )
+			);
+			return [ type, [ ...items.values() ] ];
+		} )
+	);
 	if ( mode === 'tokens' ) {
 		return (
 			<>
-				{ tokenTypes.map( ( type ) => (
-					<Tokens
-						key={ type.name }
-						type={ type }
-						document={ document }
-						base={ base }
-						effective={ effective }
-						onChange={ onChange }
-					/>
-				) ) }
+				{ tokenTypes
+					.filter(
+						( type ) =>
+							! schema?.settings ||
+							( readPath(
+								schema.settings,
+								type.path.slice( 0, 1 )
+							) &&
+								Object.hasOwn(
+									readPath(
+										schema.settings,
+										type.path.slice( 0, 1 )
+									),
+									type.path[ 1 ]
+								) )
+					)
+					.map( ( type ) => (
+						<Tokens
+							key={ type.name }
+							type={ type }
+							document={ document }
+							base={ base }
+							effective={ effective }
+							onChange={ onChange }
+						/>
+					) ) }
 				<PanelBody
 					title={ __( 'Custom variables', 'wpigma' ) }
 					initialOpen={ false }
@@ -637,16 +870,17 @@ export default function Inspector( {
 	}
 	const prefix = [ mode, ...target ];
 	const fallback = mode === 'settings' ? settingGroups : styleGroups;
-	const definitions =
-		schema?.[ mode ] ||
-		Object.fromEntries(
+	const definitions = schema?.[ mode ] || {
+		...( mode === 'styles' ? { shadow: null, css: null } : {} ),
+		...Object.fromEntries(
 			Object.entries( fallback ).map( ( [ group, fields ] ) => [
 				group,
 				Object.fromEntries(
 					fields.map( ( field ) => [ field, null ] )
 				),
 			] )
-		);
+		),
+	};
 	const groups = Object.entries( definitions ).filter(
 		( [ group, fields ] ) =>
 			isObject( fields ) &&
