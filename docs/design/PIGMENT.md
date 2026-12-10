@@ -1,6 +1,6 @@
 # Pigment — identity and interface refinement
 
-Status: creative direction accepted in review; implementation candidate. Existing Studio production contract stays active until a rendered implementation is reviewed. This document supersedes neither DESIGN.md nor PRODUCT.md yet.
+Status: approved Pigment creative direction, implemented in shared application styles; DESIGN.md is the authoritative interface contract. Font licensing and rendered visual review remain outstanding.
 
 ## Intent
 
@@ -14,7 +14,7 @@ Pigment is a WordPress-native environment for inspecting, drafting, previewing a
 - Switzer is preferred for both brand and UI. Confirm the ITF Free Font License permits public repository/plugin redistribution or obtain explicit permission before committing font files. Do not rely on a third-party font CDN. Keep the existing local system stack as the interim fallback; do not silently substitute a different permanent brand typeface.
 - Brand copy candidate: “Design where your website lives.” Use oversized cropped forms and strong type on marketing surfaces, not editing chrome.
 
-## Candidate foundations
+## Foundations
 
 | Role | Value |
 | --- | --- |
@@ -34,7 +34,7 @@ Extend src/ui/foundations.css semantic tokens; use existing production styling a
 ## Application and patterns
 
 - Flat white navigation and inspector with subtle separators, cool neutral canvas, restrained surface changes, no decorative cards or blobs. Preserve adjustable sidebars, collapse behaviour and mobile tabs.
-- Header: clear named draft/published state, save state, preview site and explicit publish styles action, using real workflow and permissions. Keep draft management in header. Do not invent automatic saves or other capabilities not present.
+- Header: clear named draft/published state, save state, preview site and explicit publish styles action, using real workflow and permissions. Keep draft management and compact sidebar visibility controls in the single main header. Do not add a separate collapse toolbar. Do not invent automatic saves or other capabilities not present.
 - Left navigation: design system above frames, shared LayerRow/FrameSection, real labels and hierarchy. Distinguish active frame from selected object, pressed state and keyboard focus.
 - Frame headers: existing editor/frontend two-option sliding segmented control; no invented third renderer. Retain focus/free canvas modes, pan, zoom and native frame rendering semantics.
 - Inspector: selection-derived context, shared PropertyRow, inherited/not set/override provenance, progressive disclosure and explicit reset. Do not invent token-scale generation or usage tracking based on illustrative mockups.
@@ -46,7 +46,7 @@ Extend src/ui/foundations.css semantic tokens; use existing production styling a
 1. Refine candidate SVG optical proportions and create monochrome lockups; resolve font licensing. Record final assets.
 2. Introduce candidate brand foundations and representative application composition in Storybook using actual production components and synthetic fixture data. Adapt existing semantic tokens and shell CSS without duplicating production components; keep experimental direction reviewable.
 3. Verify buttons, inputs, popovers, tree rows, tabs, renderer switches and property groups in all relevant states. Review desktop/mobile, focus, contrast, reduced motion and preview isolation.
-4. Capture Playwright screenshots of representative composition and actual WordPress runtime. Run Impeccable critique/audit on a functioning stable target, not just static boards. Review results before changing DESIGN.md/PRODUCT.md/AGENTS.md or approving screenshot baselines.
+4. Capture Playwright screenshots of representative composition and actual WordPress runtime. Run Impeccable critique/audit on a functioning stable target, not just static boards. Review results before declaring visual validation complete or approving screenshot baselines.
 5. Promote the accepted visual implementation deliberately; preserve functionality, build system, native renderer and API contracts. Record preview URLs and test outcomes.
 
 ## Static critique limitations
