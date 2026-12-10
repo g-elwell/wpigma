@@ -443,8 +443,8 @@ function PanelResizer( { side, width, onResize } ) {
 			: __( 'Resize inspector sidebar', 'wpigma' );
 	const resize = ( value ) => onResize( clampPanelWidth( side, value ) );
 	// A focusable ARIA separator is a keyboard-operable window splitter, not a static divider.
-
 	return (
+		// eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
 		<div
 			role="separator"
 			aria-orientation="vertical"
