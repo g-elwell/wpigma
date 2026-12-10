@@ -1,10 +1,10 @@
-# WPigma interface design system
+# Pigment interface design system
 
-Status: Studio selected by the product owner; active production design language. Individual visual regression baselines still require explicit approval.
+Status: Pigment is the approved product identity and active interface direction. Rendered visual validation and individual regression baseline approval remain separate gates. See [brand reference](docs/design/PIGMENT.md).
 
 ## Direction
 
-Studio is a calm, canvas-first design environment inside WordPress. The inset white navigation and inspector panels float over a cool neutral workspace, with 12px corners, small gutters and low elevation. Preserve functional density and let the edited artefact dominate. Figma inspires hierarchy, density and contextual controls, not a pixel-perfect clone. WordPress remains the component and capability foundation. Avoid decorative dashboards, excess cards, prominent borders, gradients and large headings. Let the canvas dominate. Panels should be neutral, predictable and quiet.
+Pigment is a calm, canvas-first design environment inside WordPress. Flat white navigation and inspector panels sit flush against a cool neutral workspace, separated by fine borders. The ultramarine fluid P mark and compact bold wordmark provide identity; the application chrome stays restrained. Preserve functional density and let the edited artefact dominate. Figma inspires hierarchy, density and contextual controls, not a pixel-perfect clone. WordPress remains the component and capability foundation. Avoid decorative dashboards, excess cards, prominent borders, gradients and large headings. Let the canvas dominate. Panels should be neutral, predictable and quiet.
 
 ## Foundations
 
@@ -12,11 +12,11 @@ The authoritative interface tokens are in `src/ui/foundations.css`. These are **
 
 Use compact 32px desktop navigation/control targets where appropriate, 44px minimum for touch controls, readable labels, visible focus, explicit pressed/selected states and meaningful accessible names. Avoid colour as the sole status signal. Use the token scale for repeated spacing and radius. Keep canvas dimensions independent of zoom.
 
-## Studio contract
+## Pigment contract
 
-- The 12px workspace inset and panel radius are structural; preserve adjustable sidebar widths, collapse behaviour and mobile tabs. At 900px and below use one panel at a time, not tiny floating desktop panels.
-- 12px interface text, 11px metadata, 14px headings and 16px dialog titles. One system sans-serif family; tabular numerals for dimensions and zoom. Align controls to a 4px spacing rhythm.
-- Use muted teal only for primary actions, selection and focus. Use neutral hover, explicit labels for status and warning/danger only where meaningful. Input boundaries and text must retain contrast; touch targets at least 44px in the mobile workspace. Avoid decorative motion.
+- Use a single desktop application header. Sidebar visibility toggles are icon buttons within it, not a separate menu bar. Preserve adjustable sidebar widths, collapse/reopen behaviour and keyboard access. At 900px and below hide desktop toggles and use the Layers/Canvas/Inspector tabs to show one panel at a time.
+- 13px interface text, 12px metadata, 14px headings and 16px dialog titles. Switzer is preferred, with a local system sans-serif fallback until redistribution rights are confirmed. Do not bundle font binaries or use a third-party CDN without permission. Use tabular numerals for dimensions and zoom; align controls to a 4px spacing rhythm.
+- Use ultramarine (#3030E8) for primary actions, meaningful selection and focus. Use neutral hover, explicit labels for status and warning/danger only where meaningful. Input boundaries and text must retain contrast; touch targets at least 44px in the mobile workspace. Avoid decorative motion.
 - Use real consistent SVG icons, not Unicode substitutes. Native WordPress components provide semantics, keyboard and focus behaviour. Portal styling must match the application. Never apply native control overrides to theme frame content.
 - `src/ui/foundations.css` defines semantic values; `src/ui/studio.css` applies shared component treatments after existing layout CSS. Storybook imports the exact same production styles. No alternate preview styling for the selected design language.
 
@@ -25,7 +25,7 @@ Use compact 32px desktop navigation/control targets where appropriate, 44px mini
 - [Figma UI3 design rationale](https://www.figma.com/blog/our-approach-to-designing-ui3/): hierarchy, contextual panels and canvas prominence.
 - [WordPress design system](https://wordpress.org/design/): component conventions and accessibility.
 - [WordPress components](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-components/): supported native React primitives.
-- [Impeccable](https://impeccable.style/): Use its Operate, polish and craft-floor guidance for refinement; the approved Studio brief takes precedence.
+- [Impeccable](https://impeccable.style/): Use its Operate, polish and craft-floor guidance for refinement; the approved Pigment brief takes precedence.
 - [WordPress agent skills](https://github.com/WordPress/agent-skills): consult the WP design system skill as applicable.
 
 Capture and annotate specific external references under docs/design/references before copying a pattern. Record what to adopt and what to avoid. Do not reproduce third-party branding.
@@ -47,7 +47,7 @@ Use the shared LayerRow and FrameSection for hierarchical navigation. Disclosure
 
 ### Control state contract
 
-Studio owns button foreground and background pairs for default, hover, active, selected, disabled and keyboard focus states. Native WordPress button styles must not leak black backgrounds or WordPress blue into chrome. The accent is muted teal (#146B60); white text on solid primary buttons, dark teal on pale selected surfaces. Keep focus distinct from selection. Renderer controls use two persistent labels and a sliding selection indicator, with reduced-motion support. Keep app header, frame header and navigation content inset from edges; do not inject padding or colours into the actual theme preview.
+Pigment owns button foreground and background pairs for default, hover, active, selected, disabled and keyboard focus states. Native WordPress button styles must not leak black backgrounds or WordPress blue into chrome. The accent is ultramarine (#3030E8); white text on solid primary buttons, dark ultramarine on pale selected surfaces. Keep focus distinct from selection. Renderer controls use two persistent labels and a sliding selection indicator, with reduced-motion support. Keep app header, frame header and navigation content inset from edges; do not inject padding or colours into the actual theme preview.
 
 ### Colour selection
 
