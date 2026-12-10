@@ -1,4 +1,4 @@
-/* Canonical Studio component treatment, loaded after base layout and native controls.
+/* Shared Pigment candidate component treatment, loaded after base layout and native controls.
    Canvas document content is deliberately excluded from native control overrides. */
 .wpigma-app {
 	border: 0;
@@ -13,8 +13,10 @@
 }
 
 .wpigma-brand strong {
-	font-size: var(--wpigma-text-heading);
-	letter-spacing: -0.02em;
+	font-size: 20px;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.045em;
 }
 
 .wpigma-brand small {
@@ -25,9 +27,10 @@
 .wpigma-mark {
 	width: 28px;
 	height: 28px;
-	font-size: var(--wpigma-text-heading);
-	border-radius: var(--wpigma-radius);
-	background: var(--wpigma-ink);
+	flex: 0 0 28px;
+	color: var(--wpigma-accent);
+	background: transparent;
+	border-radius: 0;
 }
 
 .wpigma-draft-label {
@@ -271,7 +274,7 @@
 :is(#wpigma-root :is(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame)) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
 	font-family: var(--wpigma-font);
 	font-size: var(--wpigma-text);
-	background-color: var(--wpigma-subtle);
+	background-color: var(--wpigma-surface);
 	color: var(--wpigma-ink);
 	border-color: var(--wpigma-control-edge);
 	border-radius: var(--wpigma-radius);
@@ -358,13 +361,21 @@ body:has(#wpigma-root) .components-modal__header-heading {
 
 	.wpigma-layout > :is(.wpigma-left, .wpigma-inspector) {
 		border: 0;
-		border-radius: var(--wpigma-panel-radius);
-		box-shadow: var(--wpigma-shadow-panel);
+		border-radius: 0;
+		box-shadow: none;
 		min-width: 0;
 	}
 
+	.wpigma-layout > .wpigma-left {
+		border-inline-end: 1px solid var(--wpigma-border);
+	}
+
+	.wpigma-layout > .wpigma-inspector {
+		border-inline-start: 1px solid var(--wpigma-border);
+	}
+
 	.wpigma-layout > .wpigma-canvas {
-		border-radius: var(--wpigma-panel-radius);
+		border-radius: 0;
 	}
 
 	.wpigma-panel-resizer {
@@ -732,7 +743,7 @@ body:has(#wpigma-root) .components-modal__header-heading {
 :is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-secondary {
 	color: var(--wpigma-ink);
 	background-color: var(--wpigma-surface);
-	box-shadow: inset 0 0 0 1px var(--wpigma-control-border);
+	box-shadow: inset 0 0 0 1px var(--wpigma-control-edge);
 }
 
 :is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-secondary:not(:disabled):not([aria-disabled="true"]):hover {
