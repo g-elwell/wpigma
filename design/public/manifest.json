@@ -30,6 +30,12 @@
     "height": 850
   },
   {
+    "id": "patterns-workspace--canvas-tools",
+    "title": "Canvas controls and frames",
+    "width": 1000,
+    "height": 620
+  },
+  {
     "id": "patterns-workspace--desktop",
     "title": "Desktop workspace",
     "width": 1440,

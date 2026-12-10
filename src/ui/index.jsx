@@ -42,3 +42,38 @@ export function WorkspaceLayout( { left, canvas, inspector, handles, leftCollaps
 		{ handles }
 	</div>;
 }
+
+/** Shared frame chrome. Canvas retains ownership of drag and selection state. */
+export function FrameHeader( { frame, onToggleRenderer, onConfigure, ...events } ) {
+	const editor = frame.renderer === 'editor';
+	const toggleLabel = editor ? __( 'Switch to front-end preview', 'wpigma' ) : __( 'Switch to editor preview', 'wpigma' );
+	return (
+		<header className="wpigma-frame-bar" { ...events }>
+			<span className="wpigma-frame-name" title={ frame.name }>{ frame.name }</span>
+			<span className="wpigma-frame-size">{ frame.width } × { frame.height }</span>
+			<Button size="small" className="wpigma-renderer-toggle" disabled={ frame.source === 'url' } aria-label={ toggleLabel } title={ toggleLabel } onClick={ ( event ) => { event.stopPropagation(); onToggleRenderer(); } }>
+				{ editor ? __( 'Editor', 'wpigma' ) : __( 'Front end', 'wpigma' ) } <span aria-hidden="true">⇄</span>
+			</Button>
+			<Button size="small" label={ __( 'Edit frame', 'wpigma' ) } onClick={ onConfigure }>⋯</Button>
+		</header>
+	);
+}
+
+export function CanvasToolbar( { canAdd, focus, zoom, hasSelection, onAdd, onModeChange, onZoomChange, onFit } ) {
+	return (
+		<div className="wpigma-floating-tools">
+			<Button variant="primary" disabled={ ! canAdd } onClick={ onAdd }>+ { __( 'Add frame', 'wpigma' ) }</Button>
+			<div className="wpigma-segment">
+				<Button aria-pressed={ focus } className={ focus ? 'is-active' : '' } onClick={ () => onModeChange( 'focus' ) }>{ __( 'Focus', 'wpigma' ) }</Button>
+				<Button aria-pressed={ ! focus } className={ ! focus ? 'is-active' : '' } onClick={ () => onModeChange( 'canvas' ) }>{ __( 'Canvas', 'wpigma' ) }</Button>
+			</div>
+			{ ! focus && <div className="wpigma-segment wpigma-zoom">
+				<Button label={ __( 'Zoom out', 'wpigma' ) } disabled={ zoom <= 10 } onClick={ () => onZoomChange( zoom - 10 ) }>−</Button>
+				<span>{ zoom }%</span>
+				<Button label={ __( 'Zoom in', 'wpigma' ) } disabled={ zoom >= 100 } onClick={ () => onZoomChange( zoom + 10 ) }>+</Button>
+				<Button title={ __( 'Fit all frames (Shift + 1)', 'wpigma' ) } onClick={ () => onFit( false ) }>{ __( 'Fit', 'wpigma' ) }</Button>
+				<Button disabled={ ! hasSelection } title={ __( 'Fit selected frame (Shift + 2)', 'wpigma' ) } onClick={ () => onFit( true ) }>{ __( 'Fit selection', 'wpigma' ) }</Button>
+			</div> }
+		</div>
+	);
+}

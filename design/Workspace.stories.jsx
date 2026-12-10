@@ -1,8 +1,8 @@
 import { useState } from '@wordpress/element';
-import { Button } from '@wordpress/components';
+import { Button, Modal } from '@wordpress/components';
 import Inspector from '../src/inspector';
 import { editDocument } from '../src/document';
-import { Brand, DraftStatus, DesignSystemNavigation, InspectorHeading, NavigationRow, ShellTools, MobileTabs, WorkspaceLayout } from '../src/ui';
+import { Brand, DraftStatus, DesignSystemNavigation, InspectorHeading, NavigationRow, ShellTools, MobileTabs, WorkspaceLayout, FrameHeader, CanvasToolbar } from '../src/ui';
 
 export default { title: 'Patterns/Workspace' };
 
@@ -25,9 +25,45 @@ export const NavigationPanel = { render: function Render() {
 export const DesignTokens = { render: () => <div className="wpigma-story-demo"><div className="wpigma-story-panel wpigma-inspector"><TokenInspector /></div></div> };
 export const Properties = { render: () => <div className="wpigma-story-demo"><div className="wpigma-story-panel wpigma-inspector"><TokenInspector mode="styles" /></div></div> };
 
+const fixtureFrames = [
+	{ name: 'Home · desktop', left: 40, width: 480, height: 385, renderer: 'editor', source: 'blocks' },
+	{ name: 'Home · mobile', left: 555, width: 210, height: 450, renderer: 'frontend', source: 'blocks' },
+];
+
 function CanvasFixture( { selection, onSelect } ) {
-	return <div className="wpigma-canvas"><div className="wpigma-stage is-canvas"><div className="wpigma-board">{ [ { name: 'Home · desktop', left: 40, width: 480, height: 385 }, { name: 'Home · mobile', left: 555, width: 210, height: 450 } ].map( ( frame ) => <div key={ frame.name } className={ 'wpigma-preview-card' + ( selection.type === frame.name ? ' is-selected' : '' ) } style={ { top: 40, left: frame.left, width: frame.width } }><div className="wpigma-frame-bar"><Button className="wpigma-frame-name" onClick={ () => onSelect( { type: frame.name } ) }>{ frame.name }</Button><span>{ frame.width } × { frame.height }</span></div><div className="wpigma-frame-viewport" style={ { height: frame.height } }><div className="wpigma-story-page" style={ { background: '#faf8f1', color: '#20252c' } }><span>Field notes / Issue 01</span><h2>Make room for what matters.</h2><p>Thoughtful spaces, good materials and everyday rituals.</p><div style={ { height: 150, background: '#44644a', marginTop: 24 } } /></div></div></div> ) }</div></div><div className="wpigma-floating-tools"><Button disabled>Canvas</Button><Button disabled>Fit</Button><Button disabled>100%</Button></div><div className="wpigma-canvas-footer">2 frames · Visual fixture, not live WordPress rendering</div></div>;
+	const [ frames, setFrames ] = useState( fixtureFrames );
+	const [ zoom, setZoom ] = useState( 100 );
+	const [ mode, setMode ] = useState( 'canvas' );
+	const [ editing, setEditing ] = useState( null );
+	const selected = frames.find( ( frame ) => frame.name === selection.type ) || frames[ 0 ];
+	const scale = zoom / 100;
+	return (
+		<div className="wpigma-canvas">
+			<div className={ 'wpigma-stage is-' + mode }>
+				<div className="wpigma-board">
+					{ ( mode === 'focus' ? [ selected ] : frames ).map( ( frame ) => (
+						<article key={ frame.name } className={ 'wpigma-preview-card' + ( selection.type === frame.name ? ' is-selected' : '' ) } style={ { top: 40, left: ( mode === 'focus' ? 40 : frame.left ) * scale, width: frame.width * scale } }>
+							<FrameHeader frame={ frame } onPointerDown={ () => onSelect( { type: frame.name } ) } onConfigure={ () => setEditing( frame.name ) } onToggleRenderer={ () => setFrames( ( current ) => current.map( ( item ) => item.name === frame.name ? { ...item, renderer: item.renderer === 'editor' ? 'frontend' : 'editor' } : item ) ) } />
+							<div className="wpigma-frame-viewport" style={ { height: frame.height * scale } } onClick={ () => onSelect( { type: frame.name } ) }>
+								<div className="wpigma-story-page" style={ { width: frame.width, height: frame.height, transform: 'scale(' + scale + ')', transformOrigin: 'top left', background: '#faf8f1', color: '#20252c' } }>
+									<span>Field notes / Issue 01</span><h2>Make room for what matters.</h2><p>Thoughtful spaces, good materials and everyday rituals.</p><div style={ { height: 150, background: '#44644a', marginTop: 24 } } />
+								</div>
+							</div>
+						</article>
+					) ) }
+				</div>
+			</div>
+			<CanvasToolbar canAdd={ false } focus={ mode === 'focus' } zoom={ zoom } hasSelection={ !! frames.find( ( frame ) => frame.name === selection.type ) } onModeChange={ setMode } onZoomChange={ setZoom } onFit={ ( onlySelection ) => setZoom( onlySelection ? 100 : 60 ) } />
+			<div className="wpigma-canvas-footer">{ frames.length } frames · Visual fixture, not live WordPress rendering</div>
+			{ editing && <Modal title="Edit frame" onRequestClose={ () => setEditing( null ) }><p>{ editing }</p><p>Frame source and dimensions are managed by WordPress in the application.</p><Button variant="primary" onClick={ () => setEditing( null ) }>Close</Button></Modal> }
+		</div>
+	);
 }
+
+export const CanvasTools = { render: function Render() {
+	const [ selection, setSelection ] = useState( { type: 'Home · desktop' } );
+	return <div className="wpigma-app wpigma-story-layout"><CanvasFixture selection={ selection } onSelect={ setSelection } /></div>;
+} };
 
 function WorkspaceDemo() {
 	const [ selection, setSelection ] = useState( { type: 'tokens' } );
