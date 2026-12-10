@@ -1,6 +1,7 @@
 /* Studio: application chrome only. Never derive these values from the edited theme.
    The body scope also serves native WordPress dialog/popover portals. */
-#wpigma-root, body:has(#wpigma-root) {
+#wpigma-root,
+ body:has(#wpigma-root) {
 	--wpigma-ink: #202124;
 	--wpigma-muted: #62646c;
 	--wpigma-border: #dbdce0;
@@ -19,7 +20,7 @@
 	--wpigma-warning: #6a5a29;
 	--wpigma-warning-surface: #fbf5df;
 	--wpigma-danger: #a4262c;
-	--wpigma-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--wpigma-font: -apple-system, blinkmacsystemfont, "Segoe UI", sans-serif;
 	--wpigma-text-small: 11px;
 	--wpigma-text: 12px;
 	--wpigma-text-heading: 14px;
@@ -44,6 +45,8 @@
 	--wpigma-shadow-frame: 0 1px 4px #20212416;
 	--wpigma-focus-ring: 2px solid var(--wpigma-accent);
 }
-#wpigma-root, body.wpigma-fullscreen {
+
+#wpigma-root,
+ body.wpigma-fullscreen {
 	--wp-admin-theme-color: var(--wpigma-accent);
 }
