@@ -43,3 +43,12 @@ test( 'canvas cap and URL mode constraint are enforced', async () => {
  assert.equal( canvas.frames.length, MAX_FRAMES );
  assert.equal( makeFrame( 'url', { source: 'url', renderer: 'editor' } ).renderer, 'frontend' );
 } );
+
+test( 'fit selection ignores its absolute board position and preserves viewport size', async () => {
+ const { fitFrames, makeFrame } = await modulePromise;
+ const frame = makeFrame( 'distant', { width: 1000, height: 600, x: 20000, y: 18000 } );
+ assert.equal( fitFrames( [ frame ], 1048, 710 ), 100 );
+ assert.equal( fitFrames( [ frame ], 524, 355 ), 50 );
+ assert.equal( frame.width, 1000 );
+ assert.equal( fitFrames( [ frame ], 1, 1 ), 10 );
+} );

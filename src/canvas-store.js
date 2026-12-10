@@ -60,7 +60,7 @@ export const canvasStore = createReduxStore( 'wpigma/canvas', {
 			const value = select.getCanvas( id );
 			if ( select.getStatus( id ) === 'load-error' ) {
 				try { dispatch.recovered( id, normalizeCanvas( await apiFetch( { path: route( id ) } ) ) ); }
-				catch ( error ) { dispatch.localChanged( id, value ); }
+				catch { /* Preserve the latest temporary edits if the read still fails. */ }
 				return;
 			}
 			if ( value ) { dispatch.changed( id, value ); return persist( id, value, dispatch ); }

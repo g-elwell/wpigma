@@ -54,3 +54,16 @@
 	.wpigma-token-sheet { width: min(100%, 440px); max-height: 90dvh; }
 	.wpigma-token-sheet .components-button { min-height: 44px; }
 }
+
+/* Resize handles are overlay separators, not extra grid columns. */
+@media (min-width: 901px) {
+	.wpigma-layout { position: relative; --left-width: min(var(--left-preferred,240px), 25vw); --right-width: min(var(--right-preferred,320px), 31vw); }
+	.wpigma-layout.is-left-collapsed { --left-width: 0px; }
+	.wpigma-layout.is-right-collapsed { --right-width: 0px; }
+	.wpigma-panel-resizer { position: absolute; top: 0; bottom: 0; width: 8px; z-index: 5; cursor: col-resize; touch-action: none; }
+	.wpigma-panel-resizer.is-left { left: calc(var(--left-width) - 4px); }
+	.wpigma-panel-resizer.is-right { right: calc(var(--right-width) - 4px); }
+	.wpigma-panel-resizer:hover, .wpigma-panel-resizer:focus-visible, .wpigma-panel-resizer:active { background: #3858e9; outline: none; }
+}
+@media (max-width: 900px) { .wpigma-panel-resizer { display: none; } }
+.wpigma-stage:focus-visible { outline: 2px solid #3858e9; outline-offset: -2px; }

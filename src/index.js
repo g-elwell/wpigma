@@ -1,4 +1,4 @@
-import { createRoot, useEffect, useState } from '@wordpress/element';
+import { createRoot, useEffect, useRef, useState } from '@wordpress/element';
 import { Button, Notice, Spinner, SelectControl, TextControl, TextareaControl, Modal, Popover } from '@wordpress/components';
 import { useSelect, useDispatch } from '@wordpress/data';
 import { store as blocksStore, getBlockType } from '@wordpress/blocks';
@@ -56,7 +56,7 @@ function Navigator( { mode, setMode, target, setTarget, blockTypes, document, ba
 		<p className="wpigma-muted">{ __( 'Select a scope. Changes affect every matching element on the site when published.', 'wpigma' ) }</p>
 	</nav>;
 }
-function ScopeOptions( { mode, setMode, target, setTarget, blockTypes, document, base, schema } ) {
+function ScopeOptions( { mode, target, setTarget, blockTypes, document, base, schema } ) {
 	const block = target.includes( 'blocks' ) ? target[ target.indexOf( 'blocks' ) + 1 ] : '';
 	const element = target.includes( 'elements' ) ? target[ target.indexOf( 'elements' ) + 1 ] : '';
 	const variation = target.includes( 'variations' ) ? target[ target.indexOf( 'variations' ) + 1 ] : '';
@@ -75,6 +75,30 @@ function ScopeOptions( { mode, setMode, target, setTarget, blockTypes, document,
 		{ states.length > 0 && ( block || ! breakpoint ) && <SelectControl label={ __( 'Interaction state', 'wpigma' ) } value={ state } options={ [ { label: __( 'Default', 'wpigma' ), value: '' }, ...states.map( ( item ) => ( { label: item, value: item } ) ) ] } onChange={ ( next ) => selectTarget( block, element, next, variation, breakpoint ) } /> }</> }</div>;
 }
 
+const panelLimits = { left: [ 180, 420 ], right: [ 270, 480 ] };
+function clampPanelWidth( side, value ) {
+	const [ min, max ] = panelLimits[ side ];
+	return Math.min( max, Math.max( min, Math.round( value ) ) );
+}
+function readPanelWidths() {
+	const defaults = { left: 240, right: 320 };
+	try {
+		const saved = JSON.parse( window.localStorage.getItem( 'wpigma-panel-widths-v1' ) || '{}' );
+		return Object.fromEntries( Object.entries( defaults ).map( ( [ side, fallback ] ) => [ side, Number.isFinite( saved?.[ side ] ) ? clampPanelWidth( side, saved[ side ] ) : fallback ] ) );
+	} catch { return defaults; }
+}
+function PanelResizer( { side, width, onResize } ) {
+	const drag = useRef( null );
+	const [ min, max ] = panelLimits[ side ];
+	const label = side === 'left' ? __( 'Resize navigation sidebar', 'wpigma' ) : __( 'Resize inspector sidebar', 'wpigma' );
+	const resize = ( value ) => onResize( clampPanelWidth( side, value ) );
+	return <div role="separator" aria-orientation="vertical" aria-label={ label } aria-valuemin={ min } aria-valuemax={ max } aria-valuenow={ width } tabIndex={ 0 } className={ 'wpigma-panel-resizer is-' + side }
+		onPointerDown={ ( event ) => { if ( event.button !== 0 ) { return; } event.preventDefault(); event.currentTarget.focus(); event.currentTarget.setPointerCapture( event.pointerId ); drag.current = { x: event.clientX, width }; } }
+		onPointerMove={ ( event ) => { if ( drag.current ) { resize( drag.current.width + ( event.clientX - drag.current.x ) * ( side === 'left' ? 1 : -1 ) ); } } }
+		onPointerUp={ () => { drag.current = null; } } onPointerCancel={ () => { drag.current = null; } } onLostPointerCapture={ () => { drag.current = null; } }
+		onDoubleClick={ () => resize( side === 'left' ? 240 : 320 ) }
+		onKeyDown={ ( event ) => { if ( event.key === 'ArrowLeft' || event.key === 'ArrowRight' ) { event.preventDefault(); resize( width + ( event.key === 'ArrowRight' ? 16 : -16 ) * ( side === 'left' ? 1 : -1 ) ); } else if ( event.key === 'Home' || event.key === 'End' ) { event.preventDefault(); resize( event.key === 'Home' ? min : max ); } } } />;
+}
 function App() {
 	const data = useSelect( ( select ) => {
 		const s = select( store );
@@ -87,6 +111,8 @@ function App() {
 	const [ frameRequest, setFrameRequest ] = useState( null );
 	const [ leftCollapsed, setLeftCollapsed ] = useState( false );
 	const [ rightCollapsed, setRightCollapsed ] = useState( false );
+	const [ panelWidths, setPanelWidths ] = useState( readPanelWidths );
+	useEffect( () => { try { window.localStorage.setItem( 'wpigma-panel-widths-v1', JSON.stringify( panelWidths ) ); } catch { /* Preferences are optional in restricted browsers. */ } }, [ panelWidths ] );
 	const inspect = ( block, element ) => { setMode( 'styles' ); setMobilePanel( 'inspector' ); setRightCollapsed( false ); if ( block ) { setTarget( [ 'blocks', block ] ); } else if ( element ) { setTarget( [ 'elements', element ] ); } };
 	const selectFrame = () => { setMode( 'frame' ); setRightCollapsed( false ); };
 	const requestFrame = ( next ) => { setFrameRequest( next ); setMobilePanel( 'canvas' ); };
@@ -122,11 +148,13 @@ function App() {
 		{ message && <Notice status="success" onRemove={ () => setMessage( '' ) }>{ message }</Notice> }
 		<div className="wpigma-shell-tools"><Button aria-pressed={ ! leftCollapsed } onClick={ () => setLeftCollapsed( ! leftCollapsed ) }>{ __( 'Layers / assets', 'wpigma' ) }</Button><span className="wpigma-shell-spacer" /><Button aria-pressed={ ! rightCollapsed } onClick={ () => setRightCollapsed( ! rightCollapsed ) }>{ __( 'Inspector', 'wpigma' ) }</Button></div>
 		<div className="wpigma-mobile-tabs">{ [ [ 'layers', __( 'Layers', 'wpigma' ) ], [ 'canvas', __( 'Canvas', 'wpigma' ) ], [ 'inspector', __( 'Inspector', 'wpigma' ) ] ].map( ( [ value, label ] ) => <Button key={ value } aria-pressed={ mobilePanel === value } className={ mobilePanel === value ? 'is-active' : '' } onClick={ () => setMobilePanel( value ) }>{ label }</Button> ) }</div>
-		<div className={ 'wpigma-layout' + ( leftCollapsed ? ' is-left-collapsed' : '' ) + ( rightCollapsed ? ' is-right-collapsed' : '' ) } data-panel={ mobilePanel }>
-			<aside className="wpigma-left"><FrameNavigator editor={ editor } bootstrap={ bootstrap } blockTypes={ blocks } onRequest={ requestFrame } onFrameSelect={ () => { selectFrame(); setMobilePanel( 'canvas' ); } } onInspect={ inspect } /><Navigator mode={ mode } setMode={ chooseMode } target={ target } setTarget={ setTarget } blockTypes={ blocks } document={ editor.document } base={ bootstrap.base } schema={ bootstrap.schema } />
+		<div className={ 'wpigma-layout' + ( leftCollapsed ? ' is-left-collapsed' : '' ) + ( rightCollapsed ? ' is-right-collapsed' : '' ) } data-panel={ mobilePanel } style={ { '--left-preferred': panelWidths.left + 'px', '--right-preferred': panelWidths.right + 'px' } }>
+			<aside className="wpigma-left"><FrameNavigator editor={ editor } bootstrap={ bootstrap } blockTypes={ blocks } onRequest={ requestFrame } onFrameSelect={ ( id ) => { selectFrame(); requestFrame( { type: 'reveal', id } ); } } onInspect={ inspect } /><Navigator mode={ mode } setMode={ chooseMode } target={ target } setTarget={ setTarget } blockTypes={ blocks } document={ editor.document } base={ bootstrap.base } schema={ bootstrap.schema } />
 				<div className="wpigma-workspace-tools"><Button variant="tertiary" disabled={ data.busy } onClick={ () => switchDesign( '0' ) }>New from live</Button><Button variant="tertiary" disabled={ data.busy } onClick={ () => { if ( isDirty && ! window.confirm( 'Duplicate current unsaved changes?' ) ) { return; } actions.openDesign( { document: JSON.stringify( editor.document ), revision: editor.baseRevision }, editor.name + ' copy' ); } }>Duplicate draft</Button><Button variant="tertiary" onClick={ () => download( JSON.stringify( JSON.parse( bootstrap.live.document ), null, 2 ), 'live-overrides.json' ) }>Export published styles</Button><Button variant="tertiary" disabled={ data.busy || ! editor.id || isDirty } onClick={ () => setConfirm( 'rebase' ) }>Accept published baseline</Button><Button variant="tertiary" isDestructive disabled={ data.busy || ! editor.id } onClick={ () => setConfirm( 'delete' ) }>Delete draft</Button></div></aside>
 			<Canvas key={ editor.id } editor={ editor } bootstrap={ bootstrap } resolved={ data.resolved } blockTypes={ blocks } onInspect={ inspect } onFrameSelect={ selectFrame } onClear={ clearSelection } request={ frameRequest } onRequestHandled={ () => setFrameRequest( null ) } />
-			<aside className="wpigma-inspector"><div className="wpigma-sidebar-tabs">{ [ [ 'styles', __( 'Design', 'wpigma' ) ], [ 'settings', __( 'Settings', 'wpigma' ) ], [ 'tokens', __( 'Tokens', 'wpigma' ) ], [ 'frame', __( 'Frame', 'wpigma' ) ] ].map( ( [ value, label ] ) => <Button key={ value } aria-pressed={ mode === value } className={ mode === value ? 'is-active' : '' } onClick={ () => { if ( value === 'settings' ) { const block = target[ target.indexOf( 'blocks' ) + 1 ]; setTarget( target.includes( 'blocks' ) ? [ 'blocks', block ] : [] ); } chooseMode( value ); } }>{ label }</Button> ) }</div><div className="wpigma-inspector-heading"><small>{ mode === 'tokens' ? __( 'Design system', 'wpigma' ) : mode === 'frame' ? __( 'Preview only', 'wpigma' ) : __( 'Site-wide scope', 'wpigma' ) }</small><h2>{ mode === 'tokens' ? __( 'Design tokens', 'wpigma' ) : mode === 'frame' ? __( 'Frame', 'wpigma' ) : target.length ? target.filter( ( item ) => ! [ 'blocks', 'elements', 'variations' ].includes( item ) ).join( ' / ' ) : __( 'Global', 'wpigma' ) }</h2></div>{ mode === 'frame' ? <FrameInspector editor={ editor } onRequest={ requestFrame } onClear={ clearSelection } /> : <fieldset disabled={ data.busy }>{ mode === 'styles' && <div className="wpigma-inspector-scope"><p className="wpigma-muted">{ __( 'Changes apply to all matching blocks or elements when published.', 'wpigma' ) }</p><ScopeOptions mode={ mode } setMode={ setMode } target={ target } setTarget={ setTarget } blockTypes={ blocks } document={ editor.document } base={ bootstrap.base } schema={ bootstrap.schema } /></div> }<Inspector key={ mode + ':' + target.join( '/' ) } mode={ mode } target={ target } document={ editor.document } base={ bootstrap.base } effective={ data.resolved?.config || bootstrap.base } onChange={ actions.edit } schema={ bootstrap.schema } /></fieldset> }</aside>
+			<aside className="wpigma-inspector"><div className="wpigma-sidebar-tabs">{ [ [ 'styles', __( 'Design', 'wpigma' ) ], [ 'settings', __( 'Settings', 'wpigma' ) ], [ 'tokens', __( 'Tokens', 'wpigma' ) ], [ 'frame', __( 'Frame', 'wpigma' ) ] ].map( ( [ value, label ] ) => <Button key={ value } aria-pressed={ mode === value } className={ mode === value ? 'is-active' : '' } onClick={ () => { if ( value === 'settings' ) { const block = target[ target.indexOf( 'blocks' ) + 1 ]; setTarget( target.includes( 'blocks' ) ? [ 'blocks', block ] : [] ); } chooseMode( value ); } }>{ label }</Button> ) }</div><div className="wpigma-inspector-heading"><small>{ mode === 'tokens' ? __( 'Design system', 'wpigma' ) : mode === 'frame' ? __( 'Preview only', 'wpigma' ) : __( 'Site-wide scope', 'wpigma' ) }</small><h2>{ mode === 'tokens' ? __( 'Design tokens', 'wpigma' ) : mode === 'frame' ? __( 'Frame', 'wpigma' ) : target.length ? target.filter( ( item ) => ! [ 'blocks', 'elements', 'variations' ].includes( item ) ).join( ' / ' ) : __( 'Global', 'wpigma' ) }</h2></div>{ mode === 'frame' ? <FrameInspector editor={ editor } onRequest={ requestFrame } onClear={ clearSelection } /> : <fieldset disabled={ data.busy }>{ mode === 'styles' && <div className="wpigma-inspector-scope"><p className="wpigma-muted">{ __( 'Changes apply to all matching blocks or elements when published.', 'wpigma' ) }</p><ScopeOptions mode={ mode } target={ target } setTarget={ setTarget } blockTypes={ blocks } document={ editor.document } base={ bootstrap.base } schema={ bootstrap.schema } /></div> }<Inspector key={ mode + ':' + target.join( '/' ) } mode={ mode } target={ target } document={ editor.document } base={ bootstrap.base } effective={ data.resolved?.config || bootstrap.base } onChange={ actions.edit } schema={ bootstrap.schema } /></fieldset> }</aside>
+			{ ! leftCollapsed && <PanelResizer side="left" width={ panelWidths.left } onResize={ ( left ) => setPanelWidths( ( current ) => ( { ...current, left } ) ) } /> }
+			{ ! rightCollapsed && <PanelResizer side="right" width={ panelWidths.right } onResize={ ( right ) => setPanelWidths( ( current ) => ( { ...current, right } ) ) } /> }
 		</div>
 		<Popover.Slot />
 		{ code && <JSONModal document={ editor.document } version={ bootstrap.version } onApply={ actions.replaceDocument } onClose={ () => setCode( false ) } /> }

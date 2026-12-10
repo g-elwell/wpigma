@@ -41,3 +41,16 @@ export function nextPosition( frames, active ) {
 	const previous = frames.find( ( frame ) => frame.id === active );
 	return previous ? ( previous.x + previous.width + 48 <= 28000 ? { x: previous.x + previous.width + 48, y: previous.y } : { x: 32, y: Math.min( 30000, previous.y + previous.height + 80 ) } ) : { x: 32, y: 32 };
 }
+
+/** Fit real preview dimensions into the visible board without changing the viewport. */
+export function fitFrames( frames, width, height ) {
+	if ( ! frames.length ) { return 100; }
+	const left = Math.min( ...frames.map( ( frame ) => frame.x ) );
+	const top = Math.min( ...frames.map( ( frame ) => frame.y ) );
+	const right = Math.max( ...frames.map( ( frame ) => frame.x + frame.width ) );
+	const bottom = Math.max( ...frames.map( ( frame ) => frame.y + frame.height ) );
+	// A single frame is centred by the caller. A collection includes the board origin.
+	const w = right - ( frames.length === 1 ? left : 0 ) + 48;
+	const h = bottom - ( frames.length === 1 ? top : 0 ) + 110;
+	return Math.max( 10, Math.min( 100, Math.floor( 100 * Math.min( width / w, height / h ) ) ) );
+}

@@ -1,3 +1,5 @@
 # Canvas-first interface
 Layers and Assets are independent of the design inspector. Frames and their private block structures are the preview hierarchy; selecting a block changes the global style target, not the block itself. Frame configuration is preview-only. The design system remains accessible independently of the canvas. Token editing uses native popovers or a modal on narrow screens.
 A missing canvas returns a JSON object, not null. A failed read opens a temporary canvas without saving over unknown server data; explicit reload discards temporary changes. Do not reintroduce a null REST response. Native rendering, exact layer hit testing, mobile use and persistent storage require browser integration testing.
+
+Desktop sidebar widths are browser-local preferences, bounded to preserve canvas space. Drag the separator or focus it and use the arrow keys; double-click restores its default. The board has scoped keyboard shortcuts (Shift+1 fit all, Shift+2 fit selection, +/− zoom, Escape clear style selection); they never intercept typing in inputs. Selecting a frame in Layers reveals it on the board. Frame creation has searchable block and content options.
