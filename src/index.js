@@ -699,7 +699,7 @@ function App() {
 			<header className="wpigma-header">
 				<Button
 					href={ window.wpigmaAdminUrl || 'themes.php' }
-					label={ __( 'Exit WPigma', 'wpigma' ) }
+					label={ __( 'Exit Pigment', 'wpigma' ) }
 				>
 					←
 				</Button>
@@ -897,7 +897,7 @@ function App() {
 						disabled={ data.busy || ! editor.id || isDirty }
 						onClick={ () => setConfirm( 'publish' ) }
 					>
-						Publish
+						{ __( 'Publish styles', 'wpigma' ) }
 					</Button>
 				</div>
 			</header>

@@ -1,8 +1,8 @@
 [
   {
     "id": "patterns-workspace--studio-properties",
-    "title": "Studio — properties workspace",
-    "description": "Selected design language, with the global styles inspector.",
+    "title": "Pigment — properties workspace",
+    "description": "Candidate Pigment design language, with the global styles inspector.",
     "width": 1440,
     "height": 900
   },

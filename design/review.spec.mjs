@@ -82,22 +82,24 @@ test( 'shared frame header and canvas toolbar are interactive', async ( { page }
 } );
 
 
-test( 'Studio is the production design language, with isolated canvas content', async ( { page } ) => {
+test( 'Pigment candidate keeps chrome flat and canvas content isolated', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const left = page.locator( '.wpigma-left' );
 	const right = page.locator( '.wpigma-inspector' );
 	await expect( left ).toBeVisible();
 	await expect( right ).toBeVisible();
+	await expect( page.locator( '.wpigma-brand strong' ) ).toHaveText( 'Pigment' );
+	await expect( page.locator( 'svg.wpigma-mark' ) ).toBeVisible();
 	const measures = await page.locator( '.wpigma-layout' ).evaluate( ( el ) => {
 		const l = el.querySelector( '.wpigma-left' );
 		const r = el.querySelector( '.wpigma-inspector' );
 		const canvas = el.querySelector( '.wpigma-canvas' );
 		return { canvas: getComputedStyle( canvas ).backgroundColor, radius: getComputedStyle( l ).borderRadius, gutter: canvas.getBoundingClientRect().left - l.getBoundingClientRect().right, content: getComputedStyle( el.querySelector( '.wpigma-story-page' ) ).backgroundColor, control: getComputedStyle( l ).getPropertyValue( '--wpigma-control-height' ).trim(), right: r.getBoundingClientRect().width };
 	} );
-	expect( measures.canvas ).toBe( 'rgb(226, 227, 231)' );
-	expect( measures.radius ).toBe( '12px' );
-	expect( measures.gutter ).toBeGreaterThanOrEqual( 10 );
+	expect( measures.canvas ).toBe( 'rgb(240, 241, 244)' );
+	expect( measures.radius ).toBe( '0px' );
+	expect( measures.gutter ).toBeCloseTo( 0, 0 );
 	expect( measures.content ).toBe( 'rgb(250, 248, 241)' );
 	expect( measures.control ).toBe( '32px' );
 	await page.getByRole( 'button', { name: 'Layers', exact: true } ).click();
@@ -110,7 +112,7 @@ test( 'Studio is the production design language, with isolated canvas content', 
 	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
 } );
 
-test( 'Studio mobile navigation preserves touch targets', async ( { page } ) => {
+test( 'Pigment mobile navigation preserves touch targets', async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	await page.locator( '.wpigma-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
@@ -160,7 +162,7 @@ test( 'property source distinguishes unset, inherited and override and can reset
 	await expect( inspector.locator( '.wpigma-property-source.is-unset' ).first() ).toBeVisible();
 } );
 
-test( 'Studio button colours remain legible at rest, hover and keyboard focus', async ( { page } ) => {
+test( 'Pigment button colours remain legible at rest, hover and keyboard focus', async ( { page } ) => {
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--controls&viewMode=story' );
 	const button = ( name ) => page.getByRole( 'button', { name, exact: true } );
 	const assertColours = async ( locator, foreground, background ) => {
@@ -170,18 +172,18 @@ test( 'Studio button colours remain legible at rest, hover and keyboard focus', 
 	const primary = button( 'Publish' );
 	const secondary = button( 'Save draft' );
 	const selected = button( 'Selected row' );
-	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(20, 107, 96)' );
+	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(48, 48, 232)' );
 	await primary.hover();
-	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(16, 90, 81)' );
+	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(37, 37, 201)' );
 	await page.mouse.move( 0, 0 );
 	await primary.focus();
-	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(20, 107, 96)' );
+	await assertColours( primary, 'rgb(255, 255, 255)', 'rgb(48, 48, 232)' );
 	await secondary.hover();
-	await assertColours( secondary, 'rgb(32, 33, 36)', 'rgb(238, 239, 242)' );
+	await assertColours( secondary, 'rgb(16, 16, 20)', 'rgb(238, 239, 242)' );
 	await selected.hover();
-	await assertColours( selected, 'rgb(16, 86, 78)', 'rgb(210, 234, 228)' );
+	await assertColours( selected, 'rgb(37, 37, 189)', 'rgb(220, 220, 255)' );
 	await selected.click();
 	await expect( selected ).toHaveAttribute( 'aria-pressed', 'false' );
-	await assertColours( selected, 'rgb(32, 33, 36)', 'rgb(238, 239, 242)' );
+	await assertColours( selected, 'rgb(16, 16, 20)', 'rgb(238, 239, 242)' );
 	await expect( button( 'Disabled' ) ).toBeDisabled();
 } );

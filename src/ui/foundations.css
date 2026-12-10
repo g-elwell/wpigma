@@ -1,16 +1,16 @@
-/* Studio: application chrome only. Never derive these values from the edited theme.
+/* Pigment candidate: application chrome only. Never derive these values from the edited theme.
    The body scope also serves native WordPress dialog/popover portals. */
 #wpigma-root,
  body:has(#wpigma-root) {
-	--wpigma-ink: #202124;
-	--wpigma-muted: #62646c;
-	--wpigma-border: #dbdce0;
-	--wpigma-accent: #146b60;
-	--wpigma-accent-ink: #10564e;
-	--wpigma-selected: #e3f2ee;
-	--wpigma-selected-hover: #d2eae4;
-	--wpigma-accent-hover: #105a51;
-	--wpigma-accent-active: #0c4942;
+	--wpigma-ink: #101014;
+	--wpigma-muted: #5b5f6b;
+	--wpigma-border: #d8dbe3;
+	--wpigma-accent: #3030e8;
+	--wpigma-accent-ink: #2525bd;
+	--wpigma-selected: #e8e8ff;
+	--wpigma-selected-hover: #dcdcff;
+	--wpigma-accent-hover: #2525c9;
+	--wpigma-accent-active: #1e1eaa;
 	--wpigma-on-accent: #fff;
 	--wpigma-pressed: #e1e3e7;
 	--wpigma-disabled-ink: #777982;
@@ -19,18 +19,18 @@
 	--wpigma-surface: #fff;
 	--wpigma-subtle: #f4f4f6;
 	--wpigma-hover: #eeeff2;
-	--wpigma-canvas: #e2e3e7;
-	--wpigma-canvas-dot: #c6c8cf;
+	--wpigma-canvas: #f0f1f4;
+	--wpigma-canvas-dot: #cdd0d9;
 	--wpigma-soft-border: #ededf0;
 	--wpigma-control-border: #d5d6dd;
-	--wpigma-control-edge: #898b94;
+	--wpigma-control-edge: #858895;
 	--wpigma-token-surface: #f4f4f6;
 	--wpigma-warning: #6a5a29;
 	--wpigma-warning-surface: #fbf5df;
 	--wpigma-danger: #a4262c;
-	--wpigma-font: -apple-system, blinkmacsystemfont, "Segoe UI", sans-serif;
-	--wpigma-text-small: 11px;
-	--wpigma-text: 12px;
+	--wpigma-font: Switzer, -apple-system, blinkmacsystemfont, "Segoe UI", sans-serif;
+	--wpigma-text-small: 12px;
+	--wpigma-text: 13px;
 	--wpigma-text-heading: 14px;
 	--wpigma-text-title: 16px;
 	--wpigma-space-1: 4px;
@@ -39,18 +39,18 @@
 	--wpigma-space-4: 16px;
 	--wpigma-space-5: 24px;
 	--wpigma-radius: 6px;
-	--wpigma-panel-radius: 12px;
-	--wpigma-toolbar-radius: 12px;
+	--wpigma-panel-radius: 6px;
+	--wpigma-toolbar-radius: 6px;
 	--wpigma-control-height: 32px;
 	--wpigma-touch-height: 44px;
 	--wpigma-header-height: 52px;
 	--wpigma-section-space: 16px;
 	--wpigma-row-space: 6px;
-	--wpigma-workspace-inset: 12px;
+	--wpigma-workspace-inset: 0px;
 	--wpigma-swatch-height: 48px;
-	--wpigma-shadow-panel: 0 2px 8px #2021240d;
-	--wpigma-shadow: 0 4px 12px #20212414, 0 12px 28px #2021240d;
-	--wpigma-shadow-frame: 0 1px 4px #20212416;
+	--wpigma-shadow-panel: none;
+	--wpigma-shadow: 0 4px 12px #10101414, 0 12px 28px #1010140d;
+	--wpigma-shadow-frame: 0 1px 4px #10101416;
 	--wpigma-focus-ring: 2px solid var(--wpigma-accent);
 }
 
@@ -59,6 +59,6 @@
 	--wp-admin-theme-color: var(--wpigma-accent);
 	--wp-admin-theme-color-darker-10: var(--wpigma-accent-hover);
 	--wp-admin-theme-color-darker-20: var(--wpigma-accent-active);
-	--wp-admin-theme-color--rgb: 20, 107, 96;
+	--wp-admin-theme-color--rgb: 48, 48, 232;
 	--wp-components-color-accent: var(--wpigma-accent);
 }
