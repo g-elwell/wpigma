@@ -9,7 +9,8 @@ for ( const item of manifest ) {
 		page.on( 'pageerror', ( error ) => errors.push( error.message ) );
 		await page.goto( '/iframe.html?id=' + item.id + '&viewMode=story' );
 		await expect( page.locator( '#storybook-root .wpigma-ui-scope' ) ).toBeVisible();
-		await expect( page.locator( '#error-message, .sb-errordisplay' ) ).toBeHidden();
+		// Storybook always mounts its error UI. Only a visible error is a failure.
+		await expect( page.locator( '#error-message:visible, .sb-errordisplay:visible' ) ).toHaveCount( 0 );
 		await expect( page.locator( '#storybook-root .wpigma-ui-scope' ) ).not.toBeEmpty();
 		await page.evaluate( () => document.fonts.ready );
 		expect( errors ).toEqual( [] );
