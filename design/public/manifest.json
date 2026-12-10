@@ -26,6 +26,13 @@
     "height": 1100
   },
   {
+    "id": "foundations-interface-tokens--value-fields",
+    "title": "Shared value fields",
+    "description": "Radii, spacing, typography, shadow and choice controls.",
+    "width": 720,
+    "height": 1400
+  },
+  {
     "id": "patterns-workspace--navigation-panel",
     "title": "Navigation",
     "width": 380,

@@ -1,0 +1,31 @@
+# Native property field audit
+
+Basis: WPigma's bootstrap exposes WP_Theme_JSON::VALID_STYLES / VALID_SETTINGS (inc/designs.php). Reviewed the WordPress trunk constants and PRESETS_METADATA and the theme.json v3 living reference. These are allowlists, not typed JSON schema; a null marker is not a boolean. The runtime server schema remains authoritative.
+
+| Property family | Shared editor | Native values |
+|---|---|---|
+| Text/background/border/outline colour | ColourField | preset reference or CSS colour |
+| Font family, size | ValueField | font-family / font-size preset reference or CSS value |
+| Weight/style/alignment/decoration/transform/writing mode | ValueField choice | known keywords, existing uncommon values retained |
+| Line height/letter spacing/indent/columns | ValueField custom | validated CSS, unit selection when relevant |
+| Margin/padding/gap | BoxField + ValueField | spacing references, scalar or native sides/axes |
+| Radius | BoxField + ValueField | border-radius reference, live radius sample and px slider, native corners |
+| Border/outline width and offset | ValueField | CSS length/keywords |
+| Border/outline style | ValueField choice | CSS keywords |
+| Dimensions / aspect ratio | ValueField | dimension/aspect-ratio references or CSS value |
+| Gradients | ValueField | gradient reference and sample; validated CSS expression |
+| Box/text shadow | ValueField | shadow/text-shadow reference and sample; validated CSS expression |
+| Duotone | DuotoneField | native colour array, preset colour pair or custom pair |
+| Background position/size/repeat/attachment/clip | ValueField choice | CSS keywords; compound size/position custom |
+| Background image | ImageValueField | URL object, existing ref objects stay JSON |
+| Settings capability flags | ToggleControl | explicit boolean, not guessed from null schema markers |
+| Allowed spacing units | UnitsField | native array |
+| Layout widths / breakpoints | ValueField | CSS length |
+| Preset definitions | Tokens + literal-only ValueField / ColourField | native list entries |
+| CSS, custom variables, font faces, fluid typography, spacingScale, border-side objects, arbitrary refs and unknown objects | existing advanced JSON/text fallback | preserve native structure |
+
+Do not invent preset categories or force arbitrary CSS into numeric fields. Duotone does not have a native CSS preset reference in PRESETS_METADATA; selecting a pair copies its colours. Gradient and shadow editors are preset-first but do not yet implement stop/layer manipulation. Image URL editor is not yet a media-library selector. Setting fluid, spacingScale and per-side border composites remain advanced editors. No new theme.json interpreter. Known property fields are shared; unknown schema values stay editable. Preserve existing references and do not commit on mode switch.
+
+Sources:
+- https://developer.wordpress.org/block-editor/reference-guides/theme-json-reference/theme-json-living/
+- https://github.com/WordPress/wordpress-develop/blob/trunk/src/wp-includes/class-wp-theme-json.php

@@ -1,6 +1,6 @@
 import { Button, TextControl, SelectControl, ToggleControl, Modal, Notice } from '@wordpress/components';
 import { useState } from '@wordpress/element';
-import { Brand, DraftStatus, NavigationRow, InspectorHeading, ColourField } from '../src/ui';
+import { Brand, DraftStatus, NavigationRow, InspectorHeading, ColourField, ValueField, BoxField, UnitsField, fieldDefinition } from '../src/ui';
 
 export default { title: 'Foundations/Interface tokens' };
 
@@ -38,3 +38,17 @@ function ColourFieldDemo() {
 	return <div className="wpigma-story-demo"><h1>Colour field</h1><p>Linked design tokens and custom colours share one control.</p><div className="wpigma-story-panel" style={ { padding: 16 } }><h2>Text</h2><ColourField label="Text colour" value={ text } tokens={ tokens } onChange={ setText } /><code data-testid="text-value">{ text }</code><h2>Background</h2><ColourField label="Background colour" value={ background } tokens={ tokens } onChange={ setBackground } /><code data-testid="background-value">{ background }</code><h2>Border</h2><ColourField label="Border colour" value={ border } tokens={ tokens } onChange={ setBorder } /><code data-testid="border-value">{ border }</code><h2>Unavailable token</h2><ColourField label="Missing colour" value="var:preset|color|removed" tokens={ tokens } onChange={ () => {} } /><h2>Literal token definition</h2><ColourField label="Token value" value={ literal } onChange={ setLiteral } allowTokens={ false } inline /><code data-testid="literal-value">{ literal }</code></div></div>;
 }
 export const ColourFields = { render: () => <ColourFieldDemo /> };
+
+function ValueFieldsDemo() {
+	const spacing = [ { slug: 'small', name: 'Small', size: '8px' }, { slug: 'medium', name: 'Medium', size: '16px' }, { slug: 'large', name: 'Large', size: '32px' } ];
+	const radii = [ { slug: 'soft', name: 'Soft', size: '8px' }, { slug: 'rounded', name: 'Rounded', size: '24px' } ];
+	const sizes = [ { slug: 'body', name: 'Body', size: '16px' }, { slug: 'heading', name: 'Heading', size: '32px' } ];
+	const [ radius, setRadius ] = useState( '8px' );
+	const [ padding, setPadding ] = useState( { top: '8px', right: '16px', bottom: '8px', left: '16px' } );
+	const [ size, setSize ] = useState( 'var:preset|font-size|body' );
+	const [ align, setAlign ] = useState( 'left' );
+	const [ units, setUnits ] = useState( [ 'px', 'rem' ] );
+	const [ shadow, setShadow ] = useState( 'none' );
+	return <div className="wpigma-story-demo"><h1>Shared value fields</h1><p>Preset-first controls using native WordPress values.</p><div className="wpigma-story-panel" style={ { padding: 16, display: 'grid', gap: 20 } }><section><h2>Border radius</h2><BoxField label="Radius" value={ radius } own={ radius } definition={ fieldDefinition( 'styles', 'border', 'radius' ) } tokens={ radii } onChange={ setRadius } /><code data-testid="radius-value">{ JSON.stringify( radius ) }</code></section><section><h2>Padding</h2><BoxField label="Padding" value={ padding } own={ padding } definition={ fieldDefinition( 'styles', 'spacing', 'padding' ) } tokens={ spacing } onChange={ setPadding } /><code data-testid="padding-value">{ JSON.stringify( padding ) }</code></section><section><h2>Font size</h2><ValueField label="Font size" value={ size } definition={ fieldDefinition( 'styles', 'typography', 'fontSize' ) } tokens={ sizes } onChange={ setSize } /><code data-testid="size-value">{ size }</code></section><section><h2>Alignment</h2><ValueField label="Alignment" value={ align } definition={ fieldDefinition( 'styles', 'typography', 'textAlign' ) } onChange={ setAlign } /></section><section><h2>Shadow</h2><ValueField label="Shadow" value={ shadow } definition={ fieldDefinition( 'styles', '', 'shadow' ) } tokens={ [ { slug: 'soft', name: 'Soft', shadow: '0 3px 12px #0003' } ] } onChange={ setShadow } /></section><section><h2>Allowed units</h2><UnitsField value={ units } onChange={ setUnits } /></section></div></div>;
+}
+export const ValueFields = { render: () => <ValueFieldsDemo /> };

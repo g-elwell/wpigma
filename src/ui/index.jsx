@@ -1,4 +1,4 @@
-import { Button, ColorPicker, Modal, Popover, TextControl } from '@wordpress/components';
+import { Button, ColorPicker, Modal, Popover, TextControl, SelectControl, RangeControl, ToggleControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -730,4 +730,327 @@ export function ColourField( {
 			) }
 		</div>
 	);
+}
+
+/* Native theme.json preset metadata. The server still owns property support
+ * and resolution. These entries only choose suitable controls and references. */
+export const PRESET_FIELDS = {
+	color: { path: [ 'color', 'palette' ], key: 'color' },
+	gradient: { path: [ 'color', 'gradients' ], key: 'gradient' },
+	'font-size': { path: [ 'typography', 'fontSizes' ], key: 'size' },
+	'font-family': { path: [ 'typography', 'fontFamilies' ], key: 'fontFamily' },
+	spacing: { path: [ 'spacing', 'spacingSizes' ], key: 'size' },
+	shadow: { path: [ 'shadow', 'presets' ], key: 'shadow' },
+	'text-shadow': { path: [ 'typography', 'textShadowPresets' ], key: 'textShadow' },
+	'border-radius': { path: [ 'border', 'radiusSizes' ], key: 'size' },
+	dimension: { path: [ 'dimensions', 'dimensionSizes' ], key: 'size' },
+	'aspect-ratio': { path: [ 'dimensions', 'aspectRatios' ], key: 'ratio' },
+	duotone: { path: [ 'color', 'duotone' ], key: 'colors' },
+};
+
+const choices = ( values ) => values.map( ( value ) => ( { value, label: value } ) );
+const enumFields = {
+	'typography.fontStyle': [ 'normal', 'italic', 'oblique' ],
+	'typography.fontWeight': [ '100', '200', '300', '400', '500', '600', '700', '800', '900', 'normal', 'bold', 'lighter', 'bolder' ],
+	'typography.textAlign': [ 'start', 'left', 'center', 'right', 'end', 'justify' ],
+	'typography.textDecoration': [ 'none', 'underline', 'overline', 'line-through' ],
+	'typography.textTransform': [ 'none', 'uppercase', 'lowercase', 'capitalize' ],
+	'typography.writingMode': [ 'horizontal-tb', 'vertical-rl', 'vertical-lr' ],
+	'border.style': [ 'none', 'solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset', 'hidden' ],
+	'outline.style': [ 'none', 'solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset', 'auto' ],
+	'background.backgroundPosition': [ 'center center', 'left top', 'center top', 'right top', 'left center', 'right center', 'left bottom', 'center bottom', 'right bottom' ],
+	'background.backgroundRepeat': [ 'no-repeat', 'repeat', 'repeat-x', 'repeat-y', 'round', 'space' ],
+	'background.backgroundSize': [ 'auto', 'cover', 'contain' ],
+	'background.backgroundAttachment': [ 'scroll', 'fixed', 'local' ],
+	'background.backgroundClip': [ 'border-box', 'padding-box', 'content-box', 'text' ],
+};
+const cssName = ( name ) => name.replace( /[A-Z]/g, ( char ) => '-' + char.toLowerCase() );
+const dimension = ( css, preset, unitless = false ) => ( { kind: 'dimension', css, preset, unitless } );
+const preset = ( css, key ) => ( { kind: 'preset', css, preset: key } );
+const styleFields = {
+	'color.text': { kind: 'colour' },
+	'color.background': { kind: 'colour' },
+	'color.gradient': preset( 'background-image', 'gradient' ),
+	'background.gradient': preset( 'background-image', 'gradient' ),
+	'border.color': { kind: 'colour' },
+	'outline.color': { kind: 'colour' },
+	'border.radius': { kind: 'radius', css: 'border-radius', preset: 'border-radius' },
+	'border.width': dimension( 'border-width' ),
+	'outline.width': dimension( 'outline-width' ),
+	'outline.offset': dimension( 'outline-offset' ),
+	'spacing.padding': { kind: 'box', css: 'padding', preset: 'spacing' },
+	'spacing.margin': { kind: 'box', css: 'margin', preset: 'spacing' },
+	'spacing.blockGap': { kind: 'box', css: 'gap', preset: 'spacing', axes: true },
+	'typography.fontFamily': preset( 'font-family', 'font-family' ),
+	'typography.fontSize': dimension( 'font-size', 'font-size' ),
+	'typography.lineHeight': dimension( 'line-height', undefined, true ),
+	'typography.letterSpacing': dimension( 'letter-spacing' ),
+	'typography.textIndent': dimension( 'text-indent' ),
+	'typography.textColumns': { kind: 'number', css: 'column-count' },
+	'typography.textShadow': preset( 'text-shadow', 'text-shadow' ),
+	'dimensions.aspectRatio': preset( 'aspect-ratio', 'aspect-ratio' ),
+	'dimensions.width': dimension( 'width', 'dimension' ),
+	'dimensions.height': dimension( 'height', 'dimension' ),
+	'dimensions.minWidth': dimension( 'min-width', 'dimension' ),
+	'dimensions.minHeight': dimension( 'min-height', 'dimension' ),
+	'background.backgroundImage': { kind: 'image' },
+	'filter.duotone': { kind: 'duotone', preset: 'duotone' },
+	shadow: preset( 'box-shadow', 'shadow' ),
+};
+const booleanSettings = {
+	background: [ 'backgroundClip', 'backgroundImage', 'backgroundSize', 'gradient' ],
+	border: [ 'color', 'radius', 'style', 'width' ],
+	color: [ 'background', 'custom', 'customDuotone', 'customGradient', 'defaultDuotone', 'defaultGradients', 'defaultPalette', 'link', 'heading', 'button', 'caption', 'text' ],
+	dimensions: [ 'aspectRatio', 'defaultAspectRatios', 'height', 'minHeight', 'minWidth', 'width' ],
+	layout: [ 'allowEditing', 'allowCustomContentAndWideSize' ],
+	lightbox: [ 'enabled', 'allowEditing' ],
+	position: [ 'fixed', 'sticky' ],
+	blockVisibility: [ 'allowEditing' ],
+	spacing: [ 'customSpacingSize', 'defaultSpacingSizes', 'blockGap', 'margin', 'padding' ],
+	shadow: [ 'defaultPresets' ],
+	typography: [ 'customFontSize', 'defaultFontSizes', 'dropCap', 'fontStyle', 'fontWeight', 'letterSpacing', 'lineHeight', 'textAlign', 'textColumns', 'textDecoration', 'textTransform', 'textShadow', 'defaultTextShadowPresets', 'writingMode' ],
+};
+
+export function fieldDefinition( mode, group, name ) {
+	if ( mode === 'settings' ) {
+		if ( ( booleanSettings[ group ] || [] ).includes( name ) || [ 'appearanceTools', 'useRootPaddingAwareAlignments' ].includes( name ) ) {
+			return { kind: 'boolean' };
+		}
+		if ( group === 'viewport' || ( group === 'layout' && [ 'contentSize', 'wideSize' ].includes( name ) ) ) {
+			return dimension( 'width' );
+		}
+		if ( group === 'spacing' && name === 'units' ) {
+			return { kind: 'units' };
+		}
+		return null;
+	}
+	const key = group ? group + '.' + name : name;
+	if ( enumFields[ key ] ) {
+		return { kind: 'choice', css: cssName( name === 'style' ? group + '-style' : name ), options: enumFields[ key ] };
+	}
+	return styleFields[ key ] || null;
+}
+
+function referencedSlug( value, type ) {
+	if ( typeof value !== 'string' || ! type ) {
+		return undefined;
+	}
+	const prefix = 'var:preset|' + type + '|';
+	if ( value.startsWith( prefix ) ) {
+		return value.slice( prefix.length );
+	}
+	const cssPrefix = 'var(--wp--preset--' + type + '--';
+	if ( value.startsWith( cssPrefix ) && value.endsWith( ')' ) ) {
+		return value.slice( cssPrefix.length, -1 );
+	}
+	return undefined;
+}
+
+function literalValue( value, definition, tokens ) {
+	const slug = referencedSlug( value, definition.preset );
+	const metadata = PRESET_FIELDS[ definition.preset ];
+	if ( slug && metadata ) {
+		return tokens.find( ( item ) => item.slug === slug )?.[ metadata.key ];
+	}
+	return value;
+}
+
+function ValueSample( { definition, value } ) {
+	if ( typeof value !== 'string' || ! window.CSS.supports( definition.css || 'width', value ) || /url\s*\(/i.test( value ) ) {
+		return null;
+	}
+	let style = {};
+	let content = 'Aa';
+	const property = definition.css;
+	if ( property === 'border-radius' ) {
+		style = { borderRadius: value };
+		content = '';
+	} else if ( property === 'background-image' ) {
+		style = { backgroundImage: value };
+		content = '';
+	} else if ( property === 'box-shadow' ) {
+		style = { boxShadow: value };
+		content = '';
+	} else if ( property === 'text-shadow' ) {
+		style = { textShadow: value };
+	} else if ( property === 'font-family' ) {
+		style = { fontFamily: value };
+	} else if ( property === 'font-size' ) {
+		style = { fontSize: value };
+	} else if ( property === 'aspect-ratio' ) {
+		style = { aspectRatio: value, width: 'auto', maxWidth: '100%' };
+		content = '';
+	} else {
+		return null;
+	}
+	return <span aria-hidden="true" className="wpigma-value-sample" style={ style }>{ content }</span>;
+}
+
+function CustomValue( { label, value, definition, onChange, units } ) {
+	const [ draft, setDraft ] = useState( String( value ?? '' ) );
+	const match = /^(-?\d*\.?\d+)([a-z%]*)$/i.exec( draft );
+	const isDimension = [ 'dimension', 'radius', 'box' ].includes( definition.kind );
+	const allowedUnits = [ ...new Set( [ ...( definition.unitless ? [ '' ] : [] ), ...units, ...( match?.[ 2 ] ? [ match[ 2 ] ] : [] ) ] ) ];
+	const valid = !! draft.trim() && window.CSS.supports( definition.css || 'width', draft.trim() );
+	const canSlide = isDimension && ( ! draft || ( match && match[ 2 ] === 'px' ) );
+	return (
+		<div className="wpigma-value-custom">
+			<ValueSample definition={ definition } value={ draft } />
+			{ canSlide && definition.css === 'border-radius' && (
+				<RangeControl
+					label={ __( 'Corner radius (px)', 'wpigma' ) }
+					value={ match ? Number( match[ 1 ] ) : 0 }
+					min={ 0 }
+					max={ Math.max( 64, Number( match?.[ 1 ] || 0 ) ) }
+					onChange={ ( next ) => setDraft( next + 'px' ) }
+				/>
+			) }
+			<div className="wpigma-value-input">
+				<TextControl
+					label={ label }
+					value={ draft }
+					onChange={ setDraft }
+				/>
+				{ isDimension && match && (
+					<SelectControl
+						label={ __( 'Unit', 'wpigma' ) }
+						value={ match[ 2 ] }
+						options={ choices( allowedUnits ) }
+						onChange={ ( unit ) => setDraft( match[ 1 ] + unit ) }
+					/>
+				) }
+			</div>
+			<Button variant="primary" disabled={ ! valid } onClick={ () => onChange( draft.trim() ) }>
+				{ __( 'Apply value', 'wpigma' ) }
+			</Button>
+			{ !! draft && ! valid && <small>{ __( 'Enter a valid CSS value.', 'wpigma' ) }</small> }
+		</div>
+	);
+}
+
+/* One preset-first field for CSS scalar properties. The custom editor is
+ * explicit; opening it, browsing a token or changing units never writes. */
+export function ValueField( { label, value, definition, tokens = [], units = [ 'px', 'rem', 'em', '%', 'vh', 'vw' ], onChange, allowTokens = true } ) {
+	const metadata = PRESET_FIELDS[ definition.preset ];
+	const slug = referencedSlug( value, definition.preset );
+	const [ custom, setCustom ] = useState( false );
+	const presetOptions = allowTokens && metadata ? tokens.map( ( item ) => ( {
+		label: ( item.name || item.slug ) + ' · ' + String( item[ metadata.key ] ),
+		value: 'var:preset|' + definition.preset + '|' + item.slug,
+	} ) ) : [];
+	const suggested = definition.options || ( definition.css === 'border-radius' ? [ '0px', '4px', '8px', '16px', '24px', '9999px' ] : [] );
+	const options = [ ...presetOptions, ...choices( suggested ) ];
+	let selected = String( value ?? '' );
+	if ( slug && presetOptions.length ) {
+		selected = 'var:preset|' + definition.preset + '|' + slug;
+	}
+	const hasSelected = options.some( ( item ) => item.value === selected );
+	if ( selected && ! hasSelected ) {
+		options.push( { value: selected, label: selected } );
+	}
+	const closedChoice = definition.kind === 'choice' && ! [ 'background-size', 'background-position', 'font-weight', 'text-decoration' ].includes( definition.css );
+	return (
+		<div className="wpigma-value-field">
+			<ValueSample definition={ definition } value={ literalValue( value, definition, tokens ) } />
+			{ options.length > 0 && (
+				<SelectControl
+					label={ label }
+					hideLabelFromVision
+					value={ selected }
+					options={ [ { value: '', label: __( 'Choose…', 'wpigma' ), disabled: true }, ...options ] }
+					onChange={ ( next ) => { if ( next && next !== selected ) { onChange( next ); setCustom( false ); } } }
+				/>
+			) }
+			{ ! closedChoice && (
+				<>
+					<Button variant="tertiary" aria-expanded={ custom } onClick={ () => setCustom( ! custom ) }>
+						{ custom ? __( 'Hide custom value', 'wpigma' ) : __( 'Custom value…', 'wpigma' ) }
+					</Button>
+					{ custom && <CustomValue key={ selected } label={ label } value={ literalValue( value, definition, tokens ) } definition={ definition } units={ units } onChange={ ( next ) => { onChange( next ); setCustom( false ); } } /> }
+				</>
+			) }
+		</div>
+	);
+}
+
+const sideKeys = [ 'top', 'right', 'bottom', 'left' ];
+const cornerKeys = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
+const sideLabel = ( key ) => ( {
+	top: __( 'Top', 'wpigma' ), right: __( 'Right', 'wpigma' ), bottom: __( 'Bottom', 'wpigma' ), left: __( 'Left', 'wpigma' ),
+	topLeft: __( 'Top left', 'wpigma' ), topRight: __( 'Top right', 'wpigma' ), bottomRight: __( 'Bottom right', 'wpigma' ), bottomLeft: __( 'Bottom left', 'wpigma' ),
+	horizontal: __( 'Horizontal', 'wpigma' ), vertical: __( 'Vertical', 'wpigma' ),
+} )[ key ];
+
+export function BoxField( { label, value, own, definition, tokens, units, onChange } ) {
+	const object = !! value && typeof value === 'object' && ! Array.isArray( value );
+	const [ split, setSplit ] = useState( object );
+	const radius = definition.kind === 'radius';
+	let keys = sideKeys;
+	if ( radius ) {
+		keys = cornerKeys;
+	} else if ( definition.axes ) {
+		keys = [ 'vertical', 'horizontal' ];
+	}
+	const uniform = object ? undefined : value;
+	const update = ( key, next ) => {
+		let current = {};
+		if ( own && typeof own === 'object' && ! Array.isArray( own ) ) {
+			current = { ...own };
+		} else if ( typeof own === 'string' ) {
+			current = Object.fromEntries( keys.map( ( side ) => [ side, own ] ) );
+		} else if ( typeof value === 'string' ) {
+			// Explicitly splitting a scalar requires retaining its other sides.
+			current = Object.fromEntries( keys.map( ( side ) => [ side, value ] ) );
+		}
+		onChange( { ...current, [ key ]: next } );
+	};
+	const field = ( key ) => <ValueField key={ key } label={ sideLabel( key ) } value={ object ? value[ key ] : uniform } definition={ definition } tokens={ tokens } units={ units } onChange={ ( next ) => update( key, next ) } />;
+	return (
+		<div className="wpigma-box-field">
+			<div className="wpigma-box-modes" role="group" aria-label={ label }>
+				<Button aria-pressed={ ! split } onClick={ () => setSplit( false ) }>{ __( 'Together', 'wpigma' ) }</Button>
+				<Button aria-pressed={ split } onClick={ () => setSplit( true ) }>{ radius ? __( 'Corners', 'wpigma' ) : __( 'Individual', 'wpigma' ) }</Button>
+			</div>
+			{ split ? (
+				<div className="wpigma-box-grid">
+					{ keys.map( ( key ) => <div key={ key }><small>{ sideLabel( key ) }</small>{ field( key ) }</div> ) }
+				</div>
+			) : (
+				<ValueField label={ label } value={ uniform } definition={ definition } tokens={ tokens } units={ units } onChange={ ( next ) => {
+					if ( definition.css === 'padding' || object ) {
+						const previous = own && typeof own === 'object' ? own : {};
+						onChange( { ...previous, ...Object.fromEntries( keys.map( ( key ) => [ key, next ] ) ) } );
+					} else {
+						onChange( next );
+					}
+				} } />
+			) }
+		</div>
+	);
+}
+
+export function UnitsField( { value, onChange } ) {
+	const selected = Array.isArray( value ) ? value : [];
+	const units = [ ...new Set( [ 'px', 'rem', 'em', '%', 'vw', 'vh', 'ch', 'vmin', 'vmax', ...selected ] ) ];
+	return <div className="wpigma-unit-options">{ units.map( ( unit ) => <Button key={ unit } aria-pressed={ selected.includes( unit ) } onClick={ () => onChange( selected.includes( unit ) ? selected.filter( ( item ) => item !== unit ) : [ ...selected, unit ] ) }>{ unit }</Button> ) }</div>;
+}
+
+export function DuotoneField( { label, value, tokens = [], onChange } ) {
+	const [ custom, setCustom ] = useState( false );
+	const colours = Array.isArray( value ) ? value : [ '#000000', '#ffffff' ];
+	return <div className="wpigma-value-field">
+		{ tokens.map( ( token ) => <Button key={ token.slug } aria-pressed={ JSON.stringify( token.colors ) === JSON.stringify( value ) } onClick={ () => onChange( token.colors ) }><ColourSwatch colour={ token.colors?.[ 0 ] } /><ColourSwatch colour={ token.colors?.[ 1 ] } />{ token.name || token.slug }</Button> ) }
+		<Button variant="tertiary" aria-expanded={ custom } onClick={ () => setCustom( ! custom ) }>{ __( 'Custom colours…', 'wpigma' ) }</Button>
+		{ custom && colours.map( ( colour, index ) => <ColourField key={ index } label={ label + ' ' + ( index + 1 ) } value={ colour } allowTokens={ false } inline onChange={ ( next ) => onChange( colours.map( ( previous, position ) => index === position ? next : previous ) ) } /> ) }
+	</div>;
+}
+
+export function ImageValueField( { label, value, onChange } ) {
+	const initial = typeof value === 'string' ? value : value?.url || '';
+	const [ draft, setDraft ] = useState( initial );
+	const valid = /^https?:\/\//i.test( draft ) || /^\/(?!\/)/.test( draft );
+	return <div className="wpigma-value-field">
+		<TextControl label={ label } value={ draft } onChange={ setDraft } help={ __( 'Image URL or site-relative path.', 'wpigma' ) } />
+		<Button variant="secondary" disabled={ ! valid } onClick={ () => onChange( { ...( typeof value === 'object' ? value : {} ), url: draft } ) }>{ __( 'Apply image', 'wpigma' ) }</Button>
+	</div>;
 }

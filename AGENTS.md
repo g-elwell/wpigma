@@ -36,3 +36,5 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - The approved UI direction is Studio (see PRODUCT.md and DESIGN.md). Use Impeccable's Operate/polish guidance when refining interface work; keep preview and production styling shared. Do not introduce a new style direction or approve new screenshot baselines without explicit review.
 
 - Use the shared `ColourField` for all WPigma solid-colour editing. Preserve preset references by slug and never collapse them into literal hex values. Use literal-only mode when defining palette or duotone entries. Keep reset and inheritance with the parent field.
+
+- Consult docs/design/field-audit.md and reuse the shared property field registry (`fieldDefinition`, `ValueField`, `BoxField`, `ColourField`, `UnitsField`) for settable values. Prefer native preset references and constrained choices; preserve unsupported values with advanced editing rather than coercing them.
