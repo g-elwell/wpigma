@@ -4,3 +4,7 @@ build/
 
 .DS_Store
 .vscode
+
+storybook-static/
+design-results/
+playwright-report/

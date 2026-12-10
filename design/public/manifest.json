@@ -1,0 +1,50 @@
+[
+  {
+    "id": "foundations-interface-tokens--tokens",
+    "title": "Interface foundations",
+    "width": 800,
+    "height": 680
+  },
+  {
+    "id": "foundations-interface-tokens--controls",
+    "title": "Native controls",
+    "width": 720,
+    "height": 620
+  },
+  {
+    "id": "patterns-workspace--navigation-panel",
+    "title": "Navigation",
+    "width": 380,
+    "height": 440
+  },
+  {
+    "id": "patterns-workspace--design-tokens",
+    "title": "Design tokens",
+    "width": 380,
+    "height": 850
+  },
+  {
+    "id": "patterns-workspace--properties",
+    "title": "Properties",
+    "width": 380,
+    "height": 850
+  },
+  {
+    "id": "patterns-workspace--canvas-tools",
+    "title": "Canvas controls and frames",
+    "width": 1000,
+    "height": 620
+  },
+  {
+    "id": "patterns-workspace--desktop",
+    "title": "Desktop workspace",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "patterns-workspace--mobile",
+    "title": "Mobile workspace",
+    "width": 390,
+    "height": 844
+  }
+]

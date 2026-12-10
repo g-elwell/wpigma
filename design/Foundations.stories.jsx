@@ -1,0 +1,18 @@
+import { Button, TextControl, SelectControl, ToggleControl } from '@wordpress/components';
+import { useState } from '@wordpress/element';
+import { Brand, DraftStatus, NavigationRow, InspectorHeading } from '../src/ui';
+
+export default { title: 'Foundations/Interface tokens' };
+
+const colours = [ 'surface', 'subtle', 'canvas', 'border', 'ink', 'muted', 'accent', 'selected', 'warning-surface' ];
+export const Tokens = {
+	render: () => <div className="wpigma-story-demo"><h1>Interface foundations</h1><p>Application chrome only; not the theme under edit.</p><div className="wpigma-story-samples">{ colours.map( ( name ) => <div key={ name } className="wpigma-story-sample"><span style={ { background: 'var(--wpigma-' + name + ')' } } /><strong>{ name }</strong><code>--wpigma-{ name }</code></div> ) }</div><h2>Type and spacing</h2><InspectorHeading title="Panel heading" description="Secondary information" /><p>Standard interface text</p><p className="wpigma-muted">Muted metadata</p>{ [ 1, 2, 3, 4 ].map( ( n ) => <div key={ n } className="wpigma-story-row"><code>space-{ n }</code><span style={ { background: 'var(--wpigma-accent)', height: 12, width: 'var(--wpigma-space-' + n + ')' } } /></div> ) }</div>,
+};
+
+function ControlsDemo() {
+	const [ value, setValue ] = useState( '16px' );
+	const [ enabled, setEnabled ] = useState( true );
+	const [ selected, setSelected ] = useState( 'default' );
+	return <div className="wpigma-story-demo"><h1>Native controls and WPigma states</h1><div className="wpigma-story-row"><Button variant="primary">Publish</Button><Button variant="secondary">Save draft</Button><Button variant="tertiary">Undo</Button><Button disabled variant="primary">Disabled</Button><Button isDestructive>Delete</Button></div><div className="wpigma-story-row"><Brand themeName="Twenty Twenty-Five" /><DraftStatus saved /><DraftStatus dirty /></div><div className="wpigma-story-panel"><InspectorHeading title="Typography" description="Active theme" /><div style={ { padding: 12 } }><TextControl label="Font size" value={ value } onChange={ setValue } /><SelectControl label="Variation" value={ selected } options={ [ { label: 'Default', value: 'default' }, { label: 'Alternative', value: 'alt' } ] } onChange={ setSelected } /><ToggleControl label="Enable custom size" checked={ enabled } onChange={ setEnabled } /><NavigationRow active={ enabled } onClick={ () => setEnabled( ! enabled ) }>Selected row</NavigationRow></div></div></div>;
+}
+export const Controls = { render: () => <ControlsDemo /> };

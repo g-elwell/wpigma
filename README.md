@@ -75,3 +75,7 @@ The front-end preview is a privileged view of the real site. Configure any CDN, 
 ## Licence
 
 GPL v2 or later; see LICENSE.txt. Derived from the source snapshot supplied by its original contributor. Original upstream commit: `23807fd51cc1e49644ff1a0ab0d79f85a4e7dc9d`. The supplied archive has no upstream Git history.
+
+## Interface design system
+
+See [DESIGN.md](DESIGN.md) and [design review tooling](docs/design/README.md). Run `npm run design:dev` to inspect production components, theme-token inspector fixtures and representative layouts. The mobile review gallery is at /review/. CI builds the static Storybook and captures browser screenshots; Vercel configuration supports branch preview deployments. Storybook is development-only and is not part of the WordPress plugin ZIP.

@@ -1,53 +1,53 @@
-#wpigma-root { --wpigma-ink: #20252c; --wpigma-muted: #68717d; --wpigma-border: #e0e3e8; --wpigma-accent: #3858e9; color: var(--wpigma-ink); margin: 16px 20px 20px 0; }
-.wpigma-app { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; border: 1px solid var(--wpigma-border); background: #fff; border-radius: 7px; overflow: hidden; min-width: 740px; }
+#wpigma-root { color: var(--wpigma-ink); margin: 16px 20px 20px 0; }
+.wpigma-app { font-family: var(--wpigma-font); border: 1px solid var(--wpigma-border); background: var(--wpigma-surface); border-radius: 7px; overflow: hidden; min-width: 740px; }
 .wpigma-header { min-height: 65px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--wpigma-border); }
 .wpigma-brand { display: flex; align-items: center; gap: 10px; margin-right: 8px; }
 .wpigma-brand strong { font-size: 17px; letter-spacing: -.5px; display: block; }
 .wpigma-brand small { display: block; color: var(--wpigma-muted); margin-top: 3px; }
-.wpigma-mark { width: 34px; height: 34px; background: #21252d; color: white; border-radius: 9px; display: grid; place-items: center; font-size: 19px; font-weight: 700; }
+.wpigma-mark { width: 34px; height: 34px; background: #21252d; color: var(--wpigma-surface); border-radius: 9px; display: grid; place-items: center; font-size: 19px; font-weight: 700; }
 .wpigma-header .components-base-control, .wpigma-canvas-toolbar .components-base-control { margin: 0; }
 .wpigma-header .components-base-control__field, .wpigma-canvas-toolbar .components-base-control__field { margin-bottom: 0; }
 .wpigma-header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
-.wpigma-draft-label { font-size: 11px; color: #6a5a29; background: #fbf5df; border-radius: 4px; padding: 5px 8px; white-space: nowrap; }
+.wpigma-draft-label { font-size: var(--wpigma-text-small); color: var(--wpigma-warning); background: var(--wpigma-warning-surface); border-radius: var(--wpigma-radius); padding: 5px 8px; white-space: nowrap; }
 .wpigma-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr) 320px; height: max(640px, calc(100vh - 154px)); }
-.wpigma-left, .wpigma-inspector { overflow: auto; background: white; }
+.wpigma-left, .wpigma-inspector { overflow: auto; background: var(--wpigma-surface); }
 .wpigma-left { border-right: 1px solid var(--wpigma-border); }
 .wpigma-nav { padding: 18px 14px; }
 .wpigma-section-label { text-transform: uppercase; letter-spacing: .08em; font-size: 10px; font-weight: 700; color: var(--wpigma-muted); margin: 16px 0 9px; }
 .wpigma-section-label:first-child { margin-top: 0; }
-.wpigma-nav-item.components-button { display: flex; width: 100%; justify-content: flex-start; border-radius: 4px; color: var(--wpigma-ink); font-weight: 500; margin: 2px 0; }
-.wpigma-nav-item.is-active { background: #edf0fe; color: #2948d4; }
-.wpigma-muted { font-size: 12px; line-height: 1.55; color: var(--wpigma-muted); }
+.wpigma-nav-item.components-button { display: flex; width: 100%; justify-content: flex-start; border-radius: var(--wpigma-radius); color: var(--wpigma-ink); font-weight: 500; margin: 2px 0; }
+.wpigma-nav-item.is-active { background: var(--wpigma-selected); color: var(--wpigma-accent-ink); }
+.wpigma-muted { font-size: var(--wpigma-text); line-height: 1.55; color: var(--wpigma-muted); }
 .wpigma-workspace-tools { border-top: 1px solid var(--wpigma-border); padding: 14px; display: grid; justify-items: start; }
 .wpigma-inspector { border-left: 1px solid var(--wpigma-border); }
 .wpigma-inspector-heading { padding: 20px 16px; border-bottom: 1px solid var(--wpigma-border); }
 .wpigma-inspector-heading h2 { margin: 4px 0 0; font-size: 19px; overflow-wrap: anywhere; }
 .wpigma-inspector-heading small { text-transform: uppercase; font-size: 10px; letter-spacing: .08em; color: var(--wpigma-muted); }
 .wpigma-inspector fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-.wpigma-field { padding: 10px 0; border-bottom: 1px solid #f1f2f4; }
+.wpigma-field { padding: 10px 0; border-bottom: 1px solid var(--wpigma-soft-border); }
 .wpigma-field-heading { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; flex-wrap: wrap; }
-.wpigma-field-heading strong { font-size: 12px; }
+.wpigma-field-heading strong { font-size: var(--wpigma-text); }
 .wpigma-field-heading .components-button { margin-left: auto; }
 .wpigma-inherited, .wpigma-override { font-size: 10px; color: var(--wpigma-muted); }
-.wpigma-override { color: #3858e9; }
+.wpigma-override { color: var(--wpigma-accent); }
 .wpigma-field .components-base-control { margin-bottom: 6px; }
 .wpigma-color-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .wpigma-color-tools .components-base-control { flex: 1; min-width: 100px; }
 .wpigma-token { border-bottom: 1px solid var(--wpigma-border); margin-bottom: 9px; padding: 5px 0; }
 .wpigma-token-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 7px; }
 .wpigma-token-title code { font-size: 10px; }
-.wpigma-swatch { display: block; width: 20px; height: 20px; border-radius: 4px; border: 1px solid #ddd; }
-.wpigma-canvas { background: #e9ebef; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
-.wpigma-canvas-toolbar { min-height: 50px; background: #f9f9fa; border-bottom: 1px solid var(--wpigma-border); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; }
-.wpigma-preview-status { font-size: 11px; color: var(--wpigma-muted); margin-left: auto; }
-.wpigma-canvas-controls { padding: 10px 12px; background: #fff; display: flex; align-items: end; flex-wrap: wrap; gap: 10px; }
+.wpigma-swatch { display: block; width: 20px; height: 20px; border-radius: var(--wpigma-radius); border: 1px solid #ddd; }
+.wpigma-canvas { background: var(--wpigma-canvas); display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.wpigma-canvas-toolbar { min-height: 50px; background: var(--wpigma-subtle); border-bottom: 1px solid var(--wpigma-border); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; }
+.wpigma-preview-status { font-size: var(--wpigma-text-small); color: var(--wpigma-muted); margin-left: auto; }
+.wpigma-canvas-controls { padding: 10px 12px; background: var(--wpigma-surface); display: flex; align-items: end; flex-wrap: wrap; gap: 10px; }
 .wpigma-canvas-controls > .components-base-control { min-width: 150px; flex: 1; margin-bottom: 0; }
 .wpigma-stage { overflow: auto; flex: 1; padding: 24px; display: flex; align-items: stretch; }
-.wpigma-frame { min-height: 100%; flex-shrink: 0; background: white; box-shadow: 0 2px 12px #0002; margin: 0 auto; position: relative; }
+.wpigma-frame { min-height: 100%; flex-shrink: 0; background: var(--wpigma-surface); box-shadow: 0 2px 12px #0002; margin: 0 auto; position: relative; }
 .wpigma-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
-.wpigma-canvas-footer { background: #f9f9fa; padding: 8px 12px; color: var(--wpigma-muted); font-size: 11px; border-top: 1px solid var(--wpigma-border); }
+.wpigma-canvas-footer { background: var(--wpigma-subtle); padding: 8px 12px; color: var(--wpigma-muted); font-size: var(--wpigma-text-small); border-top: 1px solid var(--wpigma-border); }
 .wpigma-code-modal { width: min(760px, 95vw); }
-.wpigma-code-modal textarea, .wpigma-json-field textarea { font-family: monospace; font-size: 12px; }
+.wpigma-code-modal textarea, .wpigma-json-field textarea { font-family: monospace; font-size: var(--wpigma-text); }
 .wpigma-loading { padding: 48px; }
 @media (max-width: 1200px) { .wpigma-layout { grid-template-columns: 180px minmax(0, 1fr) 280px; } .wpigma-stage { padding: 12px; } }
 /* The design surface is a DOM board: viewport dimensions stay independent of zoom. */
@@ -60,10 +60,10 @@ body.wpigma-fullscreen .components-modal__screen-overlay { z-index: 100000; }
 .wpigma-header { min-height: 54px; padding: 7px 12px; flex-shrink: 0; }
 .wpigma-layout { height: auto; flex: 1; min-height: 0; grid-template-columns: 216px minmax(0, 1fr) 310px; }
 .wpigma-nav { padding: 12px 10px; }
-.wpigma-tree-heading.components-button { width: 100%; justify-content: flex-start; text-transform: capitalize; font-size: 12px; gap: 7px; font-weight: 600; height: 30px; min-height: 30px; }
+.wpigma-tree-heading.components-button { width: 100%; justify-content: flex-start; text-transform: capitalize; font-size: var(--wpigma-text); gap: 7px; font-weight: 600; height: 30px; min-height: 30px; }
 .wpigma-tree-heading small { margin-left: auto; color: var(--wpigma-muted); }
 .wpigma-tree-children { border-left: 1px solid var(--wpigma-border); margin-left: 11px; padding-left: 7px; }
-.wpigma-nav-item.components-button { font-size: 12px; height: 29px; min-height: 29px; padding: 3px 8px; }
+.wpigma-nav-item.components-button { font-size: var(--wpigma-text); height: 29px; min-height: 29px; padding: 3px 8px; }
 .wpigma-scope-options { border-top: 1px solid var(--wpigma-border); margin-top: 12px; padding-top: 12px; }
 .wpigma-inspector-heading { padding: 12px 16px; }
 .wpigma-field { padding: 6px 0; }
@@ -73,13 +73,13 @@ body.wpigma-fullscreen .components-modal__screen-overlay { z-index: 100000; }
 .wpigma-field.is-compact .wpigma-field-heading button { padding: 0; min-height: 20px; }
 .wpigma-field .components-base-control, .wpigma-field .components-base-control__field { margin-bottom: 0; }
 .wpigma-palette-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-bottom: 14px; }
-.wpigma-palette-tile.components-button { display: flex; flex-direction: column; align-items: stretch; height: auto; min-width: 0; gap: 3px; padding: 3px; border: 1px solid transparent; border-radius: 5px; font-size: 11px; overflow: hidden; text-align: left; }
-.wpigma-palette-tile.is-selected { border-color: var(--wpigma-accent); background: #edf0fe; }
+.wpigma-palette-tile.components-button { display: flex; flex-direction: column; align-items: stretch; height: auto; min-width: 0; gap: 3px; padding: 3px; border: 1px solid transparent; border-radius: 5px; font-size: var(--wpigma-text-small); overflow: hidden; text-align: left; }
+.wpigma-palette-tile.is-selected { border-color: var(--wpigma-accent); background: var(--wpigma-selected); }
 .wpigma-palette-colour { height: 46px; border-radius: 3px; border: 1px solid #0002; }
 .wpigma-palette-tile span, .wpigma-palette-tile small { overflow: hidden; text-overflow: ellipsis; }
 .wpigma-palette-tile small { color: var(--wpigma-muted); font-size: 10px; }
 .wpigma-stage { display: block; min-height: 0; position: relative; padding: 0; }
-.wpigma-stage.is-canvas { background-color: #e7e9ed; background-image: radial-gradient(#bbc0c9 1px, transparent 1px); background-size: 16px 16px; cursor: grab; }
+.wpigma-stage.is-canvas { background-color: var(--wpigma-canvas); background-image: radial-gradient(var(--wpigma-canvas-dot) 1px, transparent 1px); background-size: 16px 16px; cursor: grab; }
 .wpigma-stage.is-canvas:active { cursor: grabbing; }
 .wpigma-board { position: relative; box-sizing: border-box; min-height: 100%; }
 .is-focus .wpigma-board { display: flex; align-items: flex-start; justify-content: center; padding: 16px; }
@@ -87,26 +87,32 @@ body.wpigma-fullscreen .components-modal__screen-overlay { z-index: 100000; }
 .wpigma-frame-bar { display: flex; gap: 6px; align-items: center; height: 31px; color: #4b5563; font-size: 10px; cursor: move; white-space: nowrap; touch-action: none; }
 .wpigma-frame-bar .wpigma-frame-name.components-button { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; justify-content: flex-start; padding: 3px 0; font-weight: 600; }
 .wpigma-frame-bar span { flex: none; }
-.wpigma-frame-viewport { background: white; box-shadow: 0 2px 8px #0002; overflow: hidden; outline: 1px solid #bbc0c9; }
+.wpigma-frame-viewport { background: var(--wpigma-surface); box-shadow: 0 2px 8px #0002; overflow: hidden; outline: 1px solid var(--wpigma-canvas-dot); }
 .wpigma-preview-card.is-selected .wpigma-frame-viewport { outline: 2px solid var(--wpigma-accent); }
-.wpigma-frame-render { transform-origin: top left; overflow: auto; position: relative; background: white; }
+.wpigma-frame-render { transform-origin: top left; overflow: auto; position: relative; background: var(--wpigma-surface); }
 .wpigma-frame-render > iframe { display: block; border: 0; width: 100%; height: 100%; }
-.wpigma-frame-placeholder { height: 100%; display: grid; place-items: center; color: #68717d; font-size: 18px; }
-.wpigma-frame-actions { display: flex; flex-wrap: wrap; gap: 2px; background: #fff; border: 1px solid var(--wpigma-border); padding: 3px; }
-.wpigma-frame-actions .components-button { min-width: 0; padding: 3px 6px; font-size: 11px; }
-.wpigma-frame-updating { position: absolute; top: 35px; right: 6px; background: #fff; color: #444; padding: 3px 5px; font-size: 10px; }
-.wpigma-segment { display: flex; align-items: center; background: #e9ebef; padding: 2px; border-radius: 5px; gap: 2px; }
-.wpigma-segment .components-button { height: 28px; min-height: 28px; padding: 3px 9px; font-size: 12px; }
-.wpigma-segment .is-active { background: white; box-shadow: 0 1px 2px #0002; border-radius: 3px; }
-.wpigma-zoom span { font-size: 11px; min-width: 32px; text-align: center; }
+.wpigma-frame-placeholder { height: 100%; display: grid; place-items: center; color: var(--wpigma-muted); font-size: 18px; }
+.wpigma-frame-actions { display: flex; flex-wrap: wrap; gap: 2px; background: var(--wpigma-surface); border: 1px solid var(--wpigma-border); padding: 3px; }
+.wpigma-frame-actions .components-button { min-width: 0; padding: 3px 6px; font-size: var(--wpigma-text-small); }
+.wpigma-frame-updating { position: absolute; top: 35px; right: 6px; background: var(--wpigma-surface); color: #444; padding: 3px 5px; font-size: 10px; }
+.wpigma-segment { display: flex; align-items: center; background: var(--wpigma-canvas); padding: 2px; border-radius: 5px; gap: 2px; }
+.wpigma-segment .components-button { height: 28px; min-height: 28px; padding: 3px 9px; font-size: var(--wpigma-text); }
+.wpigma-segment .is-active { background: var(--wpigma-surface); box-shadow: 0 1px 2px #0002; border-radius: 3px; }
+.wpigma-zoom span { font-size: var(--wpigma-text-small); min-width: 32px; text-align: center; }
 .wpigma-frame-dialog { width: min(480px,95vw); }
 .wpigma-composition-dialog { width: min(1000px,95vw); }
 .wpigma-dimensions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .wpigma-empty-canvas { text-align: center; padding: 40px 16px; }
-.wpigma-preview-error { position: absolute; inset: 10px 10px auto; background: white; }
+.wpigma-preview-error { position: absolute; inset: 10px 10px auto; background: var(--wpigma-surface); }
 @media (max-width: 1200px) { .wpigma-layout { grid-template-columns: 180px minmax(0,1fr) 270px; } }
 .wpigma-frame-bar .wpigma-frame-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-.wpigma-active-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 10px; background: #fff; border-bottom: 1px solid var(--wpigma-border); }
-.wpigma-active-toolbar > strong { max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
-.wpigma-active-toolbar > span { font-size: 11px; color: var(--wpigma-muted); }
+.wpigma-active-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 10px; background: var(--wpigma-surface); border-bottom: 1px solid var(--wpigma-border); }
+.wpigma-active-toolbar > strong { max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--wpigma-text); }
+.wpigma-active-toolbar > span { font-size: var(--wpigma-text-small); color: var(--wpigma-muted); }
 .wpigma-active-toolbar .components-button { min-height: 28px; }
+
+/* Compact neutral status; use warning only for pending edits. */
+.wpigma-draft-label:not(.is-dirty) { color: var(--wpigma-muted); background: var(--wpigma-subtle); }
+.wpigma-nav-item.components-button { min-height: var(--wpigma-control-height); height: auto; }
+.wpigma-nav-item.components-button:hover:not(.is-active) { background: var(--wpigma-subtle); }
+.wpigma-inspector-heading h2 { font-size: var(--wpigma-text-heading); font-weight: 600; }

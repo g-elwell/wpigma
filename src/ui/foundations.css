@@ -1,0 +1,33 @@
+/* Application chrome only. Never derive these values from the edited theme. */
+#wpigma-root, body.wpigma-fullscreen, .wpigma-ui-scope {
+	--wpigma-ink: #20252c;
+	--wpigma-muted: #68717d;
+	--wpigma-border: #e0e3e8;
+	--wpigma-accent: #3858e9;
+	--wpigma-accent-ink: #2948d4;
+	--wpigma-selected: #edf0fe;
+	--wpigma-surface: #fff;
+	--wpigma-subtle: #f9f9fa;
+	--wpigma-canvas: #e7e9ed;
+	--wpigma-canvas-dot: #bbc0c9;
+	--wpigma-soft-border: #f1f2f4;
+	--wpigma-control-border: #d9dce2;
+	--wpigma-token-surface: #f3f4f6;
+	--wpigma-warning: #6a5a29;
+	--wpigma-warning-surface: #fbf5df;
+	--wpigma-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--wpigma-text-small: 11px;
+	--wpigma-text: 12px;
+	--wpigma-text-heading: 13px;
+	--wpigma-space-1: 4px;
+	--wpigma-space-2: 8px;
+	--wpigma-space-3: 12px;
+	--wpigma-space-4: 16px;
+	--wpigma-radius: 4px;
+	--wpigma-control-height: 30px;
+	--wpigma-touch-height: 44px;
+	--wpigma-shadow: 0 3px 14px #0002;
+}
+#wpigma-root, .wpigma-ui-scope {
+	--wp-admin-theme-color: var(--wpigma-accent);
+}
