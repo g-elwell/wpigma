@@ -1,0 +1,56 @@
+# WPigma architecture and delivery plan
+
+## Product boundary
+
+WPigma is a WordPress-native visual and programmatic design environment. It improves access to WordPress's existing styling system and fills genuine capability gaps. It is not a replacement Site Editor, CSS renderer, theme format or AI platform.
+
+| Concern | Authority |
+| --- | --- |
+| Theme defaults and style variations | WordPress theme |
+| Published user styles and revisions | WordPress Global Styles |
+| Registered blocks, patterns, templates | WordPress |
+| Draft snapshots and preview state | WPigma, until native equivalents exist |
+| Canvas layout and private compositions | WPigma using native block markup |
+
+## Design model
+
+A draft is a complete snapshot of the active theme's editable user layer with a base published revision and its own revision identifier. A draft reset deletes a declaration, revealing inherited defaults. Reverting to the published value is a separate operation. Preserve unknown fields, and report any core normalisation at publication. Distinguish declared origin data, resolved theme JSON and actual computed CSS; they answer different questions.
+
+Persistent operations belong to shared PHP services. REST controllers and core abilities consume those services; browser-only abilities interact with WordPress data stores. Keep the WPigma namespace stable, but prefer native equivalents as they appear.
+
+## First ability slice
+
+- wpigma/get-styles: read published or explicit draft user layer plus native resolved configuration; JSON strings preserve object/array shape.
+- wpigma/list-style-drafts: discover drafts for the active theme.
+- wpigma/create-style-draft: branch from the published user layer.
+- wpigma/update-styles: revision-checked batch set/reset on a saved draft, never live. Paths address object keys beneath settings or styles. Replace arrays as a whole. For set, valueJson is a JSON-encoded value. This initially validates the document envelope, not every native style property.
+
+The existing REST save operation uses the same draft persistence service. These abilities use the native registration lifecycle and edit_theme_options permission; they are exposed via the native abilities REST API. They do not create an AI assistant or automatically expose tools to every integration. Publication is intentionally not an AI ability yet.
+
+Example input for update-styles:
+
+```json
+{
+  "draftId": 42,
+  "expectedRevision": "<revision returned by get-styles>",
+  "changes": [
+    {"operation":"set","path":["styles","typography","fontSize"],"valueJson":"\"18px\""},
+    {"operation":"reset","path":["styles","blocks","core/button","color"]}
+  ]
+}
+```
+
+## Full-site preview (next vertical slice)
+
+Keep existing short-lived iframe previews independent. Add a distinct, explicitly started browser-scoped draft preview session and a toolbar indicator, draft switcher and exit action. Use a nonce-protected start/stop flow; validate user, session, theme, draft and capability per request. Resolve a saved draft fresh on navigation. Substitute the user layer using wp_theme_json_data_user before style resolution. Do not mutate the live record, permit anonymous access, or apply the override to administrative/REST writes. Exclude shared page, CDN and object-cache data; configure cache bypass before PHP, test persistent object caching and logged-out requests. Prefer frontend only initially; editor canvas integration follows after safe read/write boundaries are demonstrated. Expired or deleted draft returns to published styles. No rollout until isolation is tested.
+
+## Delivery sequence
+
+1. Restore and validate existing source/build. Native style discovery, shared draft services and server abilities.
+2. Complete schema-aware style reads, declared-layer provenance, token editing and draft lifecycle; explicit native publish with conflict checks and tests. Current hash checks are optimistic, not a database compare-and-swap.
+3. Full-site preview isolation and toolbar, then client-side integration.
+4. Reusable compositions and frames referencing explicit styles and native blocks; expose persistent canvas operations and contextual client actions.
+5. Agent evaluation cases: primary colour, body typography, global button styles, reset, stale conflict, draft-only redesign, mobile/desktop frames, preview isolation. Add integration tests for permissions, schema validation, published parity and deactivation.
+6. Native import/export, pattern promotion, browser-computed style inspection and visual feedback where justified.
+
+Avoid direct theme-file editing, competing design tokens, custom rendering, proprietary AI chat and duplicate core capabilities. Full-site previews and later slices remain planned until implemented and validated.

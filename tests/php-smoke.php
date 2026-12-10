@@ -30,3 +30,15 @@ check( WPigma\validate_canvas( array_replace( $canvas, array( 'frames' => array(
 check( WPigma\validate_canvas( array_replace( $canvas, array( 'frames' => array( array_replace( $frame, array( 'width' => 20000 ) ) ) ) ) ) instanceof WP_Error, 'Excessive viewport dimensions rejected' );
 check( WPigma\validate_canvas( array_replace( $canvas, array( 'active' => 'missing' ) ) ) instanceof WP_Error, 'Missing active frame rejected' );
 check( WPigma\validate_canvas( array_replace( $canvas, array( 'frames' => array(), 'active' => '' ) ) ) === array_replace( $canvas, array( 'frames' => array(), 'active' => '' ) ), 'Empty canvas accepted' );
+
+require __DIR__ . '/../inc/abilities.php';
+$document = WPigma\parse_document( '{"version":3,"settings":{"custom":{"unrelated":true}},"styles":{"typography":{"fontSize":"16px"},"color":{"text":"#000"}}}' );
+$changed = WPigma\apply_style_changes( $document, array(
+	array( 'operation' => 'set', 'path' => array( 'styles', 'typography', 'fontSize' ), 'valueJson' => '"18px"' ),
+	array( 'operation' => 'reset', 'path' => array( 'styles', 'color', 'text' ) ),
+) );
+check( $changed->styles->typography->fontSize === '18px', 'Targeted change applied' );
+check( ! isset( $changed->styles->color->text ) && $changed->settings->custom->unrelated === true, 'Reset preserves unrelated values' );
+check( $document->styles->typography->fontSize === '16px', 'Patch does not mutate original document' );
+check( WPigma\apply_style_changes( $document, array( array( 'operation' => 'set', 'path' => array( 'version', 'bad' ), 'valueJson' => '1' ) ) ) instanceof WP_Error, 'Invalid patch root rejected' );
+check( WPigma\apply_style_changes( $document, array( array( 'operation' => 'set', 'path' => array( 'styles', 'color', 'text' ), 'valueJson' => 'not-json' ) ) ) instanceof WP_Error, 'Invalid patch JSON rejected' );

@@ -77,37 +77,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 	}
 
 	public function save_design( WP_REST_Request $request ) {
-		$id = (int) $request['id'];
-		$doc = parse_document( $request['document'] );
-		if ( is_wp_error( $doc ) ) {
-			return $doc;
-		}
-		$name = sanitize_text_field( (string) $request['name'] );
-		if ( '' === $name || strlen( $name ) > 200 ) {
-			return new WP_Error( 'wpigma_name', __( 'Enter a design name of up to 200 bytes.', 'wpigma' ), array( 'status' => 400 ) );
-		}
-		$base = (string) $request['baseRevision'];
-		if ( $id ) {
-			$existing = get_design( $id );
-			if ( is_wp_error( $existing ) ) {
-				return $existing;
-			}
-			if ( $existing['revision'] !== $request['revision'] ) {
-				return new WP_Error( 'wpigma_conflict', __( 'This draft has changed. Reload it before saving.', 'wpigma' ), array( 'status' => 409 ) );
-			}
-			$base = $existing['baseRevision'];
-		} elseif ( ! preg_match( '/^[a-f0-9]{64}$/D', $base ) ) {
-			return new WP_Error( 'wpigma_base', __( 'A valid base revision is required.', 'wpigma' ), array( 'status' => 400 ) );
-		}
-		$post_id = wp_insert_post( wp_slash( array(
-			'ID' => $id,
-			'post_type' => DESIGN_TYPE,
-			'post_status' => 'draft',
-			'post_title' => $name,
-			'post_content' => encode_document( $doc ),
-			'meta_input' => array( '_wpigma_theme' => get_stylesheet(), '_wpigma_base' => $base ),
-		) ), true );
-		return is_wp_error( $post_id ) ? $post_id : rest_ensure_response( get_design( $post_id ) );
+		return rest_ensure_response( save_style_draft( $request->get_params() ) );
 	}
 
 	public function delete_design( WP_REST_Request $request ) {

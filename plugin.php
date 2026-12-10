@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'WPIGMA_FILE', __FILE__ );
 require_once __DIR__ . '/inc/designs.php';
+require_once __DIR__ . '/inc/abilities.php';
 require_once __DIR__ . '/inc/canvas.php';
 require_once __DIR__ . '/inc/class-rest-design-controller.php';
 require_once __DIR__ . '/inc/preview.php';
@@ -30,4 +31,6 @@ add_action( 'init', __NAMESPACE__ . '\\enable_preview', 0 );
 add_action( 'rest_api_init', static function () {
 	( new REST_Design_Controller() )->register_routes();
 } );
+add_action( 'wp_abilities_api_categories_init', __NAMESPACE__ . '\\register_ability_category' );
+add_action( 'wp_abilities_api_init', __NAMESPACE__ . '\\register_abilities' );
 add_action( 'admin_menu', __NAMESPACE__ . '\\register_admin_page' );

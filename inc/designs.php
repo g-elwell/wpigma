@@ -18,7 +18,7 @@ function register_designs(): void {
 	register_post_type(
 		DESIGN_TYPE,
 		array(
-			'label'           => __( 'Design workspaces', 'wpigma' ),
+			'label'           => __( 'Style drafts', 'wpigma' ),
 			'public'          => false,
 			'show_ui'         => false,
 			'show_in_rest'    => false,
@@ -110,3 +110,39 @@ function native_preview_data( $document ): array {
 	$raw = json_decode( encode_document( $document ), true );
 	return current_user_can( 'unfiltered_html' ) ? $raw : WP_Theme_JSON::remove_insecure_properties( $raw, 'custom' );
 }
+
+/** Persist a style draft using the same rules for REST and abilities. */
+function save_style_draft( array $request ) {
+	$id = (int) ( $request['id'] ?? 0 );
+	$doc = parse_document( $request['document'] );
+	if ( is_wp_error( $doc ) ) {
+		return $doc;
+	}
+	$name = sanitize_text_field( (string) $request['name'] );
+	if ( '' === $name || strlen( $name ) > 200 ) {
+		return new WP_Error( 'wpigma_name', __( 'Enter a design name of up to 200 bytes.', 'wpigma' ), array( 'status' => 400 ) );
+	}
+	$base = (string) $request['baseRevision'];
+	if ( $id ) {
+		$existing = get_design( $id );
+		if ( is_wp_error( $existing ) ) {
+			return $existing;
+		}
+		if ( $existing['revision'] !== $request['revision'] ) {
+			return new WP_Error( 'wpigma_conflict', __( 'This draft has changed. Reload it before saving.', 'wpigma' ), array( 'status' => 409 ) );
+		}
+		$base = $existing['baseRevision'];
+	} elseif ( ! preg_match( '/^[a-f0-9]{64}$/D', $base ) ) {
+		return new WP_Error( 'wpigma_base', __( 'A valid base revision is required.', 'wpigma' ), array( 'status' => 400 ) );
+	}
+	$post_id = wp_insert_post( wp_slash( array(
+		'ID' => $id,
+		'post_type' => DESIGN_TYPE,
+		'post_status' => 'draft',
+		'post_title' => $name,
+		'post_content' => encode_document( $doc ),
+		'meta_input' => array( '_wpigma_theme' => get_stylesheet(), '_wpigma_base' => $base ),
+	) ), true );
+	return is_wp_error( $post_id ) ? $post_id : get_design( $post_id );
+}
+

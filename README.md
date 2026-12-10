@@ -1,6 +1,10 @@
 # WPigma
 
-A WordPress-native visual design workspace for block themes. WPigma edits the active theme's Global Styles **user layer**, not theme files. Independent drafts are stored as private WordPress posts; publication uses the native Global Styles REST controller.
+A WordPress-native visual design environment for block themes. WPigma edits the active theme's Global Styles **user layer**, not theme files. Independent drafts are stored as private WordPress posts; publication uses the native Global Styles REST controller.
+
+## Architecture and AI readiness
+
+WPigma exposes and extends native WordPress design capabilities without replacing them. See [engineering instructions](AGENTS.md) and the [architecture and delivery plan](docs/ARCHITECTURE.md). The first server-side abilities read native styles, list/create drafts and apply revision-checked changes to drafts. Full-site preview, client abilities and AI integration are planned separately.
 
 ## Try WPigma in WordPress Playground
 

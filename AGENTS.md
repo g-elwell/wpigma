@@ -9,3 +9,18 @@
 - Add tests for changes, especially document preservation, render parity, preview isolation and publication. Treat network/build/runtime restrictions as blockers, not successful validation.
 
 - Keep preview frames and personal canvas preferences independent from the design document. Only the native user layer is published. Use native read-only BlockPreview where possible, share resolved styles, mount visible previews only and allow a single interactive composition editor. Do not introduce a drawing library.
+
+## Architectural contract
+
+- WPigma exposes and extends WordPress design capabilities; it must not compete with WordPress as a rendering engine, editor, theme format or published source of truth.
+- Before adding a capability, inspect installed public WordPress APIs and the core roadmap. Reuse first, extend second, introduce replaceable adapters only for real gaps. Retire redundant implementations as core evolves while protecting existing public contracts.
+- Use **draft styles**, **published styles**, **revisions**, **preview**, and native **style variations** in user-facing language. Existing storage identifiers and routes may remain for compatibility; avoid migrations solely for terminology.
+- Published output must survive plugin deactivation. Keep native Global Styles, presets, patterns and templates native. Never write theme files as a side effect of publishing styles.
+- Abilities are first-class consumers of shared domain services, not alternative implementations. Prefer server-side abilities; reserve client abilities for current selection, unsaved state and UI navigation. Register through core with clear schemas, permission callbacks, explicit targets and error contracts. Do not build a proprietary AI provider or chat system as a prerequisite.
+- Default AI mutations to drafts. Never infer write targets from preview state. Require an expected revision for edits, and block stale publication; publish only through a separate privileged, explicit action. Interactive AI publishing requires user approval.
+- Distinguish declared layers, native resolved configuration and browser-computed CSS. Do not claim complete cascade provenance from theme.json.
+- Drafts replace the published user layer during previews, not merge on top of it. Keep full-site preview separate from iframe previews. Authenticate each request and isolate caches; fail closed for invalid sessions. Do not override native editor writes.
+- Compositions should use native block markup and be independently reusable across style targets; canvas state is not published.
+- Maintain deterministic tests for intent, untouched-value preservation, reset, conflicts, native publish, permissions and preview isolation. Do not claim production readiness without runtime validation.
+
+See [architecture and delivery plan](docs/ARCHITECTURE.md).
