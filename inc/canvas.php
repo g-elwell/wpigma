@@ -41,7 +41,13 @@ function validate_canvas( $canvas ) {
 function read_canvas( int $id ) {
 	if ( $id && is_wp_error( $design = get_design( $id ) ) ) { return $design; }
 	$value = get_user_meta( get_current_user_id(), canvas_key( $id ), true );
-	return rest_ensure_response( $value ? json_decode( $value, true ) : null );
+	// WP REST sends an empty body for null; apiFetch requires JSON.
+	if ( '' === $value ) {
+		return rest_ensure_response( new \stdClass() );
+	}
+	$canvas = json_decode( $value, true );
+	$validated = validate_canvas( $canvas );
+	return is_wp_error( $validated ) ? $validated : rest_ensure_response( $validated );
 }
 
 function save_canvas( int $id, $canvas ) {

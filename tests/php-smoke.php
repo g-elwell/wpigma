@@ -23,7 +23,15 @@ check( is_string( WPigma\preview_url( 'https://example.test/article/' ) ), 'Same
 foreach ( array( 'https://other.test/article/', 'https://example.test/wp-admin/', 'https://example.test/wp-json/wp/v2/posts', 'https://example.test/?rest_route=/wp/v2/posts', 'https://example.test/?action=delete', 'https://example.test/%2e%2e/wp-admin/', 'https://user@example.test/article/', 'http://example.test/article/' ) as $url ) {
 	check( WPigma\preview_url( $url ) instanceof WP_Error, 'Rejected ' . $url );
 }
+function get_current_user_id() { return 1; }
+function get_stylesheet() { return 'example-theme'; }
+function get_user_meta( $user, $key, $single ) { return $GLOBALS['canvas_meta'] ?? ''; }
+function rest_ensure_response( $value ) { return $value; }
 require __DIR__ . '/../inc/canvas.php';
+check( json_encode( WPigma\read_canvas( 0 ) ) === '{}', 'Missing canvas returns a non-null JSON object' );
+$GLOBALS['canvas_meta'] = 'invalid';
+check( WPigma\read_canvas( 0 ) instanceof WP_Error, 'Invalid saved canvas is not silently overwritten' );
+unset( $GLOBALS['canvas_meta'] );
 $frame = array( 'id' => 'one', 'source' => 'composition', 'renderer' => 'editor', 'width' => 390, 'height' => 844, 'x' => 32, 'y' => 32, 'name' => 'Example', 'block' => '', 'record' => '', 'post' => '', 'url' => '', 'markup' => '<!-- wp:paragraph /-->' );
 $canvas = array( 'version' => 1, 'mode' => 'canvas', 'zoom' => 50, 'active' => 'one', 'frames' => array( $frame ) );
 check( WPigma\validate_canvas( $canvas ) === $canvas, 'Canvas round trip preserves composition markup and viewport' );

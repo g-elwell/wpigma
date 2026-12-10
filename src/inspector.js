@@ -1,5 +1,5 @@
-import { Button, ColorPicker, SelectControl, TextControl, TextareaControl, ToggleControl, PanelBody, Notice } from '@wordpress/components';
-import { useState } from '@wordpress/element';
+import { Button, ColorPicker, SelectControl, TextControl, TextareaControl, ToggleControl, PanelBody, Notice, Popover, Modal } from '@wordpress/components';
+import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import './tokens.css';
 import { isObject, readPath, updatePreset, removePreset, tokenRows, writeTokenList } from './document';
@@ -106,6 +106,11 @@ function Tokens( { type, document, base, onChange } ) {
 	const rows = tokenRows( readPath( base, path ), current );
 	const [ slug, setSlug ] = useState( '' );
 	const [ selected, setSelected ] = useState( '' );
+	const [ anchor, setAnchor ] = useState( null );
+	const [ narrow, setNarrow ] = useState( () => window.matchMedia( '(max-width: 900px)' ).matches );
+	useEffect( () => { const media = window.matchMedia( '(max-width: 900px)' ); const change = () => setNarrow( media.matches ); media.addEventListener( 'change', change ); return () => media.removeEventListener( 'change', change ); }, [] );
+	const close = () => { setSelected( '' ); setAnchor( null ); };
+	const TokenEditor = narrow ? Modal : Popover;
 	const [ error, setError ] = useState( '' );
 	const save = ( next ) => onChange( path, writeTokenList( current, next ) );
 	const row = rows.find( ( entry ) => entry.item.slug === selected );
@@ -114,17 +119,17 @@ function Tokens( { type, document, base, onChange } ) {
 	const change = ( changes ) => save( updatePreset( list, item.slug, { ...item, ...changes } ) );
 	return <PanelBody title={ type.name } initialOpen={ type.field === 'color' }>
 		<p className="wpigma-muted">{ __( 'Select a token to edit its value or inspect its source.', 'wpigma' ) }</p>
-		<div className="wpigma-palette-grid wpigma-token-grid">{ rows.map( ( entry ) => <Button key={ entry.item.slug } className={ 'wpigma-palette-tile ' + ( selected === entry.item.slug ? 'is-selected' : '' ) } onClick={ () => setSelected( selected === entry.item.slug ? '' : entry.item.slug ) } aria-pressed={ selected === entry.item.slug }><TokenPreview type={ type } item={ entry.item } /><span>{ entry.item.name || entry.item.slug }</span><small title={ displayToken( entry.item[ type.field ] ) }>{ displayToken( entry.item[ type.field ] ) }</small><small className="wpigma-token-origin">{ originLabel( entry.origin ) }</small></Button> ) }</div>
-		{ item && <div className="wpigma-token wpigma-token-detail">
-			<div className="wpigma-token-title"><strong>{ item.name || item.slug }</strong><code>{ item.slug }</code></div>
+		<div className="wpigma-palette-grid wpigma-token-grid">{ rows.map( ( entry ) => <Button key={ entry.item.slug } className={ 'wpigma-palette-tile ' + ( selected === entry.item.slug ? 'is-selected' : '' ) } onClick={ ( event ) => { if ( selected === entry.item.slug ) { close(); } else { setAnchor( event.currentTarget ); setSelected( entry.item.slug ); } } } aria-pressed={ selected === entry.item.slug }><TokenPreview type={ type } item={ entry.item } /><span>{ entry.item.name || entry.item.slug }</span><small title={ displayToken( entry.item[ type.field ] ) }>{ displayToken( entry.item[ type.field ] ) }</small><small className="wpigma-token-origin">{ originLabel( entry.origin ) }</small></Button> ) }</div>
+		{ item && <TokenEditor { ...( narrow ? { title: __( 'Edit token', 'wpigma' ), onRequestClose: close, className: 'wpigma-token-sheet' } : { anchor, placement: 'left-start', onClose: close, className: 'wpigma-token-popover' } ) }><div className="wpigma-token wpigma-token-detail">
+			<div className="wpigma-token-title"><strong>{ item.name || item.slug }</strong><code>{ item.slug }</code><Button className="wpigma-token-close" label={ __( 'Close token editor', 'wpigma' ) } onClick={ close }>×</Button></div>
 			<TextControl label={ __( 'Name', 'wpigma' ) } value={ item.name || '' } onChange={ ( name ) => change( { name } ) } />
 			{ type.field === 'colors' ? ( Array.isArray( item.colors ) ? item.colors : [] ).map( ( color, index ) => <TextControl key={ index } label={ __( 'Colour', 'wpigma' ) + ' ' + ( index + 1 ) } value={ color } onChange={ ( value ) => change( { colors: item.colors.map( ( existing, position ) => position === index ? value : existing ) } ) } /> ) : <TextControl label={ __( 'Value', 'wpigma' ) } value={ displayToken( item[ type.field ] ) } onChange={ ( value ) => change( { [ type.field ]: value } ) } /> }
 			{ type.field === 'color' && <ColorPicker color={ item.color || '#000000' } onChange={ ( color ) => change( { color } ) } enableAlpha /> }
 			<div className="wpigma-token-layers"><strong>{ __( 'Source layers', 'wpigma' ) }</strong>{ [ ...row.layers ].reverse().map( ( layer ) => <div key={ layer.origin }><span>{ originLabel( layer.origin ) }{ layer.origin === row.origin ? ' · ' + __( 'Current', 'wpigma' ) : '' }</span><code>{ displayToken( layer.item[ type.field ] ) }</code></div> ) }</div>
-			{ row.origin === 'custom' && <Button variant="secondary" isDestructive={ ! inherited } onClick={ () => { save( removePreset( list, item.slug ) ); if ( ! inherited ) { setSelected( '' ); } } }>{ inherited ? __( 'Reset to inherited value', 'wpigma' ) : __( 'Remove token', 'wpigma' ) }</Button> }
-		</div> }
+			{ row.origin === 'custom' && <Button variant="secondary" isDestructive={ ! inherited } onClick={ () => { save( removePreset( list, item.slug ) ); if ( ! inherited ) { close(); } } }>{ inherited ? __( 'Reset to inherited value', 'wpigma' ) : __( 'Remove token', 'wpigma' ) }</Button> }
+		</div></TokenEditor> }
 		<TextControl label={ __( 'New preset slug', 'wpigma' ) } value={ slug } onChange={ setSlug } />
-		<Button variant="secondary" onClick={ () => { try { if ( rows.some( ( entry ) => entry.item.slug === slug ) ) { throw new Error( __( 'This slug already exists.', 'wpigma' ) ); } save( updatePreset( list, slug, { name: slug, [ type.field ]: type.initial } ) ); setSelected( slug ); setSlug( '' ); setError( '' ); } catch ( e ) { setError( e.message ); } } }>{ __( 'Add token', 'wpigma' ) }</Button>
+		<Button variant="secondary" onClick={ ( event ) => { try { if ( rows.some( ( entry ) => entry.item.slug === slug ) ) { throw new Error( __( 'This slug already exists.', 'wpigma' ) ); } save( updatePreset( list, slug, { name: slug, [ type.field ]: type.initial } ) ); setAnchor( event.currentTarget ); setSelected( slug ); setSlug( '' ); setError( '' ); } catch ( e ) { setError( e.message ); } } }>{ __( 'Add token', 'wpigma' ) }</Button>
 		{ error && <Notice status="error" isDismissible={ false }>{ error }</Notice> }
 	</PanelBody>;
 }
