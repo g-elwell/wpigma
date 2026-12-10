@@ -1,4 +1,4 @@
-name: Bootstrap pnpm lockfile
+name: Generate pinned pnpm lockfile
 on:
   push:
     branches: [ci/pnpm-build-optimisation]
