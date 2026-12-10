@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "installCommand": "if [ -f package-lock.json ]; then npm ci; else npm install; fi",
-  "buildCommand": "npm run design:build",
+  "installCommand": "corepack pnpm install --frozen-lockfile",
+  "buildCommand": "corepack pnpm run design:build",
   "outputDirectory": "storybook-static"
 }

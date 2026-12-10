@@ -41,7 +41,7 @@ function render_admin(): void {
 		return;
 	}
 	if ( ! is_readable( dirname( WPIGMA_FILE ) . '/build/index.asset.php' ) ) {
-		echo '<div class="notice notice-error"><p>' . esc_html__( 'WPigma assets are missing. Run npm install and npm run build.', 'wpigma' ) . '</p></div>';
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'WPigma assets are missing. Run pnpm install and pnpm run build.', 'wpigma' ) . '</p></div>';
 		return;
 	}
 	echo '<div id="wpigma-root"></div>';

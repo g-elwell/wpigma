@@ -36,3 +36,9 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - The approved UI direction is Studio (see PRODUCT.md and DESIGN.md). Use Impeccable's Operate/polish guidance when refining interface work; keep preview and production styling shared. Do not introduce a new style direction or approve new screenshot baselines without explicit review.
 
 - Use the shared `ColourField` for all WPigma solid-colour editing. Preserve preset references by slug and never collapse them into literal hex values. Use literal-only mode when defining palette or duotone entries. Keep reset and inheritance with the parent field.
+
+## Build and dependency management
+
+- Use the pinned pnpm version from package.json; commit pnpm-lock.yaml with dependency changes. CI and deployments must use frozen installs. Do not add a second package-manager lockfile.
+- Retain WordPress Scripts and native dependency extraction. CI builds and packages once per commit and uses the same artifact for Playground publishing. Keep Storybook separate as a development-only review build.
+- Do not bypass pnpm's dependency isolation or approve arbitrary dependency build scripts; explicitly declare missing dependencies or allow only reviewed lifecycle scripts when needed.

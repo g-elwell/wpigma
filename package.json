@@ -52,5 +52,6 @@
     "build",
     "LICENSE.txt",
     "readme.txt"
-  ]
+  ],
+  "packageManager": "pnpm@10.28.2"
 }
