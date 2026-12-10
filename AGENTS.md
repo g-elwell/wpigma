@@ -40,3 +40,9 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - Consult docs/design/field-audit.md and reuse the shared property field registry (`fieldDefinition`, `ValueField`, `BoxField`, `ColourField`, `UnitsField`) for settable values. Prefer native preset references and constrained choices; preserve unsupported values with advanced editing rather than coercing them.
 
 - Only show preset selectors for existing applicable theme tokens; never invent convenience presets. If none exist, show the custom editor directly. Keep intrinsic enum choices separate from design tokens.
+
+## Build and dependency management
+
+- Use the pinned pnpm version from package.json; commit pnpm-lock.yaml with dependency changes. CI and deployments must use frozen installs. Do not add a second package-manager lockfile.
+- Retain WordPress Scripts and native dependency extraction. CI builds and packages once per commit and uses the same artifact for Playground publishing. Keep Storybook separate as a development-only review build.
+- Do not bypass pnpm's dependency isolation or approve arbitrary dependency build scripts; explicitly declare missing dependencies or allow only reviewed lifecycle scripts when needed.

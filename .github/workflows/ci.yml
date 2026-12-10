@@ -1,10 +1,22 @@
 name: Validate and build
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validate-build-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      artifact_id: ${{ steps.package.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -14,14 +26,84 @@ jobs:
           tools: composer
       - run: php tests/php-smoke.php
       - run: find inc -name '*.php' -print0 | xargs -0 -n1 php -l && php -l plugin.php
-      - run: npm run test:unit
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - run: npm run build
-      - run: npm run lint:js
-      - run: npm run lint:css
-      - run: composer install --no-interaction && composer lint
-      - run: npm run plugin-zip
+      - run: pnpm run test:unit
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "dir=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: pnpm-cache
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm10-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-pnpm10-
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache/save@v4
+        if: steps.pnpm-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: ${{ steps.pnpm-cache.outputs.cache-primary-key }}
+      - run: pnpm run build
+      - run: pnpm run plugin-zip
       - uses: actions/upload-artifact@v4
+        id: package
         with:
           name: wpigma-plugin
           path: '*.zip'
+          if-no-files-found: error
+      - run: pnpm run lint:js
+        if: ${{ !cancelled() }}
+      - run: pnpm run lint:css
+        if: ${{ !cancelled() }}
+      - name: Locate Composer download cache
+        if: ${{ !cancelled() }}
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: composer-restore
+        if: ${{ !cancelled() && steps.composer-cache.outcome == 'success' }}
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php82-composer-${{ hashFiles('composer.json', 'composer.lock') }}
+          restore-keys: ${{ runner.os }}-php82-composer-
+      - run: composer install --no-interaction
+        id: composer-install
+        if: ${{ !cancelled() && steps.composer-cache.outcome == 'success' }}
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() && steps.composer-install.outcome == 'success' && steps.composer-restore.outputs.cache-hit != 'true' }}
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ steps.composer-restore.outputs.cache-primary-key }}
+      - run: composer lint
+        if: ${{ !cancelled() && steps.composer-install.outcome == 'success' }}
+
+  publish:
+    # Preserve the existing preview gate: smoke tests and packaging must
+    # succeed, but a separate standards-check failure does not block a demo.
+    needs: build
+    if: ${{ always() && !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.artifact_id != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wpigma-plugin
+      - name: Package Playground bundle
+        run: python3 playground/build-bundle.py wpigma.zip "$RUNNER_TEMP/playground.zip"
+      - name: Publish preview branch
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          git fetch origin playground-build
+          git worktree add --detach "$RUNNER_TEMP/playground-build" FETCH_HEAD
+          cd "$RUNNER_TEMP/playground-build"
+          cp "$RUNNER_TEMP/playground.zip" playground.zip
+          printf 'Canonical WordPress Scripts build from %s\n' "$SOURCE_SHA" > BUILD.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add playground.zip BUILD.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Playground preview from $SOURCE_SHA"
+            git push origin HEAD:playground-build
+          fi
