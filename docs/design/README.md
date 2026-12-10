@@ -1,0 +1,11 @@
+# Design review
+
+Run `npm install` with Node 22, then `npm run design:dev` for Storybook at port 6006; open /review/ for the mobile-first gallery. The gallery discovers Storybook's story index automatically and uses design/public/manifest.json for intentional desktop/mobile viewport dimensions. Clicking a card opens the interactive story; it does not claim that the desktop editor itself is a mobile UI.
+
+For a static build run `npm run design:build` then `npm run design:serve`. Vercel builds the static site using vercel.json; the gallery is /review/ and Storybook is /. Git-linked previews deploy per branch when connected; use synthetic fixtures only, never authenticated site data, credentials or customer screenshots. Production is main.
+
+For screenshot review install Chromium with `npx playwright install chromium`, then `npm run design:test`. CI uploads the static build and screenshots under the design-review artifact. The manifest supplies capture dimensions. The tests cover real navigation, token inspector interaction and the mobile gallery. Visual regression comparisons activate when an approved baseline exists in design/baselines. Generate or update those only after review with `npm run design:approve` and commit the resulting PNGs. CI uses Linux Chromium; avoid mixing platform baselines.
+
+Shared production components live in src/ui. The story layout uses the real shared shell pieces and real Inspector with synthetic theme data. The example canvas is intentionally a fixture; it does not run native BlockPreview, WordPress REST, publication or actual theme rendering. Disabled fixture actions never pretend to save or publish. Verify full integration separately in WordPress Playground or wp-env.
+
+For exploratory design work, create distinct stories under an Explorations title, register viewport dimensions if necessary, capture variations, and request review before changing shared components. Prefer the WordPress design system skill and native public APIs, then project design rules; use external design critique skills as optional aids.

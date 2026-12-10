@@ -26,3 +26,9 @@
 See [architecture and delivery plan](docs/ARCHITECTURE.md).
 
 - Maintain a single transient `wpigma/selection` store for canvas, frame, block and design-system selection. The inspector is derived from selection; only block selections have local Design/Settings tabs. Do not reintroduce a second navigation hierarchy or a separate Assets panel. Frame creation uses the shared frame dialog; draft management belongs in the header. Distinguish an active preview from a selected object.
+
+## Interface design and review
+
+- Read [DESIGN.md](DESIGN.md) and [design review tooling](docs/design/README.md) before interface work. Reuse production components in src/ui and native WordPress primitives before adding new ones. Extend the library only for real application patterns. Application tokens must never depend on the edited theme.
+- Significant UI changes require a real component story or updated composition, Playwright interaction and screenshot review at relevant viewports, and a preview link or screenshots. Use synthetic data in public stories. Do not treat fixture screenshots as live WordPress validation. Only update approved visual baselines deliberately after review.
+- Keep WordPress Scripts as the sole production bundler. Storybook is development-only and deploys as a static review site. No parallel production component implementation or design-system package release.

@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "if [ -f package-lock.json ]; then npm ci; else npm install; fi",
+  "buildCommand": "npm run design:build",
+  "outputDirectory": "storybook-static"
+}

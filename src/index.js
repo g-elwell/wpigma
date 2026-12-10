@@ -12,6 +12,8 @@ import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
 import { inspectorContext, selectionKey } from './selection';
+import { Brand, DraftStatus, DesignSystemNavigation, InspectorHeading, ShellTools, MobileTabs, WorkspaceLayout } from './ui';
+import './ui/foundations.css';
 import './index.css';
 import './shell.css';
 
@@ -32,12 +34,6 @@ function JSONModal( { document, version, onApply, onClose } ) {
 		{ error && <Notice status="error" isDismissible={ false }>{ error }</Notice> }
 		<Button variant="primary" onClick={ () => { try { onApply( parseDocument( text, version ) ); onClose(); } catch ( e ) { setError( e.message ); } } }>{ __( 'Apply document', 'wpigma' ) }</Button>
 	</Modal>;
-}
-function DesignSystemNavigation( { selection, onSelect } ) {
-	return <nav className="wpigma-design-system" aria-label={ __( 'Design system', 'wpigma' ) }>
-		<h2 className="wpigma-navigation-heading">{ __( 'Design system', 'wpigma' ) }</h2>
-		{ [ [ 'tokens', __( 'Design tokens', 'wpigma' ) ], [ 'global-styles', __( 'Global styles', 'wpigma' ) ], [ 'global-settings', __( 'Global settings', 'wpigma' ) ] ].map( ( [ type, label ] ) => <Button key={ type } className={ 'wpigma-nav-item' + ( selection.type === type ? ' is-active' : '' ) } aria-pressed={ selection.type === type } onClick={ () => onSelect( { type } ) }>{ label }</Button> ) }
-	</nav>;
 }
 function ScopeOptions( { mode, target, setTarget, blockTypes, document, base, schema } ) {
 	const block = target.includes( 'blocks' ) ? target[ target.indexOf( 'blocks' ) + 1 ] : '';
@@ -65,15 +61,15 @@ function ContextInspector( { selection, editor, bootstrap, resolved, blocks, act
 	const mode = context.mode;
 	const target = mode === 'styles' ? styleTarget : context.target;
 	if ( mode === 'canvas' ) {
-		return <><div className="wpigma-inspector-heading"><h2>{ __( 'Canvas', 'wpigma' ) }</h2></div><p className="wpigma-inspector-empty">{ __( 'Select a frame or a block to inspect it, or choose a design system item to edit site-wide styles.', 'wpigma' ) }</p></>;
+		return <><InspectorHeading title={ __( 'Canvas', 'wpigma' ) } /><p className="wpigma-inspector-empty">{ __( 'Select a frame or a block to inspect it, or choose a design system item to edit site-wide styles.', 'wpigma' ) }</p></>;
 	}
 	if ( mode === 'frame' ) {
-		return <><div className="wpigma-inspector-heading"><h2>{ __( 'Frame', 'wpigma' ) }</h2><small>{ __( 'Preview only', 'wpigma' ) }</small></div><FrameInspector editor={ editor } frameId={ selection.frameId } onRequest={ requestFrame } onClear={ clearSelection } onSelect={ selectFrame } /></>;
+		return <><InspectorHeading title={ __( 'Frame', 'wpigma' ) } description={ __( 'Preview only', 'wpigma' ) } /><FrameInspector editor={ editor } frameId={ selection.frameId } onRequest={ requestFrame } onClear={ clearSelection } onSelect={ selectFrame } /></>;
 	}
 	const blockTitle = blocks.find( ( item ) => item.name === selection.blockName )?.title || selection.blockName || selection.element;
 	const titles = { 'tokens': __( 'Design tokens', 'wpigma' ), 'global-styles': __( 'Global styles', 'wpigma' ), 'global-settings': __( 'Global settings', 'wpigma' ) };
 	return <>
-		<div className="wpigma-inspector-heading"><h2>{ selection.type === 'block' ? blockTitle : titles[ selection.type ] }</h2><small>{ selection.type === 'block' ? __( 'Applies to matching blocks or elements site-wide', 'wpigma' ) : __( 'Active theme', 'wpigma' ) }</small></div>
+		<InspectorHeading title={ selection.type === 'block' ? blockTitle : titles[ selection.type ] } description={ selection.type === 'block' ? __( 'Applies to matching blocks or elements site-wide', 'wpigma' ) : __( 'Active theme', 'wpigma' ) } />
 		{ context.tabs.length > 0 && <div className="wpigma-sidebar-tabs">{ [ [ 'styles', __( 'Design', 'wpigma' ) ], [ 'settings', __( 'Settings', 'wpigma' ) ] ].map( ( [ value, label ] ) => <Button key={ value } aria-pressed={ blockTab === value } className={ blockTab === value ? 'is-active' : '' } onClick={ () => setBlockTab( value ) }>{ label }</Button> ) }</div> }
 		<fieldset disabled={ busy }>
 			{ mode === 'styles' && <details className="wpigma-inspector-scope"><summary>{ __( 'Style scope', 'wpigma' ) }</summary><ScopeOptions mode={ mode } target={ target } setTarget={ setStyleTarget } blockTypes={ blocks } document={ editor.document } base={ bootstrap.base } schema={ bootstrap.schema } /></details> }
@@ -149,7 +145,7 @@ function App() {
 	};
 	const onSave = async () => { const result = await actions.save(); if ( result ) { if ( ! editor.id ) { copyCanvas( 0, result.id ); selectItem( result.id, selection ); } setMessage( __( 'Draft saved. The live website has not changed.', 'wpigma' ) ); } };
 	return <div className="wpigma-app" aria-busy={ data.busy }>
-		<header className="wpigma-header"><Button href={ window.wpigmaAdminUrl || "themes.php" } label={ __( "Exit WPigma", "wpigma" ) }>←</Button><div className="wpigma-brand"><span className="wpigma-mark">W</span><div><strong>WPigma</strong><small>{ bootstrap.themeName }</small></div></div>
+		<header className="wpigma-header"><Button href={ window.wpigmaAdminUrl || "themes.php" } label={ __( "Exit WPigma", "wpigma" ) }>←</Button><Brand themeName={ bootstrap.themeName } />
 			<Dropdown className="wpigma-draft-menu" popoverProps={ { placement: 'bottom-start' } } renderToggle={ ( { isOpen, onToggle } ) => <Button className="wpigma-draft-menu-toggle" aria-expanded={ isOpen } onClick={ onToggle }>{ editor.name || __( 'Untitled draft', 'wpigma' ) } <span aria-hidden="true">▾</span></Button> } renderContent={ ( { onClose } ) => <div className="wpigma-draft-menu-content">
 				<SelectControl label={ __( 'Switch draft', 'wpigma' ) } value={ String( editor.id ) } disabled={ data.busy } options={ [ { label: __( 'New draft from published styles', 'wpigma' ), value: '0' }, ...data.designs.map( ( item ) => ( { label: item.name, value: String( item.id ) } ) ) ] } onChange={ ( value ) => { switchDesign( value ); onClose(); } } />
 				<TextControl label={ __( 'Draft name', 'wpigma' ) } value={ editor.name } disabled={ data.busy } onChange={ actions.setName } />
@@ -163,24 +159,24 @@ function App() {
 					<Button isDestructive disabled={ data.busy || ! editor.id } onClick={ () => { onClose(); setConfirm( 'delete' ); } }>{ __( 'Delete draft', 'wpigma' ) }</Button>
 				</div>
 			</div> } />
-			<span className="wpigma-draft-label">{ isDirty ? 'Unsaved draft' : editor.id ? 'Saved draft' : 'New draft' }</span><div className="wpigma-header-actions">
+			<DraftStatus dirty={ isDirty } saved={ !! editor.id } /><div className="wpigma-header-actions">
 			<Button variant="tertiary" disabled={ data.busy || ! editor.undo.length } onClick={ actions.undo }>Undo</Button><Button variant="tertiary" disabled={ data.busy || ! editor.redo.length } onClick={ actions.redo }>Redo</Button>
 			<Button variant="secondary" disabled={ data.busy || ! editor.name.trim() || ( editor.id && ! isDirty ) } onClick={ onSave }>Save draft</Button>{ bootstrap.sitePreviewAvailable && <Button variant="secondary" disabled={ data.busy || ! editor.id || isDirty } onClick={ () => { const url = new URL( bootstrap.sitePreviewStart ); url.searchParams.set( 'draft', String( editor.id ) ); window.location.assign( url.href ); } }>{ __( 'Preview site', 'wpigma' ) }</Button> }<Button variant="primary" disabled={ data.busy || ! editor.id || isDirty } onClick={ () => setConfirm( 'publish' ) }>Publish</Button>
 			</div></header>
 		{ data.error && <Notice status="error" onRemove={ () => actions.setError( '' ) }>{ data.error }</Notice> }
 		{ message && <Notice status="success" onRemove={ () => setMessage( '' ) }>{ message }</Notice> }
-		<div className="wpigma-shell-tools"><Button aria-pressed={ ! leftCollapsed } onClick={ () => setLeftCollapsed( ! leftCollapsed ) }>{ __( 'Layers', 'wpigma' ) }</Button><span className="wpigma-shell-spacer" /><Button aria-pressed={ ! rightCollapsed } onClick={ () => setRightCollapsed( ! rightCollapsed ) }>{ __( 'Inspector', 'wpigma' ) }</Button></div>
-		<div className="wpigma-mobile-tabs">{ [ [ 'layers', __( 'Layers', 'wpigma' ) ], [ 'canvas', __( 'Canvas', 'wpigma' ) ], [ 'inspector', __( 'Inspector', 'wpigma' ) ] ].map( ( [ value, label ] ) => <Button key={ value } aria-pressed={ mobilePanel === value } className={ mobilePanel === value ? 'is-active' : '' } onClick={ () => setMobilePanel( value ) }>{ label }</Button> ) }</div>
-		<div className={ 'wpigma-layout' + ( leftCollapsed ? ' is-left-collapsed' : '' ) + ( rightCollapsed ? ' is-right-collapsed' : '' ) } data-panel={ mobilePanel } style={ { '--left-preferred': panelWidths.left + 'px', '--right-preferred': panelWidths.right + 'px' } }>
-			<aside className="wpigma-left">
+		<ShellTools leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } onToggleLeft={ () => setLeftCollapsed( ! leftCollapsed ) } onToggleRight={ () => setRightCollapsed( ! rightCollapsed ) } />
+		<MobileTabs active={ mobilePanel } onChange={ setMobilePanel } />
+		<WorkspaceLayout leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } mobilePanel={ mobilePanel } panelWidths={ panelWidths }
+			left={ <>
 				<DesignSystemNavigation selection={ selection } onSelect={ chooseSelection } />
 				<FrameNavigator key={ editor.id } editor={ editor } bootstrap={ bootstrap } blockTypes={ blocks } selection={ selection } onRequest={ requestFrame } onFrameSelect={ ( id ) => { selectFrame( id ); setFrameRequest( { type: 'reveal', id } ); } } onInspect={ ( id, name, element, path ) => { inspect( id, name, element, path ); setFrameRequest( { type: 'reveal', id } ); } } />
-			</aside>
-			<Canvas key={ editor.id } editor={ editor } bootstrap={ bootstrap } resolved={ data.resolved } blockTypes={ blocks } selection={ selection } onInspect={ inspect } onFrameSelect={ selectFrame } onClear={ clearSelection } request={ frameRequest } onRequestHandled={ () => setFrameRequest( null ) } />
-			<aside className="wpigma-inspector"><ContextInspector key={ selectionKey( selection ) } selection={ selection } editor={ editor } bootstrap={ bootstrap } resolved={ data.resolved } blocks={ blocks } actions={ actions } busy={ data.busy } requestFrame={ requestFrame } clearSelection={ clearSelection } selectFrame={ ( id ) => { selectFrame( id ); setFrameRequest( { type: 'reveal', id } ); } } /></aside>
-			{ ! leftCollapsed && <PanelResizer side="left" width={ panelWidths.left } onResize={ ( left ) => setPanelWidths( ( current ) => ( { ...current, left } ) ) } /> }
+			</> }
+			canvas={ <Canvas key={ editor.id } editor={ editor } bootstrap={ bootstrap } resolved={ data.resolved } blockTypes={ blocks } selection={ selection } onInspect={ inspect } onFrameSelect={ selectFrame } onClear={ clearSelection } request={ frameRequest } onRequestHandled={ () => setFrameRequest( null ) } /> }
+			inspector={ <ContextInspector key={ selectionKey( selection ) } selection={ selection } editor={ editor } bootstrap={ bootstrap } resolved={ data.resolved } blocks={ blocks } actions={ actions } busy={ data.busy } requestFrame={ requestFrame } clearSelection={ clearSelection } selectFrame={ ( id ) => { selectFrame( id ); setFrameRequest( { type: 'reveal', id } ); } } /> }
+			handles={ <>{ ! leftCollapsed && <PanelResizer side="left" width={ panelWidths.left } onResize={ ( left ) => setPanelWidths( ( current ) => ( { ...current, left } ) ) } /> }
 			{ ! rightCollapsed && <PanelResizer side="right" width={ panelWidths.right } onResize={ ( right ) => setPanelWidths( ( current ) => ( { ...current, right } ) ) } /> }
-		</div>
+			</> } />
 		<Popover.Slot />
 		{ code && <JSONModal document={ editor.document } version={ bootstrap.version } onApply={ actions.replaceDocument } onClose={ () => setCode( false ) } /> }
 		{ confirm && <Modal title={ confirm === 'publish' ? 'Publish styles?' : confirm === 'rebase' ? 'Accept current live baseline?' : 'Delete draft?' } onRequestClose={ () => setConfirm( '' ) }><p>{ confirm === 'publish' ? 'This replaces the live Global Styles overrides for the active theme. Existing theme files are not changed.' : confirm === 'rebase' ? 'This acknowledges the current live design. The draft is not merged; publishing afterwards will replace the current live overrides. Review the differences first.' : 'This moves the selected draft to the trash. The live website is not changed.' }</p><Button variant="secondary" onClick={ () => setConfirm( '' ) }>Cancel</Button> <Button variant="primary" isDestructive={ confirm === 'delete' } onClick={ async () => { const action = confirm; setConfirm( '' ); if ( action === 'publish' ) { const result = await actions.publish(); if ( result ) { setMessage( stableJSON( JSON.parse( result.live.document ) ) === stableJSON( editor.document ) ? 'Design published to WordPress Global Styles.' : 'Published. WordPress normalised or removed some properties; compare the saved draft and live design.' ); } } else if ( action === 'rebase' ) { if ( await actions.rebase() ) { setMessage( 'Current live baseline accepted. The draft is unchanged.' ); } } else { await actions.deleteDesign( editor ); } } }>{ confirm === 'publish' ? 'Publish live' : confirm === 'rebase' ? 'Accept baseline' : 'Delete draft' }</Button></Modal> }
