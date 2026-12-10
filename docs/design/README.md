@@ -11,3 +11,7 @@ Shared production components live in src/ui. The story layout uses the real shar
 For exploratory design work, create distinct stories under an Explorations title, register viewport dimensions if necessary, capture variations, and request review before changing shared components. Prefer the WordPress design system skill and native public APIs, then project design rules; use external design critique skills as optional aids.
 
 The preview compiles all first-party JSX (including the Storybook decorator) with the automatic React runtime. Chromium and WebKit smoke tests cover every indexed story; a working gallery shell alone is not a passing preview. Shared frame headers and canvas toolbars are used in both production and review fixtures. Baselines are browser-specific under design/baselines/.
+
+## Design-language exploration
+
+The gallery starts with four comparable 1440 × 900 workspaces: Current (the production control), Precision (compact neutral chrome), Refined (warmer and roomier), and Studio (inset panels). All use the same shared workspace fixture, 80% starting zoom and Global styles selection. Switch to Design tokens to review swatches, and click a token to review the portal. The mobile viewer links directly between directions. Experimental variables and rules live only in .storybook/preview.css and are not shipped in the plugin. Select a direction before moving its tokens into src/ui/foundations.css and consolidating production CSS. No exploratory screenshot is an approved regression baseline.

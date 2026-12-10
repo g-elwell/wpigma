@@ -1,5 +1,37 @@
 [
   {
+    "id": "patterns-workspace--exploration-current",
+    "title": "Current design",
+    "width": 1440,
+    "height": 900,
+    "group": "explorations",
+    "description": "Existing production styling as a control."
+  },
+  {
+    "id": "patterns-workspace--exploration-precision",
+    "title": "Precision",
+    "width": 1440,
+    "height": 900,
+    "group": "explorations",
+    "description": "Compact, neutral, flat panels; maximum usable canvas."
+  },
+  {
+    "id": "patterns-workspace--exploration-refined",
+    "title": "Refined",
+    "width": 1440,
+    "height": 900,
+    "group": "explorations",
+    "description": "Warmer neutrals, larger controls, a more relaxed rhythm."
+  },
+  {
+    "id": "patterns-workspace--exploration-studio",
+    "title": "Studio",
+    "width": 1440,
+    "height": 900,
+    "group": "explorations",
+    "description": "Inset floating panels and layered surfaces."
+  },
+  {
     "id": "foundations-interface-tokens--tokens",
     "title": "Interface foundations",
     "width": 800,

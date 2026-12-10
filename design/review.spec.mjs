@@ -69,3 +69,31 @@ test( 'shared frame header and canvas toolbar are interactive', async ( { page }
 	await page.getByRole( 'button', { name: 'Focus', exact: true } ).click();
 	await expect( page.locator( '.wpigma-preview-card' ) ).toHaveCount( 1 );
 } );
+
+test( 'design directions use identical fixtures with distinct chrome', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	const measures = [];
+	for ( const direction of [ 'current', 'precision', 'refined', 'studio' ] ) {
+		await page.goto( '/iframe.html?id=patterns-workspace--exploration-' + direction + '&viewMode=story' );
+		await expect( page.locator( '[data-direction="' + direction + '"]' ) ).toBeVisible();
+		await expect( page.locator( '.wpigma-preview-card' ) ).toHaveCount( 2 );
+		await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Global styles', exact: true } ) ).toBeVisible();
+		await expect( page.locator( '.wpigma-zoom' ) ).toContainText( '80%' );
+		measures.push( await page.locator( '.wpigma-app' ).evaluate( ( el ) => ( { canvas: getComputedStyle( el ).getPropertyValue( '--wpigma-canvas' ).trim(), height: getComputedStyle( el ).getPropertyValue( '--wpigma-control-height' ).trim(), text: el.querySelector( '.wpigma-story-page' ).textContent } ) ) );
+		await page.getByRole( 'button', { name: 'Design tokens', exact: true } ).click();
+		await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Design tokens', exact: true } ) ).toBeVisible();
+	}
+	expect( new Set( measures.map( ( item ) => item.canvas ) ).size ).toBe( 4 );
+	expect( measures[ 1 ].height ).toBe( '28px' );
+	expect( measures[ 2 ].height ).toBe( '34px' );
+	expect( new Set( measures.map( ( item ) => item.text ) ).size ).toBe( 1 );
+} );
+
+test( 'mobile direction switcher links to the same fixed viewport', async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/review/view.html?id=patterns-workspace--exploration-precision' );
+	await expect( page.getByRole( 'navigation', { name: 'Compare design directions' } ).getByRole( 'link', { name: 'Precision' } ) ).toHaveAttribute( 'aria-current', 'page' );
+	await page.getByRole( 'link', { name: 'Refined', exact: true } ).click();
+	await expect( page.frameLocator( '#stage iframe' ).locator( '[data-direction="refined"]' ) ).toBeVisible();
+	expect( await page.locator( '#stage iframe' ).evaluate( ( el ) => el.contentWindow.innerWidth ) ).toBe( 1440 );
+} );

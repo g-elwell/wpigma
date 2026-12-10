@@ -30,9 +30,9 @@ const fixtureFrames = [
 	{ name: 'Home · mobile', left: 555, width: 210, height: 450, renderer: 'frontend', source: 'blocks' },
 ];
 
-function CanvasFixture( { selection, onSelect } ) {
+function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 	const [ frames, setFrames ] = useState( fixtureFrames );
-	const [ zoom, setZoom ] = useState( 100 );
+	const [ zoom, setZoom ] = useState( initialZoom );
 	const [ mode, setMode ] = useState( 'canvas' );
 	const [ editing, setEditing ] = useState( null );
 	const selected = frames.find( ( frame ) => frame.name === selection.type ) || frames[ 0 ];
@@ -65,13 +65,23 @@ export const CanvasTools = { render: function Render() {
 	return <div className="wpigma-app wpigma-story-layout"><CanvasFixture selection={ selection } onSelect={ setSelection } /></div>;
 } };
 
-function WorkspaceDemo() {
-	const [ selection, setSelection ] = useState( { type: 'tokens' } );
+function WorkspaceDemo( { direction, initialSelection = 'tokens', initialZoom = 100 } ) {
+	const [ selection, setSelection ] = useState( { type: initialSelection } );
 	const [ leftCollapsed, setLeft ] = useState( false );
 	const [ rightCollapsed, setRight ] = useState( false );
 	const [ mobile, setMobile ] = useState( 'canvas' );
 	const choose = ( next ) => { setSelection( next ); setRight( false ); setMobile( 'inspector' ); };
-	return <div className="wpigma-app wpigma-story-layout"><header className="wpigma-header"><Brand themeName="Twenty Twenty-Five" /><strong>Editorial refresh</strong><DraftStatus saved /><div className="wpigma-header-actions"><Button disabled>Undo</Button><Button variant="secondary" disabled>Save draft</Button><Button variant="primary" disabled>Publish</Button></div></header><ShellTools leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } onToggleLeft={ () => setLeft( ! leftCollapsed ) } onToggleRight={ () => setRight( ! rightCollapsed ) } /><MobileTabs active={ mobile } onChange={ setMobile } /><WorkspaceLayout leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } mobilePanel={ mobile } left={ <Navigation selection={ selection } onSelect={ choose } /> } canvas={ <CanvasFixture selection={ selection } onSelect={ choose } /> } inspector={ selection.type === 'tokens' || selection.type === 'global-styles' ? <TokenInspector key={ selection.type } mode={ selection.type === 'tokens' ? 'tokens' : 'styles' } /> : <InspectorHeading title={ selection.type === 'global-settings' ? 'Global settings' : selection.type } description="Preview fixture" /> } /></div>;
+	return <div className={ 'wpigma-app wpigma-story-layout' + ( direction ? ' wpigma-exploration' : '' ) } data-direction={ direction }><header className="wpigma-header"><Brand themeName="Twenty Twenty-Five" /><strong>Editorial refresh</strong><DraftStatus saved /><div className="wpigma-header-actions"><Button disabled>Undo</Button><Button variant="secondary" disabled>Save draft</Button><Button variant="primary" disabled>Publish</Button></div></header><ShellTools leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } onToggleLeft={ () => setLeft( ! leftCollapsed ) } onToggleRight={ () => setRight( ! rightCollapsed ) } /><MobileTabs active={ mobile } onChange={ setMobile } /><WorkspaceLayout leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } mobilePanel={ mobile } left={ <Navigation selection={ selection } onSelect={ choose } /> } canvas={ <CanvasFixture selection={ selection } onSelect={ choose } initialZoom={ initialZoom } /> } inspector={ selection.type === 'tokens' || selection.type === 'global-styles' ? <TokenInspector key={ selection.type } mode={ selection.type === 'tokens' ? 'tokens' : 'styles' } /> : <InspectorHeading title={ selection.type === 'global-settings' ? 'Global settings' : selection.type } description="Preview fixture" /> } /></div>;
 }
 export const Desktop = { render: () => <WorkspaceDemo /> };
 export const Mobile = { render: () => <WorkspaceDemo /> };
+
+// The exact same fixture, data, selection and controls for every exploration.
+// Only preview-scoped CSS changes. No production styles are imported from here.
+const exploration = ( direction ) => ( {
+	render: () => <WorkspaceDemo direction={ direction } initialSelection="global-styles" initialZoom={ 80 } />,
+} );
+export const ExplorationCurrent = exploration( 'current' );
+export const ExplorationPrecision = exploration( 'precision' );
+export const ExplorationRefined = exploration( 'refined' );
+export const ExplorationStudio = exploration( 'studio' );
