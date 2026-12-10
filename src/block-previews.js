@@ -78,7 +78,7 @@ export function getBlockPreview( blockName ) {
 	let preview;
 	try {
 		preview = [ createBlock( blockName ) ];
-	} catch ( e ) {
+	} catch {
 		preview = [];
 	}
 	return preview;

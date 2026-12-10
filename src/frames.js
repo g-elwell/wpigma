@@ -40,10 +40,16 @@ export function changeCanvas( canvas, action ) {
 }
 export function nextPosition( frames, active ) {
 	const previous = frames.find( ( frame ) => frame.id === active );
-	return previous ? ( previous.x + previous.width + 48 <= 28000 ? { x: previous.x + previous.width + 48, y: previous.y } : { x: 32, y: Math.min( 30000, previous.y + previous.height + 80 ) } ) : { x: 32, y: 32 };
+	if ( ! previous ) { return { x: 32, y: 32 }; }
+	return previous.x + previous.width + 48 <= 28000 ? { x: previous.x + previous.width + 48, y: previous.y } : { x: 32, y: Math.min( 30000, previous.y + previous.height + 80 ) };
 }
 
-/** Fit real preview dimensions into the visible board without changing the viewport. */
+/**
+ * Fit real preview dimensions into the visible board without changing the viewport.
+ * @param {Array} frames Preview frames.
+ * @param {number} width Available width.
+ * @param {number} height Available height.
+ */
 export function fitFrames( frames, width, height ) {
 	if ( ! frames.length ) { return 100; }
 	const left = Math.min( ...frames.map( ( frame ) => frame.x ) );
@@ -56,7 +62,11 @@ export function fitFrames( frames, width, height ) {
 	return Math.max( 10, Math.min( 100, Math.floor( 100 * Math.min( width / w, height / h ) ) ) );
 }
 
-/** Editor content is measured at its real viewport width, before canvas zoom. */
+/**
+ * Editor content is measured at its real viewport width, before canvas zoom.
+ * @param {Object} frame Preview frame.
+ * @param {Object} measurement Measured content dimensions.
+ */
 export function frameHeight( frame, measurement ) {
 	if ( frame.renderer !== 'editor' || frame.heightMode === 'fixed' || measurement?.width !== frame.width || ! Number.isFinite( measurement.height ) || measurement.height <= 0 ) {
 		return frame.height;

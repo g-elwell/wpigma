@@ -114,7 +114,8 @@ function TokenPreview( { type, item } ) {
 function Tokens( { type, document, base, onChange } ) {
 	const path = [ 'settings', ...type.path ];
 	const current = readPath( document, path );
-	const list = Array.isArray( current ) ? current : Array.isArray( current?.custom ) ? current.custom : [];
+	const custom = Array.isArray( current?.custom ) ? current.custom : [];
+	const list = Array.isArray( current ) ? current : custom;
 	const rows = tokenRows( readPath( base, path ), current );
 	const [ slug, setSlug ] = useState( '' );
 	const [ selected, setSelected ] = useState( '' );
@@ -155,7 +156,7 @@ export default function Inspector( { target, mode, document, base, effective, on
 	const leaves = Object.entries( definitions ).filter( ( [ group, fields ] ) => ! isObject( fields ) && ! [ 'blocks', 'elements', 'variations' ].includes( group ) );
 	return <>
 		{ groups.map( ( [ group, fields ], index ) => <PanelBody title={ label( group ) } key={ group } initialOpen={ index < 2 }>
-			{ Object.entries( fields ).filter( ( [ name, marker ] ) => ! target.length || marker !== 'top' ).map( ( [ name, marker ] ) => <Field key={ name } name={ name } path={ [ ...prefix, group, name ] } document={ document } effective={ effective } base={ base } onChange={ onChange } presets={ presets } schemaType={ marker } /> ) }
+			{ Object.entries( fields ).filter( ( [ , marker ] ) => ! target.length || marker !== 'top' ).map( ( [ name, marker ] ) => <Field key={ name } name={ name } path={ [ ...prefix, group, name ] } document={ document } effective={ effective } base={ base } onChange={ onChange } presets={ presets } schemaType={ marker } /> ) }
 		</PanelBody> ) }
 		{ leaves.length > 0 && <PanelBody title={ __( 'Additional properties', 'wpigma' ) } initialOpen={ false }>{ leaves.filter( ( [ name, marker ] ) => ( ! target.length || marker !== 'top' ) && ( ! target.length || ! [ 'viewport', 'blockVisibility' ].includes( name ) ) ).map( ( [ name, marker ] ) => <Field key={ name } name={ name } path={ [ ...prefix, name ] } document={ document } effective={ effective } base={ base } onChange={ onChange } presets={ presets } schemaType={ marker } /> ) }</PanelBody> }
 		<PanelBody title={ __( 'Advanced target JSON', 'wpigma' ) } initialOpen={ false }><JSONField key={ JSON.stringify( readPath( document, prefix ) ) } title={ __( 'Overrides only', 'wpigma' ) } value={ readPath( document, prefix ) || {} } onChange={ ( next ) => { if ( ! isObject( next ) ) { throw new Error( 'Expected an object.' ); } onChange( prefix, next ); } } /></PanelBody>

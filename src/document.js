@@ -1,4 +1,4 @@
-/**
+/*
  * Immutable document operations. Native WordPress resolves all design inheritance.
  * Paths are arrays so block names and custom token keys remain literal.
  */
@@ -65,7 +65,11 @@ export function fromRecord( record, name ) {
 	return { id: name ? 0 : record.id, name: name || record.name, document, savedDocument: document, savedName: name || record.name, revision: name ? null : record.revision, baseRevision: name ? record.revision : record.baseRevision, undo: [], redo: [] };
 }
 
-/** Resolve preset rows from the immutable base and the current user document. */
+/**
+ * Resolve preset rows from the immutable base and current user document.
+ * @param {Object|Array} base Base preset data.
+ * @param {Object|Array} current Current user preset data.
+ */
 export function tokenRows( base, current ) {
 	const rows = new Map();
 	const add = ( items, origin ) => {
@@ -82,7 +86,11 @@ export function tokenRows( base, current ) {
 	return [ ...rows.values() ];
 }
 
-/** Preserve native array/origin shape and remove empty custom layers on reset. */
+/**
+ * Preserve native array/origin shape and remove empty custom layers on reset.
+ * @param {Object|Array} current Existing preset data.
+ * @param {Array} next Updated custom presets.
+ */
 export function writeTokenList( current, next ) {
 	if ( Array.isArray( current ) || current === undefined ) { return next.length ? next : undefined; }
 	const result = { ...current };

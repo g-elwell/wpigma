@@ -30,7 +30,8 @@ export function Brand( { themeName } ) {
 }
 
 export function DraftStatus( { dirty, saved } ) {
-	return <span className={ 'wpigma-draft-label' + ( dirty ? ' is-dirty' : '' ) }>{ dirty ? __( 'Unsaved draft', 'wpigma' ) : saved ? __( 'Saved draft', 'wpigma' ) : __( 'New draft', 'wpigma' ) }</span>;
+	const savedLabel = saved ? __( 'Saved draft', 'wpigma' ) : __( 'New draft', 'wpigma' );
+	return <span className={ 'wpigma-draft-label' + ( dirty ? ' is-dirty' : '' ) }>{ dirty ? __( 'Unsaved draft', 'wpigma' ) : savedLabel }</span>;
 }
 
 export function NavigationRow( { active, onClick, children } ) {
@@ -45,7 +46,7 @@ export function DesignSystemNavigation( { selection, onSelect } ) {
 	</nav>;
 }
 
-/** Shared two-action hierarchy row. The disclosure and selection are separate
+/* Shared two-action hierarchy row. The disclosure and selection are separate
  * native buttons: expanding a frame never changes the selected style target. */
 export function LayerRow( { active, expanded, onToggle, onSelect, name, icon = 'block', kind = 'block', containsSelection = false } ) {
 	const isFrame = kind === 'frame';
@@ -64,7 +65,7 @@ export function FrameSection( { count, canAdd, onAdd, children } ) {
 	</section>;
 }
 
-/** Source and reset affordance are consistent for every inspector property. */
+/* Source and reset affordance are consistent for every inspector property. */
 export function PropertyRow( { name, source, onReset, wide = false, children } ) {
 	const sourceLabel = { inherited: __( 'Inherited', 'wpigma' ), unset: __( 'Not set', 'wpigma' ), override: __( 'Override', 'wpigma' ) }[ source ];
 	return <div className={ 'wpigma-field ' + ( wide ? 'is-complex' : 'is-compact' ) }>
@@ -98,7 +99,7 @@ export function WorkspaceLayout( { left, canvas, inspector, handles, leftCollaps
 	</div>;
 }
 
-/** Shared frame chrome. Canvas retains ownership of drag and selection state. */
+/* Shared frame chrome. Canvas retains ownership of drag and selection state. */
 export function FrameHeader( { frame, onToggleRenderer, onConfigure, ...events } ) {
 	const editor = frame.renderer === 'editor';
 	const toggleLabel = editor ? __( 'Switch to front-end preview', 'wpigma' ) : __( 'Switch to editor preview', 'wpigma' );

@@ -95,6 +95,8 @@ function PanelResizer( { side, width, onResize } ) {
 	const [ min, max ] = panelLimits[ side ];
 	const label = side === 'left' ? __( 'Resize navigation sidebar', 'wpigma' ) : __( 'Resize inspector sidebar', 'wpigma' );
 	const resize = ( value ) => onResize( clampPanelWidth( side, value ) );
+	// A focusable ARIA separator is a keyboard-operable window splitter, not a static divider.
+	// eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
 	return <div role="separator" aria-orientation="vertical" aria-label={ label } aria-valuemin={ min } aria-valuemax={ max } aria-valuenow={ width } tabIndex={ 0 } className={ 'wpigma-panel-resizer is-' + side }
 		onPointerDown={ ( event ) => { if ( event.button !== 0 ) { return; } event.preventDefault(); event.currentTarget.focus(); event.currentTarget.setPointerCapture( event.pointerId ); drag.current = { x: event.clientX, width }; } }
 		onPointerMove={ ( event ) => { if ( drag.current ) { resize( drag.current.width + ( event.clientX - drag.current.x ) * ( side === 'left' ? 1 : -1 ) ); } } }
@@ -131,6 +133,7 @@ function App() {
 	const clearSelection = () => selectItem( draftId, { type: 'canvas' } );
 	const [ code, setCode ] = useState( false );
 	const [ confirm, setConfirm ] = useState( '' );
+	const [ draftConfirmation, setDraftConfirmation ] = useState( null );
 	const [ message, setMessage ] = useState( '' );
 	const isDirty = dirty( data.editor );
 	const canvasPending = useSelect( ( select ) => select( canvasStore ).hasPending(), [] );
@@ -139,20 +142,26 @@ function App() {
 	const { editor, bootstrap } = data;
 	const blocks = [ ...new Map( [ ...bootstrap.blocks.map( ( name ) => ( { name, title: name } ) ), ...data.registered ].map( ( item ) => [ item.name, item ] ) ).values() ].sort( ( a, b ) => ( a.title || a.name ).localeCompare( b.title || b.name ) );
 	const switchDesign = ( value ) => {
-		if ( isDirty && ! window.confirm( __( 'Discard unsaved changes?', 'wpigma' ) ) ) { return; }
 		const record = data.designs.find( ( item ) => String( item.id ) === value );
 		actions.openDesign( record || bootstrap.live, record ? undefined : 'Untitled draft' );
 		setMessage( '' ); setFrameRequest( null ); selectItem( record?.id || 0, { type: 'canvas' } );
+	};
+	const requestSwitch = ( value ) => { if ( isDirty ) { setDraftConfirmation( { action: 'switch', value } ); } else { switchDesign( value ); } };
+	const duplicateDesign = () => { actions.openDesign( { document: JSON.stringify( editor.document ), revision: editor.baseRevision }, editor.name + ' copy' ); selectItem( 0, { type: 'canvas' } ); setFrameRequest( null ); };
+	const confirmationCopy = {
+		publish: { title: 'Publish styles?', description: 'This replaces the live Global Styles overrides for the active theme. Existing theme files are not changed.', action: 'Publish live' },
+		rebase: { title: 'Accept current live baseline?', description: 'This acknowledges the current live design. The draft is not merged; publishing afterwards will replace the current live overrides. Review the differences first.', action: 'Accept baseline' },
+		delete: { title: 'Delete draft?', description: 'This moves the selected draft to the trash. The live website is not changed.', action: 'Delete draft' },
 	};
 	const onSave = async () => { const result = await actions.save(); if ( result ) { if ( ! editor.id ) { copyCanvas( 0, result.id ); selectItem( result.id, selection ); } setMessage( __( 'Draft saved. The live website has not changed.', 'wpigma' ) ); } };
 	return <div className="wpigma-app" aria-busy={ data.busy }>
 		<header className="wpigma-header"><Button href={ window.wpigmaAdminUrl || "themes.php" } label={ __( "Exit WPigma", "wpigma" ) }>←</Button><Brand themeName={ bootstrap.themeName } />
 			<Dropdown className="wpigma-draft-menu" popoverProps={ { placement: 'bottom-start' } } renderToggle={ ( { isOpen, onToggle } ) => <Button className="wpigma-draft-menu-toggle" aria-expanded={ isOpen } onClick={ onToggle }>{ editor.name || __( 'Untitled draft', 'wpigma' ) } <span aria-hidden="true">▾</span></Button> } renderContent={ ( { onClose } ) => <div className="wpigma-draft-menu-content">
-				<SelectControl label={ __( 'Switch draft', 'wpigma' ) } value={ String( editor.id ) } disabled={ data.busy } options={ [ { label: __( 'New draft from published styles', 'wpigma' ), value: '0' }, ...data.designs.map( ( item ) => ( { label: item.name, value: String( item.id ) } ) ) ] } onChange={ ( value ) => { switchDesign( value ); onClose(); } } />
+				<SelectControl label={ __( 'Switch draft', 'wpigma' ) } value={ String( editor.id ) } disabled={ data.busy } options={ [ { label: __( 'New draft from published styles', 'wpigma' ), value: '0' }, ...data.designs.map( ( item ) => ( { label: item.name, value: String( item.id ) } ) ) ] } onChange={ ( value ) => { requestSwitch( value ); onClose(); } } />
 				<TextControl label={ __( 'Draft name', 'wpigma' ) } value={ editor.name } disabled={ data.busy } onChange={ actions.setName } />
 				<div className="wpigma-draft-menu-actions">
-					<Button disabled={ data.busy } onClick={ () => { switchDesign( '0' ); onClose(); } }>{ __( 'New from published styles', 'wpigma' ) }</Button>
-					<Button disabled={ data.busy } onClick={ () => { if ( isDirty && ! window.confirm( __( 'Duplicate current unsaved changes?', 'wpigma' ) ) ) { return; } actions.openDesign( { document: JSON.stringify( editor.document ), revision: editor.baseRevision }, editor.name + ' copy' ); selectItem( 0, { type: 'canvas' } ); setFrameRequest( null ); onClose(); } }>{ __( 'Duplicate draft', 'wpigma' ) }</Button>
+					<Button disabled={ data.busy } onClick={ () => { requestSwitch( '0' ); onClose(); } }>{ __( 'New from published styles', 'wpigma' ) }</Button>
+					<Button disabled={ data.busy } onClick={ () => { if ( isDirty ) { setDraftConfirmation( { action: 'duplicate' } ); } else { duplicateDesign(); } onClose(); } }>{ __( 'Duplicate draft', 'wpigma' ) }</Button>
 					<Button disabled={ data.busy } onClick={ () => { onClose(); setCode( true ); } }>{ __( 'Edit design JSON', 'wpigma' ) }</Button>
 					<Button onClick={ () => { download( JSON.stringify( editor.document, null, 2 ), 'theme-overrides.json' ); onClose(); } }>{ __( 'Export design JSON', 'wpigma' ) }</Button>
 					<Button onClick={ () => { download( JSON.stringify( JSON.parse( bootstrap.live.document ), null, 2 ), 'live-overrides.json' ); onClose(); } }>{ __( 'Export published styles', 'wpigma' ) }</Button>
@@ -180,7 +189,8 @@ function App() {
 			</> } />
 		<Popover.Slot />
 		{ code && <JSONModal document={ editor.document } version={ bootstrap.version } onApply={ actions.replaceDocument } onClose={ () => setCode( false ) } /> }
-		{ confirm && <Modal title={ confirm === 'publish' ? 'Publish styles?' : confirm === 'rebase' ? 'Accept current live baseline?' : 'Delete draft?' } onRequestClose={ () => setConfirm( '' ) }><p>{ confirm === 'publish' ? 'This replaces the live Global Styles overrides for the active theme. Existing theme files are not changed.' : confirm === 'rebase' ? 'This acknowledges the current live design. The draft is not merged; publishing afterwards will replace the current live overrides. Review the differences first.' : 'This moves the selected draft to the trash. The live website is not changed.' }</p><Button variant="secondary" onClick={ () => setConfirm( '' ) }>Cancel</Button> <Button variant="primary" isDestructive={ confirm === 'delete' } onClick={ async () => { const action = confirm; setConfirm( '' ); if ( action === 'publish' ) { const result = await actions.publish(); if ( result ) { setMessage( stableJSON( JSON.parse( result.live.document ) ) === stableJSON( editor.document ) ? 'Design published to WordPress Global Styles.' : 'Published. WordPress normalised or removed some properties; compare the saved draft and live design.' ); } } else if ( action === 'rebase' ) { if ( await actions.rebase() ) { setMessage( 'Current live baseline accepted. The draft is unchanged.' ); } } else { await actions.deleteDesign( editor ); } } }>{ confirm === 'publish' ? 'Publish live' : confirm === 'rebase' ? 'Accept baseline' : 'Delete draft' }</Button></Modal> }
+		{ draftConfirmation && <Modal title={ draftConfirmation.action === 'switch' ? __( 'Discard unsaved changes?', 'wpigma' ) : __( 'Duplicate current unsaved changes?', 'wpigma' ) } onRequestClose={ () => setDraftConfirmation( null ) }><Button variant="secondary" onClick={ () => setDraftConfirmation( null ) }>{ __( 'Cancel', 'wpigma' ) }</Button> <Button variant="primary" onClick={ () => { const pending = draftConfirmation; setDraftConfirmation( null ); if ( pending.action === 'switch' ) { switchDesign( pending.value ); } else { duplicateDesign(); } } }>{ __( 'Continue', 'wpigma' ) }</Button></Modal> }
+		{ confirm && <Modal title={ confirmationCopy[ confirm ].title } onRequestClose={ () => setConfirm( '' ) }><p>{ confirmationCopy[ confirm ].description }</p><Button variant="secondary" onClick={ () => setConfirm( '' ) }>Cancel</Button> <Button variant="primary" isDestructive={ confirm === 'delete' } onClick={ async () => { const action = confirm; setConfirm( '' ); if ( action === 'publish' ) { const result = await actions.publish(); if ( result ) { setMessage( stableJSON( JSON.parse( result.live.document ) ) === stableJSON( editor.document ) ? 'Design published to WordPress Global Styles.' : 'Published. WordPress normalised or removed some properties; compare the saved draft and live design.' ); } } else if ( action === 'rebase' ) { if ( await actions.rebase() ) { setMessage( 'Current live baseline accepted. The draft is unchanged.' ); } } else { await actions.deleteDesign( editor ); } } }>{ confirmationCopy[ confirm ].action }</Button></Modal> }
 	</div>;
 }
 

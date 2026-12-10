@@ -24,8 +24,8 @@ const actions = {
 		dispatch.receiveDesigns( designs );
 	},
 	save: () => async ( { select, dispatch } ) => {
-		const editor = select.getEditor();
 		if ( select.isBusy() ) { return; }
+		const editor = select.getEditor();
 		dispatch.setBusy( true );
 		dispatch.setError( '' );
 		try {
