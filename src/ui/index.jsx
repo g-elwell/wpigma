@@ -895,12 +895,34 @@ function ValueSample( { definition, value } ) {
 	return <span aria-hidden="true" className="wpigma-value-sample" style={ style }>{ content }</span>;
 }
 
-function CustomValue( { label, value, definition, onChange, units } ) {
+function ShadowBuilder( { text, onChange } ) {
+	const [ shadow, setShadow ] = useState( { x: 0, y: 4, blur: 12, spread: 0, colour: '#00000033' } );
+	const update = ( key, value ) => {
+		const next = { ...shadow, [ key ]: value };
+		setShadow( next );
+		const lengths = [ next.x, next.y, next.blur ];
+		if ( ! text ) {
+			lengths.push( next.spread );
+		}
+		onChange( lengths.map( ( length ) => length + 'px' ).join( ' ' ) + ' ' + next.colour );
+	};
+	return (
+		<div className="wpigma-value-custom">
+			{ [ 'x', 'y', 'blur', ...( text ? [] : [ 'spread' ] ) ].map( ( key ) => (
+				<RangeControl key={ key } label={ { x: __( 'Horizontal offset', 'wpigma' ), y: __( 'Vertical offset', 'wpigma' ), blur: __( 'Blur', 'wpigma' ), spread: __( 'Spread', 'wpigma' ) }[ key ] } min={ key === 'blur' ? 0 : -40 } max={ 80 } value={ shadow[ key ] } onChange={ ( next ) => update( key, next ) } />
+			) ) }
+			<ColourField label={ __( 'Shadow colour', 'wpigma' ) } value={ shadow.colour } allowTokens={ false } inline onChange={ ( next ) => update( 'colour', next ) } />
+		</div>
+	);
+}
+
+function CustomValue( { label, value, definition, onChange, units, allowTokens } ) {
 	const [ draft, setDraft ] = useState( String( value ?? '' ) );
+	const [ simpleShadow, setSimpleShadow ] = useState( false );
 	const match = /^(-?\d*\.?\d+)([a-z%]*)$/i.exec( draft );
 	const isDimension = [ 'dimension', 'radius', 'box' ].includes( definition.kind );
 	const allowedUnits = [ ...new Set( [ ...( definition.unitless || match?.[ 2 ] === '' ? [ '' ] : [] ), ...units, ...( match?.[ 2 ] ? [ match[ 2 ] ] : [] ) ] ) ];
-	const valid = !! draft.trim() && window.CSS.supports( definition.css || 'width', draft.trim() ) && ( definition.css !== 'background-image' || ! /url\s*\(/i.test( draft ) );
+	const valid = !! draft.trim() && window.CSS.supports( definition.css || 'width', draft.trim() ) && ( definition.css !== 'background-image' || ! /url\s*\(/i.test( draft ) ) && ( allowTokens || ! /\bvar\s*\(/i.test( draft ) );
 	const canSlide = isDimension && ( ! draft || ( match && match[ 2 ] === 'px' ) );
 	return (
 		<div className="wpigma-value-custom">
@@ -921,6 +943,12 @@ function CustomValue( { label, value, definition, onChange, units } ) {
 					clearable={ false }
 					onChange={ ( next ) => setDraft( next || '' ) }
 				/>
+			) }
+			{ [ 'box-shadow', 'text-shadow' ].includes( definition.css ) && (
+				<>
+					<Button variant="tertiary" aria-expanded={ simpleShadow } onClick={ () => setSimpleShadow( ! simpleShadow ) }>{ __( 'Build a single shadow…', 'wpigma' ) }</Button>
+					{ simpleShadow && <ShadowBuilder text={ definition.css === 'text-shadow' } onChange={ setDraft } /> }
+				</>
 			) }
 			<div className="wpigma-value-input">
 				<TextControl
@@ -983,7 +1011,7 @@ export function ValueField( { label, value, definition, tokens = [], units = [ '
 					<Button variant="tertiary" aria-expanded={ custom } onClick={ () => setCustom( ! custom ) }>
 						{ custom ? __( 'Hide custom value', 'wpigma' ) : __( 'Custom value…', 'wpigma' ) }
 					</Button>
-					{ custom && <CustomValue key={ selected } label={ label } value={ literalValue( value, definition, tokens ) } definition={ definition } units={ units } onChange={ ( next ) => { onChange( next ); setCustom( false ); } } /> }
+					{ custom && <CustomValue key={ selected } label={ label } value={ literalValue( value, definition, tokens ) } definition={ definition } units={ units } allowTokens={ allowTokens } onChange={ ( next ) => { onChange( next ); setCustom( false ); } } /> }
 				</>
 			) }
 		</div>

@@ -21,7 +21,7 @@ import {
 	BlockContextProvider,
 	BlockTools,
 	Inserter,
-} from '@wordpress/block-editor';
+} from '@wordpress/block-editor'; // eslint-disable-line import/no-unresolved -- WordPress dependency extraction resolves this installed package.
 import { __ } from '@wordpress/i18n';
 import { store } from './store';
 import { canvasStore } from './canvas-store';

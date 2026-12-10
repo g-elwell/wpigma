@@ -1,0 +1,34 @@
+name: Format shared fields
+on:
+  push:
+    branches: [shared-colour-picker]
+    paths: ['.github/workflows/field-format-once.yml']
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Apply existing WordPress formatters
+        run: |
+          npm run lint:js -- --fix || true
+          npm run lint:css -- --fix || true
+      - name: Commit source formatting
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src
+          if ! git diff --cached --quiet; then
+            git commit -m "Format shared property fields with WordPress lint rules"
+            git push origin HEAD:shared-colour-picker
+          fi
+      - run: npm run lint:js
+      - run: npm run lint:css
+        if: always()

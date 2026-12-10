@@ -660,14 +660,17 @@ export default function Inspector( {
 	const fallback = mode === 'settings' ? settingGroups : styleGroups;
 	const definitions =
 		schema?.[ mode ] ||
-		Object.fromEntries(
+		{
+		...( mode === 'styles' ? { shadow: null, css: null } : {} ),
+		...Object.fromEntries(
 			Object.entries( fallback ).map( ( [ group, fields ] ) => [
 				group,
 				Object.fromEntries(
 					fields.map( ( field ) => [ field, null ] )
 				),
 			] )
-		);
+		),
+	};
 	const groups = Object.entries( definitions ).filter(
 		( [ group, fields ] ) =>
 			isObject( fields ) &&

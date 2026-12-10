@@ -445,6 +445,7 @@ function PanelResizer( { side, width, onResize } ) {
 	// A focusable ARIA separator is a keyboard-operable window splitter, not a static divider.
 
 	return (
+		// eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Focusable window splitter with keyboard and pointer handlers.
 		<div
 			role="separator"
 			aria-orientation="vertical"
