@@ -4,6 +4,7 @@ class WP_Error {
 	public function __construct( public $code, public $message, public $data ) {}
 }
 class WP_Theme_JSON { const LATEST_SCHEMA = 3; }
+function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function __( $text, $domain = '' ) { return $text; }
 function wp_json_encode( $value, $flags = 0 ) { return json_encode( $value, $flags ); }
 function wp_parse_url( $url ) { return parse_url( $url ); }
