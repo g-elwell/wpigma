@@ -50,25 +50,10 @@ class REST_Design_Controller extends WP_REST_Controller {
 	}
 
 	public function bootstrap() {
-		$base = WP_Theme_JSON_Resolver::get_merged_data( 'theme' );
-		return rest_ensure_response( array(
-			'theme' => get_stylesheet(),
-			'themeName' => wp_get_theme()->get( 'Name' ),
-			'home' => home_url( '/' ),
-			'version' => WP_Theme_JSON::LATEST_SCHEMA,
-			'canUseCustomCSS' => current_user_can( 'unfiltered_html' ),
-			'live' => live_design(),
-			'base' => $base->get_raw_data(),
-			'blocks' => array_keys( \WP_Block_Type_Registry::get_instance()->get_all_registered() ),
-			'schema' => array(
-				'styles' => WP_Theme_JSON::VALID_STYLES,
-				'settings' => WP_Theme_JSON::VALID_SETTINGS,
-				'elements' => array_keys( WP_Theme_JSON::ELEMENTS ),
-				'elementStates' => WP_Theme_JSON::VALID_ELEMENT_PSEUDO_SELECTORS,
-				'blockStates' => defined( 'WP_Theme_JSON::VALID_BLOCK_PSEUDO_SELECTORS' ) ? WP_Theme_JSON::VALID_BLOCK_PSEUDO_SELECTORS : array(),
-				'breakpoints' => method_exists( WP_Theme_JSON::class, 'get_viewport_media_queries' ) ? array_keys( WP_Theme_JSON::get_viewport_media_queries( $base->get_settings()['viewport'] ?? null ) ) : array(),
-			),
-		) );
+		return rest_ensure_response( array_merge( theme_context(), array(
+			'sitePreviewAvailable' => site_preview_available(),
+			'sitePreviewStart' => site_preview_available() ? site_preview_action_url( 'start' ) : '',
+		) ) );
 	}
 
 	public function list_designs() {

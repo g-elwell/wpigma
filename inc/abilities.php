@@ -22,7 +22,7 @@ function design_ability_permissions(): bool {
 }
 
 /** Read only: the actual user layer and independently resolved configuration. */
-function ability_get_styles( array $input ) {
+function ability_get_styles( ?array $input = null ) {
 	$id = $input['draftId'] ?? 0;
 	$design = $id ? get_design( $id ) : live_design();
 	if ( is_wp_error( $design ) ) {
@@ -32,13 +32,13 @@ function ability_get_styles( array $input ) {
 	if ( is_wp_error( $document ) ) {
 		return $document;
 	}
-	$resolved = resolve_design( $document );
+	$resolved = $id ? resolve_design( $document )['config'] : \WP_Theme_JSON_Resolver::get_merged_data()->get_raw_data();
 	return array(
 		'target' => $id ? 'draft' : 'published',
 		'id' => (int) $design['id'],
 		'revision' => $design['revision'],
 		'document' => $design['document'],
-		'resolved' => encode_document( $resolved['config'] ),
+		'resolved' => encode_document( $resolved ),
 	);
 }
 
@@ -142,6 +142,43 @@ function register_abilities(): void {
 		'permission_callback' => __NAMESPACE__ . '\\design_ability_permissions',
 		'meta' => array( 'show_in_rest' => true ),
 	);
+	wp_register_ability( 'wpigma/get-theme-context', array_merge( $common, array(
+		'label' => __( 'Discover theme capabilities', 'wpigma' ),
+		'description' => __( 'Discover active theme, native schema, registered blocks, inherited defaults and published styles. The context is a JSON string from the same service as the WPigma editor.', 'wpigma' ),
+		'output_schema' => $string,
+		'execute_callback' => static fn() => encode_document( theme_context() ),
+	) ) );
+	wp_register_ability( 'wpigma/get-style-provenance', array_merge( $common, array(
+		'label' => __( 'Inspect style declarations', 'wpigma' ),
+		'description' => __( 'Inspect a settings or styles path in native default, block, theme and selected user layers. Returns separate declarations, published comparison and native resolved value, not browser CSS cascade. Each value is JSON encoded; present distinguishes absent from null.', 'wpigma' ),
+		'input_schema' => array( 'type' => 'object', 'properties' => array(
+			'draftId' => array( 'type' => 'integer', 'minimum' => 0 ),
+			'path' => array( 'type' => 'array', 'minItems' => 2, 'maxItems' => 16, 'items' => $string ),
+		), 'required' => array( 'path' ), 'additionalProperties' => false ),
+		'output_schema' => array( 'type' => 'object', 'properties' => array(
+			'target' => $string, 'path' => array( 'type' => 'array', 'items' => $string ), 'revision' => $revision,
+			'layers' => array( 'type' => 'array', 'items' => array( 'type' => 'object', 'properties' => array( 'origin' => $string, 'present' => array( 'type' => 'boolean' ), 'valueJson' => $string ), 'required' => array( 'origin', 'present', 'valueJson' ) ) ),
+			'published' => array( 'type' => 'object', 'properties' => array( 'present' => array( 'type' => 'boolean' ), 'valueJson' => $string ), 'required' => array( 'present', 'valueJson' ) ),
+			'resolved' => array( 'type' => 'object', 'properties' => array( 'present' => array( 'type' => 'boolean' ), 'valueJson' => $string ), 'required' => array( 'present', 'valueJson' ) ),
+		), 'required' => array( 'target', 'path', 'revision', 'layers', 'published', 'resolved' ) ),
+		'execute_callback' => static fn( $input ) => style_provenance( $input['path'], $input['draftId'] ?? 0 ),
+	) ) );
+	wp_register_ability( 'wpigma/get-preview-url', array_merge( $common, array(
+		'label' => __( 'Get site preview link', 'wpigma' ),
+		'description' => __( 'Return a link that the current authenticated browser user can open to start previewing a saved draft. Does not start a preview or change published styles. Requires a browser login session.', 'wpigma' ),
+		'input_schema' => array( 'type' => 'object', 'properties' => array( 'draftId' => $id ), 'required' => array( 'draftId' ), 'additionalProperties' => false ),
+		'output_schema' => array( 'type' => 'string', 'format' => 'uri' ),
+		'execute_callback' => static function ( $input ) {
+			$draft = get_design( $input['draftId'] );
+			if ( is_wp_error( $draft ) ) {
+				return $draft;
+			}
+			if ( ! site_preview_available() || ! wp_get_session_token() ) {
+				return new WP_Error( 'wpigma_preview_unavailable', __( 'Site preview requires a supported cache configuration and browser login.', 'wpigma' ), array( 'status' => 403 ) );
+			}
+			return site_preview_action_url( 'start', $draft['id'] );
+		},
+	) ) );
 	wp_register_ability( 'wpigma/get-styles', array_merge( $common, array(
 		'label' => __( 'Read styles', 'wpigma' ),
 		'description' => __( 'Read persisted published styles or a saved draft and the native resolved configuration. Both documents are JSON strings. Never writes styles.', 'wpigma' ),

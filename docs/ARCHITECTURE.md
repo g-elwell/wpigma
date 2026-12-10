@@ -54,3 +54,9 @@ Keep existing short-lived iframe previews independent. Add a distinct, explicitl
 6. Native import/export, pattern promotion, browser-computed style inspection and visual feedback where justified.
 
 Avoid direct theme-file editing, competing design tokens, custom rendering, proprietary AI chat and duplicate core capabilities. Full-site previews and later slices remain planned until implemented and validated.
+
+## Implemented increment: discovery and frontend browsing preview
+
+The bootstrap and theme-context ability share the native runtime context service. Path provenance reports declarations from core, block, theme and selected user layer independently, and a native resolved result. Published comparison is not part of draft inheritance. Preset origin arrays and CSS cascade are not flattened or inferred.
+
+Saved drafts can start a separate frontend preview via a nonce-protected browser navigation; the cookie is host-only, HttpOnly, SameSite=Lax, signed and bound to the site, theme, user and WordPress login session. It expires after one hour. Each eligible GET/HEAD request reloads the draft, clears native theme JSON caches and substitutes the user layer. Admin, REST, feed, iframe and write requests are excluded. The toolbar switches saved drafts and exits. The preview is not an editing sandbox; normal frontend interactions can have side effects. External object caching is fail-closed by default; only opt in after verifying nonpersistent theme_json groups and page-cache bypass. No guarantee is made for arbitrary third-party caches or plugins. The get-preview-url ability returns a browser navigation link, not a preview mutation. Editor preview and full runtime validation remain outstanding.

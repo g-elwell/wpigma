@@ -43,3 +43,15 @@ check( ! isset( $changed->styles->color->text ) && $changed->settings->custom->u
 check( $document->styles->typography->fontSize === '16px', 'Patch does not mutate original document' );
 check( WPigma\apply_style_changes( $document, array( array( 'operation' => 'set', 'path' => array( 'version', 'bad' ), 'valueJson' => '1' ) ) ) instanceof WP_Error, 'Invalid patch root rejected' );
 check( WPigma\apply_style_changes( $document, array( array( 'operation' => 'set', 'path' => array( 'styles', 'color', 'text' ), 'valueJson' => 'not-json' ) ) ) instanceof WP_Error, 'Invalid patch JSON rejected' );
+
+require __DIR__ . '/../inc/site-preview.php';
+$cookie = WPigma\sign_site_preview( 42, 1600, 'session-a', 'secret' );
+check( WPigma\verify_site_preview( $cookie, 'session-a', 'secret', 1000 ) === 42, 'Preview signature accepted' );
+check( WPigma\verify_site_preview( $cookie, 'session-b', 'secret', 1000 ) === 0, 'Other browser login session rejected' );
+check( WPigma\verify_site_preview( $cookie, 'session-a', 'secret', 1600 ) === 0, 'Expired preview rejected' );
+check( WPigma\verify_site_preview( str_replace( '42.', '43.', $cookie ), 'session-a', 'secret', 1000 ) === 0, 'Tampered draft ID rejected' );
+check( WPigma\verify_site_preview( WPigma\sign_site_preview( 42, 99999, 'session-a', 'secret' ), 'session-a', 'secret', 1000 ) === 0, 'Overlong preview lifetime rejected' );
+$source = json_decode( '{"styles":{"color":{"text":null,"background":false}}}' );
+check( WPigma\declared_value( $source, array( 'styles', 'color', 'text' ) ) === array( 'present' => true, 'valueJson' => 'null' ), 'Declared null is not missing' );
+check( WPigma\declared_value( $source, array( 'styles', 'color', 'background' ) ) === array( 'present' => true, 'valueJson' => 'false' ), 'Declared false preserved' );
+check( WPigma\declared_value( $source, array( 'styles', 'color', 'missing' ) ) === array( 'present' => false, 'valueJson' => 'null' ), 'Missing declaration distinguished' );

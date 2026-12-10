@@ -159,3 +159,81 @@ function list_style_drafts(): array {
 	}
 	return $drafts;
 }
+
+/** Shared installed-runtime theme context for the editor and agents. */
+function theme_context(): array {
+	$base = WP_Theme_JSON_Resolver::get_merged_data( 'theme' );
+	return array(
+		'theme' => get_stylesheet(),
+		'themeName' => wp_get_theme()->get( 'Name' ),
+		'home' => home_url( '/' ),
+		'version' => WP_Theme_JSON::LATEST_SCHEMA,
+		'canUseCustomCSS' => current_user_can( 'unfiltered_html' ),
+		'live' => live_design(),
+		'base' => $base->get_raw_data(),
+		'blocks' => array_keys( \WP_Block_Type_Registry::get_instance()->get_all_registered() ),
+		'schema' => array(
+			'styles' => WP_Theme_JSON::VALID_STYLES,
+			'settings' => WP_Theme_JSON::VALID_SETTINGS,
+			'elements' => array_keys( WP_Theme_JSON::ELEMENTS ),
+			'elementStates' => WP_Theme_JSON::VALID_ELEMENT_PSEUDO_SELECTORS,
+			'blockStates' => defined( 'WP_Theme_JSON::VALID_BLOCK_PSEUDO_SELECTORS' ) ? WP_Theme_JSON::VALID_BLOCK_PSEUDO_SELECTORS : array(),
+			'breakpoints' => method_exists( WP_Theme_JSON::class, 'get_viewport_media_queries' ) ? array_keys( WP_Theme_JSON::get_viewport_media_queries( $base->get_settings()['viewport'] ?? null ) ) : array(),
+		),
+	);
+}
+
+
+/** Read a path without conflating an absent declaration with null or false. */
+function declared_value( $document, array $path ): array {
+	foreach ( $path as $key ) {
+		if ( is_object( $document ) && property_exists( $document, $key ) ) {
+			$document = $document->{$key};
+		} elseif ( is_array( $document ) && array_key_exists( $key, $document ) ) {
+			$document = $document[ $key ];
+		} else {
+			return array( 'present' => false, 'valueJson' => 'null' );
+		}
+	}
+	return array( 'present' => true, 'valueJson' => encode_document( $document ) );
+}
+
+/** Native layer declarations, not browser CSS cascade or inferred inheritance. */
+function style_provenance( array $path, int $id = 0 ) {
+	if ( count( $path ) < 2 || count( $path ) > 16 || ! in_array( $path[0], array( 'styles', 'settings' ), true ) ) {
+		return new WP_Error( 'wpigma_invalid_path', __( 'Use a path under settings or styles.', 'wpigma' ), array( 'status' => 400 ) );
+	}
+	foreach ( $path as $key ) {
+		if ( ! is_string( $key ) || '' === $key || strlen( $key ) > 200 ) {
+			return new WP_Error( 'wpigma_invalid_path', __( 'Invalid style path.', 'wpigma' ), array( 'status' => 400 ) );
+		}
+	}
+	$live = live_design();
+	$target = $id ? get_design( $id ) : $live;
+	if ( is_wp_error( $target ) ) {
+		return $target;
+	}
+	$document = parse_document( $target['document'] );
+	if ( is_wp_error( $document ) ) {
+		return $document;
+	}
+	$layers = array(
+		'default' => WP_Theme_JSON_Resolver::get_core_data()->get_raw_data(),
+		'blocks' => WP_Theme_JSON_Resolver::get_block_data()->get_raw_data(),
+		'theme' => WP_Theme_JSON_Resolver::get_theme_data()->get_raw_data(),
+		$id ? 'draft' : 'published' => $document,
+	);
+	$declarations = array();
+	foreach ( $layers as $origin => $layer ) {
+		$declarations[] = array_merge( array( 'origin' => $origin ), declared_value( $layer, $path ) );
+	}
+	$resolved = $id ? resolve_design( $document )['config'] : WP_Theme_JSON_Resolver::get_merged_data()->get_raw_data();
+	return array(
+		'target' => $id ? 'draft' : 'published',
+		'path' => $path,
+		'revision' => $target['revision'],
+		'layers' => $declarations,
+		'published' => declared_value( json_decode( $live['document'] ), $path ),
+		'resolved' => declared_value( $resolved, $path ),
+	);
+}
