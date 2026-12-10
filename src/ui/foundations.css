@@ -1,7 +1,7 @@
 /* Studio: application chrome only. Never derive these values from the edited theme.
    The body scope also serves native WordPress dialog/popover portals. */
 #wpigma-root,
- body:has(#wpigma-root) {
+body:has(#wpigma-root) {
 	--wpigma-ink: #202124;
 	--wpigma-muted: #62646c;
 	--wpigma-border: #dbdce0;
@@ -55,7 +55,7 @@
 }
 
 #wpigma-root,
- body.wpigma-fullscreen {
+body.wpigma-fullscreen {
 	--wp-admin-theme-color: var(--wpigma-accent);
 	--wp-admin-theme-color-darker-10: var(--wpigma-accent-hover);
 	--wp-admin-theme-color-darker-20: var(--wpigma-accent-active);

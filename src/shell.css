@@ -18,7 +18,7 @@
 }
 
 .wpigma-layout.is-left-collapsed .wpigma-left,
- .wpigma-layout.is-right-collapsed .wpigma-inspector {
+.wpigma-layout.is-right-collapsed .wpigma-inspector {
 	visibility: hidden;
 }
 
@@ -144,7 +144,7 @@
 }
 
 .wpigma-inspector-scope,
- .wpigma-frame-inspector {
+.wpigma-frame-inspector {
 	padding: 12px 16px;
 	border-bottom: 1px solid var(--wpigma-border);
 }
@@ -212,7 +212,7 @@
 }
 
 .wpigma-token-popover .wpigma-token-detail,
- .wpigma-token-sheet .wpigma-token-detail {
+.wpigma-token-sheet .wpigma-token-detail {
 	border: 0;
 	padding: 0;
 	margin: 0;
@@ -264,23 +264,23 @@
 	}
 
 	.wpigma-layout,
- .wpigma-layout.is-left-collapsed,
- .wpigma-layout.is-right-collapsed {
+	.wpigma-layout.is-left-collapsed,
+	.wpigma-layout.is-right-collapsed {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		grid-template-rows: minmax(0, 1fr);
 	}
 
 	.wpigma-layout .wpigma-left,
- .wpigma-layout .wpigma-inspector,
- .wpigma-layout .wpigma-canvas {
+	.wpigma-layout .wpigma-inspector,
+	.wpigma-layout .wpigma-canvas {
 		visibility: visible;
 		grid-area: 1 / 1;
 	}
 
 	.wpigma-layout:not([data-panel="layers"]) .wpigma-left,
- .wpigma-layout:not([data-panel="inspector"]) .wpigma-inspector,
- .wpigma-layout:not([data-panel="canvas"]) .wpigma-canvas {
+	.wpigma-layout:not([data-panel="inspector"]) .wpigma-inspector,
+	.wpigma-layout:not([data-panel="canvas"]) .wpigma-canvas {
 		visibility: hidden;
 		pointer-events: none;
 	}
@@ -299,12 +299,12 @@
 	}
 
 	.wpigma-header-actions .components-button,
- .wpigma-nav-item.components-button,
- .wpigma-layer-node.components-button,
- .wpigma-layer-name.components-button,
- .wpigma-layer-toggle.components-button,
- .wpigma-floating-tools .components-button,
- .wpigma-frame-inspector .components-button {
+	.wpigma-nav-item.components-button,
+	.wpigma-layer-node.components-button,
+	.wpigma-layer-name.components-button,
+	.wpigma-layer-toggle.components-button,
+	.wpigma-floating-tools .components-button,
+	.wpigma-frame-inspector .components-button {
 		min-height: var(--wpigma-touch-height);
 	}
 
@@ -367,8 +367,8 @@
 	}
 
 	.wpigma-panel-resizer:hover,
- .wpigma-panel-resizer:focus-visible,
- .wpigma-panel-resizer:active {
+	.wpigma-panel-resizer:focus-visible,
+	.wpigma-panel-resizer:active {
 		background: var(--wpigma-accent);
 		outline: none;
 	}
@@ -480,8 +480,8 @@
 @media (max-width: 900px) {
 
 	.wpigma-add-frame.components-button,
- .wpigma-draft-menu-actions .components-button,
- .wpigma-draft-menu-toggle.components-button {
+	.wpigma-draft-menu-actions .components-button,
+	.wpigma-draft-menu-toggle.components-button {
 		min-height: var(--wpigma-touch-height);
 		height: auto;
 	}
@@ -543,4 +543,4 @@
 		height: 44px;
 	}
 
-	}
+}
