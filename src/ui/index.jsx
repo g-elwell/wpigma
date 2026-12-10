@@ -1,4 +1,10 @@
-import { Button, ColorPicker, Modal, Popover, TextControl } from '@wordpress/components';
+import {
+	Button,
+	ColorPicker,
+	Modal,
+	Popover,
+	TextControl,
+} from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -515,7 +521,9 @@ export function CanvasToolbar( {
 function colourReference( value ) {
 	return (
 		/^var:preset\|color\|([^|]+)$/.exec( value || '' )?.[ 1 ] ||
-		/^var\(\s*--wp--preset--color--([\w-]+)\s*\)$/.exec( value || '' )?.[ 1 ]
+		/^var\(\s*--wp--preset--color--([\w-]+)\s*\)$/.exec(
+			value || ''
+		)?.[ 1 ]
 	);
 }
 
@@ -523,7 +531,9 @@ function isLiteralColour( value ) {
 	return (
 		typeof value === 'string' &&
 		! /\bvar\s*\(/i.test( value ) &&
-		! /^(?:inherit|initial|unset|revert|revert-layer|currentcolor)$/i.test( value ) &&
+		! /^(?:inherit|initial|unset|revert|revert-layer|currentcolor)$/i.test(
+			value
+		) &&
 		window.CSS.supports( 'color', value )
 	);
 }
@@ -558,7 +568,10 @@ function CustomColour( { initialValue, onApply, allowExpressions } ) {
 				label={ __( 'CSS colour', 'wpigma' ) }
 				value={ draft }
 				onChange={ setDraft }
-				help={ __( 'Enter a colour or use the picker above.', 'wpigma' ) }
+				help={ __(
+					'Enter a colour or use the picker above.',
+					'wpigma'
+				) }
 			/>
 			<Button
 				variant="primary"
@@ -592,7 +605,11 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 	return (
 		<div className="wpigma-colour-chooser">
 			{ allowTokens && (
-				<div className="wpigma-colour-modes" role="group" aria-label={ __( 'Colour source', 'wpigma' ) }>
+				<div
+					className="wpigma-colour-modes"
+					role="group"
+					aria-label={ __( 'Colour source', 'wpigma' ) }
+				>
 					<Button
 						aria-pressed={ mode === 'tokens' }
 						onClick={ () => setMode( 'tokens' ) }
@@ -622,17 +639,23 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 								key={ token.slug }
 								className="wpigma-colour-option"
 								aria-pressed={ slug === token.slug }
-								onClick={ () => choose( 'var:preset|color|' + token.slug ) }
+								onClick={ () =>
+									choose( 'var:preset|color|' + token.slug )
+								}
 							>
 								<ColourSwatch colour={ token.color } />
 								<span className="wpigma-colour-option-label">
-									<strong>{ token.name || token.slug }</strong>
+									<strong>
+										{ token.name || token.slug }
+									</strong>
 									<small>{ token.color }</small>
 								</span>
 							</Button>
 						) ) }
 						{ ! matches.length && (
-							<p className="wpigma-muted">{ __( 'No matching colour tokens.', 'wpigma' ) }</p>
+							<p className="wpigma-muted">
+								{ __( 'No matching colour tokens.', 'wpigma' ) }
+							</p>
 						) }
 					</div>
 				</>
