@@ -43,8 +43,12 @@ See [review tooling](docs/design/README.md).
 
 ### Navigation and properties
 
-Use the shared LayerRow and FrameSection for hierarchical navigation. Disclosure and selection are distinct native buttons; icons and indentation communicate hierarchy without decorative colour. PropertyRow separates the readable property label and explicit source (Inherited, Not set, Override) from the value. Reset is a labelled contextual action; complex JSON editing is progressively disclosed. Colour controls display a literal swatch only for literal hex colours; token references remain textual to avoid misrepresenting the resolved value. Maintain keyboard and touch accessibility.
+Use the shared LayerRow and FrameSection for hierarchical navigation. Disclosure and selection are distinct native buttons; icons and indentation communicate hierarchy without decorative colour. PropertyRow separates the readable property label and explicit source (Inherited, Not set, Override) from the value. Reset is a labelled contextual action; complex JSON editing is progressively disclosed. Colour controls use the shared ColourField to display a literal or a resolved palette swatch, with an explicit missing-token state. Maintain keyboard and touch accessibility.
 
 ### Control state contract
 
 Studio owns button foreground and background pairs for default, hover, active, selected, disabled and keyboard focus states. Native WordPress button styles must not leak black backgrounds or WordPress blue into chrome. The accent is muted teal (#146B60); white text on solid primary buttons, dark teal on pale selected surfaces. Keep focus distinct from selection. Renderer controls use two persistent labels and a sliding selection indicator, with reduced-motion support. Keep app header, frame header and navigation content inset from edges; do not inject padding or colours into the actual theme preview.
+
+### Colour selection
+
+All WPigma editable solid-colour fields use `ColourField`, a controlled component in `src/ui`. Use native WordPress ColorPicker for the custom picker; the token list is keyed by slug, not colour value. A token selection emits `var:preset|color|slug` and a custom selection emits a literal CSS colour after explicit Apply. Opening the picker or switching modes does not create an override. A missing reference remains intact until the user makes a selection. The parent PropertyRow owns inheritance and reset; the field is not a second source of truth. Use inline literal-only mode for palette and duotone definitions, where references could be circular or unsupported. Do not change WordPress's native block editor controls, or treat gradients and composite CSS values as solid colours. Desktop uses a popover; mobile uses a native modal.

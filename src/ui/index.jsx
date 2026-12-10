@@ -1,4 +1,5 @@
-import { Button } from '@wordpress/components';
+import { Button, ColorPicker, Modal, Popover, TextControl } from '@wordpress/components';
+import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 const paths = {
@@ -391,7 +392,10 @@ export function FrameHeader( {
 				aria-label={ __( 'Preview renderer', 'wpigma' ) }
 				data-renderer={ frame.renderer }
 			>
-				<span className="wpigma-renderer-indicator" aria-hidden="true" />
+				<span
+					className="wpigma-renderer-indicator"
+					aria-hidden="true"
+				/>
 				<Button
 					className="wpigma-renderer-option"
 					aria-pressed={ editor }
@@ -495,6 +499,234 @@ export function CanvasToolbar( {
 						{ __( 'Fit selection', 'wpigma' ) }
 					</Button>
 				</div>
+			) }
+		</div>
+	);
+}
+
+/* Keep the native WordPress value as the contract. Never infer a reference
+ * from a matching hex value: different presets may have the same colour. */
+function colourReference( value ) {
+	return (
+		/^var:preset\|color\|([^|]+)$/.exec( value || '' )?.[ 1 ] ||
+		/^var\(\s*--wp--preset--color--([\w-]+)\s*\)$/.exec( value || '' )?.[ 1 ]
+	);
+}
+
+function isLiteralColour( value ) {
+	return (
+		typeof value === 'string' &&
+		! /\bvar\s*\(/i.test( value ) &&
+		! /^(?:inherit|initial|unset|revert|revert-layer|currentcolor)$/i.test( value ) &&
+		window.CSS.supports( 'color', value )
+	);
+}
+
+function ColourSwatch( { colour } ) {
+	return (
+		<span className="wpigma-colour-swatch" aria-hidden="true">
+			{ isLiteralColour( colour ) && (
+				<span style={ { backgroundColor: colour } } />
+			) }
+		</span>
+	);
+}
+
+function CustomColour( { initialValue, onApply, allowExpressions } ) {
+	const [ draft, setDraft ] = useState( initialValue || '' );
+	const value = draft.trim();
+	const valid =
+		isLiteralColour( value ) ||
+		( allowExpressions &&
+			! colourReference( value ) &&
+			window.CSS.supports( 'color', value ) );
+	const hex = /^#(?:[\da-f]{3}|[\da-f]{4}|[\da-f]{6}|[\da-f]{8})$/i.test(
+		value
+	)
+		? value
+		: '#000000';
+	return (
+		<div className="wpigma-colour-custom">
+			<ColorPicker color={ hex } onChange={ setDraft } enableAlpha />
+			<TextControl
+				label={ __( 'CSS colour', 'wpigma' ) }
+				value={ draft }
+				onChange={ setDraft }
+				help={ __( 'Enter a colour or use the picker above.', 'wpigma' ) }
+			/>
+			<Button
+				variant="primary"
+				disabled={ ! valid }
+				onClick={ () => onApply( value ) }
+			>
+				{ __( 'Apply colour', 'wpigma' ) }
+			</Button>
+		</div>
+	);
+}
+
+function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
+	const slug = colourReference( value );
+	const selected = tokens.find( ( token ) => token.slug === slug );
+	const [ mode, setMode ] = useState(
+		allowTokens && tokens.length && ( slug || ! value )
+			? 'tokens'
+			: 'custom'
+	);
+	const [ query, setQuery ] = useState( '' );
+	const choose = ( next ) => {
+		onChange( next );
+		onClose?.();
+	};
+	const matches = tokens.filter( ( token ) =>
+		( ( token.name || '' ) + ' ' + token.slug + ' ' + token.color )
+			.toLowerCase()
+			.includes( query.trim().toLowerCase() )
+	);
+	return (
+		<div className="wpigma-colour-chooser">
+			{ allowTokens && (
+				<div className="wpigma-colour-modes" role="group" aria-label={ __( 'Colour source', 'wpigma' ) }>
+					<Button
+						aria-pressed={ mode === 'tokens' }
+						onClick={ () => setMode( 'tokens' ) }
+					>
+						{ __( 'Tokens', 'wpigma' ) }
+					</Button>
+					<Button
+						aria-pressed={ mode === 'custom' }
+						onClick={ () => setMode( 'custom' ) }
+					>
+						{ __( 'Custom', 'wpigma' ) }
+					</Button>
+				</div>
+			) }
+			{ mode === 'tokens' && (
+				<>
+					<TextControl
+						label={ __( 'Search colour tokens', 'wpigma' ) }
+						hideLabelFromVision
+						placeholder={ __( 'Search tokens…', 'wpigma' ) }
+						value={ query }
+						onChange={ setQuery }
+					/>
+					<div className="wpigma-colour-options">
+						{ matches.map( ( token ) => (
+							<Button
+								key={ token.slug }
+								className="wpigma-colour-option"
+								aria-pressed={ slug === token.slug }
+								onClick={ () => choose( 'var:preset|color|' + token.slug ) }
+							>
+								<ColourSwatch colour={ token.color } />
+								<span className="wpigma-colour-option-label">
+									<strong>{ token.name || token.slug }</strong>
+									<small>{ token.color }</small>
+								</span>
+							</Button>
+						) ) }
+						{ ! matches.length && (
+							<p className="wpigma-muted">{ __( 'No matching colour tokens.', 'wpigma' ) }</p>
+						) }
+					</div>
+				</>
+			) }
+			{ mode === 'custom' && (
+				<CustomColour
+					key={ value }
+					initialValue={ slug ? selected?.color : value }
+					onApply={ choose }
+					allowExpressions={ allowTokens }
+				/>
+			) }
+		</div>
+	);
+}
+
+/* Controlled colour field for WPigma chrome. Literal-only inline mode is
+ * used when defining a palette or duotone, not when referencing a token. */
+export function ColourField( {
+	label,
+	value,
+	tokens = [],
+	onChange,
+	allowTokens = true,
+	inline = false,
+	disabled = false,
+} ) {
+	const [ anchor, setAnchor ] = useState( null );
+	const slug = colourReference( value );
+	const token = tokens.find( ( item ) => item.slug === slug );
+	let display = value || __( 'Not set', 'wpigma' );
+	let description = __( 'Custom colour', 'wpigma' );
+	if ( slug ) {
+		display = token?.name || slug;
+		description = token
+			? __( 'Linked token', 'wpigma' )
+			: __( 'Missing token', 'wpigma' );
+	} else if ( ! value ) {
+		description = __( 'Choose colour', 'wpigma' );
+	}
+	const close = () => setAnchor( null );
+	const chooser = (
+		<ColourChooser
+			value={ value }
+			tokens={ tokens }
+			onChange={ onChange }
+			allowTokens={ allowTokens }
+			onClose={ inline ? undefined : close }
+		/>
+	);
+	if ( inline ) {
+		return (
+			<fieldset className="wpigma-colour-inline" disabled={ disabled }>
+				<legend>{ label }</legend>
+				{ chooser }
+			</fieldset>
+		);
+	}
+	const narrow = window.matchMedia( '(max-width: 900px)' ).matches;
+	return (
+		<div className="wpigma-colour-field">
+			<Button
+				className="wpigma-colour-trigger"
+				variant="secondary"
+				aria-label={ label }
+				aria-expanded={ !! anchor }
+				aria-haspopup="dialog"
+				disabled={ disabled }
+				onClick={ ( event ) =>
+					setAnchor( anchor ? null : event.currentTarget )
+				}
+			>
+				<ColourSwatch colour={ slug ? token?.color : value } />
+				<span className="wpigma-colour-option-label">
+					<strong>{ display }</strong>
+					<small>{ description }</small>
+				</span>
+				<ChromeIcon name="chevronDown" />
+			</Button>
+			{ anchor && narrow && (
+				<Modal
+					title={ label }
+					className="wpigma-colour-modal"
+					onRequestClose={ close }
+				>
+					{ chooser }
+				</Modal>
+			) }
+			{ anchor && ! narrow && (
+				<Popover
+					anchor={ anchor }
+					placement="bottom-start"
+					className="wpigma-colour-popover"
+					onClose={ close }
+					focusOnMount="firstElement"
+				>
+					<div role="dialog" aria-label={ label }>
+						{ chooser }
+					</div>
+				</Popover>
 			) }
 		</div>
 	);

@@ -1,7 +1,5 @@
 import {
 	Button,
-	ColorPicker,
-	SelectControl,
 	TextControl,
 	TextareaControl,
 	ToggleControl,
@@ -13,7 +11,7 @@ import {
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import './tokens.css';
-import { PropertyRow, ChromeIcon } from './ui';
+import { PropertyRow, ChromeIcon, ColourField } from './ui';
 import {
 	isObject,
 	readPath,
@@ -165,7 +163,6 @@ function Field( {
 	const inherited = readPath( base, path );
 	const value =
 		own === undefined ? ( readPath( effective, path ) ?? inherited ) : own;
-	const [ showColor, setShowColor ] = useState( false );
 	const isSetting = path[ 0 ] === 'settings';
 	const isBoolean =
 		typeof value === 'boolean' ||
@@ -221,31 +218,25 @@ function Field( {
 				/>
 			</details>
 		);
+	} else if ( isColor ) {
+		control = (
+			<ColourField
+				label={ nameLabel }
+				value={ displayed }
+				tokens={ presets }
+				onChange={ setValue }
+			/>
+		);
 	} else {
 		control = (
-			<div className={ isColor ? 'wpigma-colour-value' : undefined }>
-				{ isColor && (
-					<span
-						className="wpigma-property-swatch"
-						aria-hidden="true"
-						style={ {
-							backgroundColor: /^#[a-f0-9]{3,8}$/i.test(
-								displayed
-							)
-								? displayed
-								: undefined,
-						} }
-					/>
-				) }
-				<TextControl
-					label={ nameLabel }
-					hideLabelFromVision
-					value={ displayed }
-					onChange={ ( next ) =>
-						setValue( next === '' ? undefined : next )
-					}
-				/>
-			</div>
+			<TextControl
+				label={ nameLabel }
+				hideLabelFromVision
+				value={ displayed }
+				onChange={ ( next ) =>
+					setValue( next === '' ? undefined : next )
+				}
+			/>
 		);
 	}
 	return (
@@ -258,71 +249,10 @@ function Field( {
 			wide={ complex || isColor }
 		>
 			{ control }
-			{ isColor && (
-				<>
-					<div className="wpigma-color-tools">
-						<Button
-							variant="secondary"
-							size="small"
-							aria-expanded={ showColor }
-							onClick={ () => setShowColor( ! showColor ) }
-						>
-							{ __( 'Pick colour', 'wpigma' ) }
-						</Button>
-						{ presets.length > 0 && (
-							<SelectControl
-								label={ __( 'Colour token', 'wpigma' ) }
-								hideLabelFromVision
-								value=""
-								options={ [
-									{
-										label: __( 'Use token…', 'wpigma' ),
-										value: '',
-									},
-									...presets.map( ( item ) => ( {
-										label: item.name || item.slug,
-										value: item.slug,
-									} ) ),
-								] }
-								onChange={ ( slug ) =>
-									slug &&
-									setValue( 'var:preset|color|' + slug )
-								}
-							/>
-						) }
-					</div>
-					{ showColor && (
-						<ColorPicker
-							color={
-								/^#[a-f0-9]{3,8}$/i.test( displayed )
-									? displayed
-									: '#000000'
-							}
-							onChange={ setValue }
-							enableAlpha
-						/>
-					) }
-				</>
-			) }
 		</PropertyRow>
 	);
 }
 
-function presetList( data ) {
-	if ( Array.isArray( data ) ) {
-		return data;
-	}
-	if ( ! isObject( data ) ) {
-		return [];
-	}
-	const bySlug = new Map();
-	for ( const origin of [ 'default', 'theme', 'custom' ] ) {
-		for ( const item of data[ origin ] || [] ) {
-			bySlug.set( item.slug, item );
-		}
-	}
-	return [ ...bySlug.values() ];
-}
 
 const tokenTypes = [
 	{
@@ -538,45 +468,43 @@ function Tokens( { type, document, base, onChange } ) {
 							value={ item.name || '' }
 							onChange={ ( name ) => change( { name } ) }
 						/>
-						{ type.field === 'colors' ? (
+						{ type.field === 'colors' &&
 							( Array.isArray( item.colors )
 								? item.colors
 								: []
 							).map( ( color, index ) => (
-								<TextControl
+								<ColourField
 									key={ index }
-									label={
-										__( 'Colour', 'wpigma' ) +
-										' ' +
-										( index + 1 )
-									}
+									label={ __( 'Colour', 'wpigma' ) + ' ' + ( index + 1 ) }
 									value={ color }
+									allowTokens={ false }
+									inline
 									onChange={ ( value ) =>
 										change( {
 											colors: item.colors.map(
 												( existing, position ) =>
-													position === index
-														? value
-														: existing
+													position === index ? value : existing
 											),
 										} )
 									}
 								/>
-							) )
-						) : (
+							) ) }
+						{ type.field === 'color' && (
+							<ColourField
+								label={ __( 'Value', 'wpigma' ) }
+								value={ item.color }
+								allowTokens={ false }
+								inline
+								onChange={ ( color ) => change( { color } ) }
+							/>
+						) }
+						{ ! [ 'color', 'colors' ].includes( type.field ) && (
 							<TextControl
 								label={ __( 'Value', 'wpigma' ) }
 								value={ displayToken( item[ type.field ] ) }
 								onChange={ ( value ) =>
 									change( { [ type.field ]: value } )
 								}
-							/>
-						) }
-						{ type.field === 'color' && (
-							<ColorPicker
-								color={ item.color || '#000000' }
-								onChange={ ( color ) => change( { color } ) }
-								enableAlpha
 							/>
 						) }
 						<div className="wpigma-token-layers">
@@ -672,10 +600,11 @@ export default function Inspector( {
 	onChange,
 	schema,
 } ) {
-	const presets = presetList(
-		readPath( effective, [ 'settings', 'color', 'palette' ] ) ||
-			readPath( base, [ 'settings', 'color', 'palette' ] )
-	);
+	const palettePath = [ 'settings', 'color', 'palette' ];
+	const presets = tokenRows(
+		readPath( base, palettePath ) || readPath( effective, palettePath ),
+		readPath( document, palettePath )
+	).map( ( row ) => row.item );
 	if ( mode === 'tokens' ) {
 		return (
 			<>
