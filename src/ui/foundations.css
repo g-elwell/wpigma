@@ -1,4 +1,4 @@
-/* Pigment candidate: application chrome only. Never derive these values from the edited theme.
+/* Pigment: application chrome only. Never derive these values from the edited theme.
    The body scope also serves native WordPress dialog/popover portals. */
 #wpigma-root,
  body:has(#wpigma-root) {
