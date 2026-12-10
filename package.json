@@ -17,16 +17,16 @@
     "env:stop": "wp-env stop"
   },
   "dependencies": {
-    "@wordpress/api-fetch": "wp-7.1",
-    "@wordpress/block-editor": "wp-7.1",
-    "@wordpress/block-library": "wp-7.1",
-    "@wordpress/blocks": "wp-7.1",
-    "@wordpress/components": "wp-7.1",
-    "@wordpress/core-data": "wp-7.1",
-    "@wordpress/data": "wp-7.1",
-    "@wordpress/dom-ready": "wp-7.1",
-    "@wordpress/element": "wp-7.1",
-    "@wordpress/i18n": "wp-7.1"
+    "@wordpress/api-fetch": "wp-6.9",
+    "@wordpress/block-editor": "wp-6.9",
+    "@wordpress/block-library": "wp-6.9",
+    "@wordpress/blocks": "wp-6.9",
+    "@wordpress/components": "wp-6.9",
+    "@wordpress/core-data": "wp-6.9",
+    "@wordpress/data": "wp-6.9",
+    "@wordpress/dom-ready": "wp-6.9",
+    "@wordpress/element": "wp-6.9",
+    "@wordpress/i18n": "wp-6.9"
   },
   "devDependencies": { "@wordpress/scripts": "latest", "@wordpress/env": "latest" },
   "files": [ "plugin.php", "inc", "build", "LICENSE.txt", "readme.txt" ]

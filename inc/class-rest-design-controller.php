@@ -72,8 +72,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 	}
 
 	public function list_designs() {
-		$posts = get_posts( array( 'post_type' => DESIGN_TYPE, 'post_status' => 'draft', 'numberposts' => -1, 'orderby' => 'modified', 'meta_key' => '_wpigma_theme', 'meta_value' => get_stylesheet() ) );
-		return rest_ensure_response( array_map( static fn( $post ) => get_design( $post->ID ), $posts ) );
+		return rest_ensure_response( list_style_drafts() );
 	}
 
 	public function save_design( WP_REST_Request $request ) {

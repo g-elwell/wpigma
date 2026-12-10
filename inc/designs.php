@@ -146,3 +146,16 @@ function save_style_draft( array $request ) {
 	return is_wp_error( $post_id ) ? $post_id : get_design( $post_id );
 }
 
+
+/** List drafts for the active theme. */
+function list_style_drafts(): array {
+	$posts = get_posts( array( 'post_type' => DESIGN_TYPE, 'post_status' => 'draft', 'numberposts' => -1, 'orderby' => 'modified', 'meta_key' => '_wpigma_theme', 'meta_value' => get_stylesheet() ) );
+	$drafts = array();
+	foreach ( $posts as $post ) {
+		$draft = get_design( $post->ID );
+		if ( ! is_wp_error( $draft ) ) {
+			$drafts[] = $draft;
+		}
+	}
+	return $drafts;
+}

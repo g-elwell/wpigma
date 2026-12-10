@@ -7,7 +7,6 @@
 namespace WPigma;
 
 use WP_Error;
-use WP_Theme_JSON_Resolver;
 
 /** Register the design ability category. */
 function register_ability_category(): void {
@@ -158,10 +157,7 @@ function register_abilities(): void {
 		'label' => __( 'List style drafts', 'wpigma' ),
 		'description' => __( 'Find saved style drafts for the active theme, with revision identifiers.', 'wpigma' ),
 		'output_schema' => array( 'type' => 'array', 'items' => $draft_output ),
-		'execute_callback' => static function () {
-			$posts = get_posts( array( 'post_type' => DESIGN_TYPE, 'post_status' => 'draft', 'numberposts' => -1, 'orderby' => 'modified', 'meta_key' => '_wpigma_theme', 'meta_value' => get_stylesheet() ) );
-			return array_map( static fn( $post ) => get_design( $post->ID ), $posts );
-		},
+		'execute_callback' => __NAMESPACE__ . '\\list_style_drafts',
 	) ) );
 	wp_register_ability( 'wpigma/create-style-draft', array_merge( $common, array(
 		'label' => __( 'Create style draft', 'wpigma' ),

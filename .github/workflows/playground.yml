@@ -19,8 +19,10 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+      - run: php tests/php-smoke.php
+      - run: find inc -name '*.php' -print0 | xargs -0 -n1 php -l && php -l plugin.php
+      - run: npm run test:unit
       - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - run: npm run test:unit && php tests/php-smoke.php
       - run: npm run build && npm run plugin-zip
       - name: Package Playground bundle
         run: python3 playground/build-bundle.py wpigma.zip "$RUNNER_TEMP/playground.zip"

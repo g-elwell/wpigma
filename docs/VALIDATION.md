@@ -22,3 +22,9 @@
 ## Known gaps
 
 No WordPress runtime, npm registry access, Composer binary or Docker was available here. The archive's development-preview assets were produced once using offline TypeScript transpilation and a minimal module wrapper, not wp-scripts. No successful real WordPress installation, native WordPress browser test, standard lint run, or production release is claimed. The Chromium harness is not a substitute for WordPress integration testing. Template post context and native engine compatibility are particularly important runtime checks. The source is the canonical deliverable; regenerate the bundle with wp-scripts for release.
+
+## Restored source and first ability slice
+
+The restored baseline CI reported ETARGET for @wordpress/api-fetch@wp-7.1. Build-time WordPress packages now use the published wp-6.9 distribution line as a compatibility fallback; the supported runtime and Playground blueprint remain unchanged. WordPress Scripts externalises WordPress dependencies, but build success is not runtime compatibility. Confirm all tags, commit a lockfile from a successful install and validate the actual 7.1+ runtime before changing the release gate.
+
+PHP smoke and Node unit tests run before dependency installation. The ability patch tests check set/reset, untouched data, input preservation and malformed changes. Add live WordPress tests for discovery, permission denial, schema rejection, stale revisions, native resolution, and unchanged published styles. Full-site previews require separate cache-isolation and browser tests.

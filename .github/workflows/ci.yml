@@ -12,10 +12,10 @@ jobs:
         with:
           php-version: '8.2'
           tools: composer
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - run: npm run test:unit
       - run: php tests/php-smoke.php
       - run: find inc -name '*.php' -print0 | xargs -0 -n1 php -l && php -l plugin.php
+      - run: npm run test:unit
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
       - run: npm run build
       - run: npm run lint:js
       - run: npm run lint:css
