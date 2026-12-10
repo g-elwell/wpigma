@@ -64,3 +64,28 @@ export function fromRecord( record, name ) {
 	const document = JSON.parse( record.document );
 	return { id: name ? 0 : record.id, name: name || record.name, document, savedDocument: document, savedName: name || record.name, revision: name ? null : record.revision, baseRevision: name ? record.revision : record.baseRevision, undo: [], redo: [] };
 }
+
+/** Resolve preset rows from the immutable base and the current user document. */
+export function tokenRows( base, current ) {
+	const rows = new Map();
+	const add = ( items, origin ) => {
+		if ( ! Array.isArray( items ) ) { return; }
+		for ( const item of items ) {
+			if ( ! item || typeof item.slug !== 'string' ) { continue; }
+			const row = rows.get( item.slug ) || { layers: [] };
+			rows.set( item.slug, { ...row, item, origin, layers: [ ...row.layers, { origin, item } ] } );
+		}
+	};
+	if ( Array.isArray( base ) ) { add( base, 'theme' ); }
+	else { for ( const origin of [ 'default', 'blocks', 'theme' ] ) { add( base?.[ origin ], origin ); } }
+	add( Array.isArray( current ) ? current : current?.custom, 'custom' );
+	return [ ...rows.values() ];
+}
+
+/** Preserve native array/origin shape and remove empty custom layers on reset. */
+export function writeTokenList( current, next ) {
+	if ( Array.isArray( current ) || current === undefined ) { return next.length ? next : undefined; }
+	const result = { ...current };
+	if ( next.length ) { result.custom = next; } else { delete result.custom; }
+	return Object.keys( result ).length ? result : undefined;
+}

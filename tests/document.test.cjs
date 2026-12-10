@@ -52,3 +52,20 @@ test( 'new draft uses live revision and has no native post ID', async () => {
 	assert.equal( dirty( editor ), false );
 	assert.equal( dirty( { ...editor, name: 'Draft B' } ), true );
 } );
+test( 'token rows retain all source layers and reflect edits immediately', async () => {
+	const { tokenRows } = await modulePromise;
+	const base = { default: [ { slug: 'primary', color: 'black' } ], theme: [ { slug: 'primary', color: 'red' } ] };
+	const current = [ { slug: 'primary', color: 'blue' }, { slug: 'new', color: 'pink' } ];
+	const rows = tokenRows( base, current );
+	assert.equal( rows[0].item.color, 'blue' );
+	assert.deepEqual( rows[0].layers.map( ( layer ) => layer.origin ), [ 'default', 'theme', 'custom' ] );
+	assert.equal( tokenRows( base, [] )[0].item.color, 'red' );
+	assert.equal( rows[1].origin, 'custom' );
+} );
+test( 'reset drops empty overrides and preserves other origin arrays', async () => {
+	const { writeTokenList } = await modulePromise;
+	assert.equal( writeTokenList( [ { slug: 'a' } ], [] ), undefined );
+	assert.equal( writeTokenList( { custom: [ { slug: 'a' } ] }, [] ), undefined );
+	assert.deepEqual( writeTokenList( { theme: [ { slug: 'a' } ], custom: [] }, [] ), { theme: [ { slug: 'a' } ] } );
+	assert.deepEqual( writeTokenList( undefined, [ { slug: 'new' } ] ), [ { slug: 'new' } ] );
+} );

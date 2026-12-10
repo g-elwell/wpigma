@@ -1,0 +1,17 @@
+/* Visual token browser: the same selectable tile pattern for every preset family. */
+.wpigma-token-grid { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+.wpigma-token-grid .wpigma-palette-tile { padding: 5px; gap: 4px; min-height: 92px; }
+.wpigma-token-preview { display: flex; align-items: center; justify-content: center; height: 56px; min-height: 56px; width: 100%; overflow: hidden; border: 1px solid #0002; border-radius: 4px; background-color: #f3f4f6; color: #1e1e1e; }
+.wpigma-token-preview > span { flex-shrink: 0; }
+.wpigma-token-preview.is-spacing-spacingSizes { justify-content: flex-start; padding: 6px; box-sizing: border-box; }
+.wpigma-spacing-sample { display: block; height: 18px; max-width: 100%; background: #3858e9; border-radius: 2px; }
+.wpigma-shadow-sample { width: 55%; height: 50%; border-radius: 4px; background: white; }
+.wpigma-duotone-sample { display: flex; width: 100%; height: 100%; }
+.wpigma-duotone-sample > span { flex: 1; }
+.wpigma-token-grid .wpigma-token-origin { white-space: normal; line-height: 1.3; }
+.wpigma-token-detail { border: 1px solid var(--wpigma-border); border-radius: 6px; padding: 10px; overflow-wrap: anywhere; }
+.wpigma-token-layers { display: grid; gap: 6px; padding: 10px 0; font-size: 11px; }
+.wpigma-token-layers > div { display: grid; gap: 3px; border-left: 2px solid var(--wpigma-border); padding-left: 7px; }
+.wpigma-token-layers > div:first-of-type { border-color: var(--wpigma-accent); }
+.wpigma-token-layers code { white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
+@media (max-width: 782px) { .wpigma-token-grid { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); } .wpigma-token-detail .components-button { min-height: 44px; } }

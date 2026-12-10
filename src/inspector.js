@@ -1,7 +1,8 @@
 import { Button, ColorPicker, SelectControl, TextControl, TextareaControl, ToggleControl, PanelBody, Notice } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { isObject, readPath, updatePreset, removePreset } from './document';
+import './tokens.css';
+import { isObject, readPath, updatePreset, removePreset, tokenRows, writeTokenList } from './document';
 
 const styleGroups = {
 	color: [ 'text', 'background', 'gradient' ],
@@ -66,38 +67,64 @@ function presetList( data ) {
 }
 
 const tokenTypes = [
-	{ path: [ 'color', 'palette' ], name: 'Colours', field: 'color', initial: '#336699' },
-	{ path: [ 'color', 'gradients' ], name: 'Gradients', field: 'gradient', initial: 'linear-gradient(90deg, #000, #fff)' },
-	{ path: [ 'typography', 'fontSizes' ], name: 'Font sizes', field: 'size', initial: '1rem' },
-	{ path: [ 'typography', 'fontFamilies' ], name: 'Font families', field: 'fontFamily', initial: 'system-ui' },
-	{ path: [ 'spacing', 'spacingSizes' ], name: 'Spacing', field: 'size', initial: '1rem' },
-	{ path: [ 'shadow', 'presets' ], name: 'Shadows', field: 'shadow', initial: '0 4px 12px #0003' },
+	{ path: [ 'color', 'palette' ], name: __( 'Colours', 'wpigma' ), field: 'color', initial: '#336699' },
+	{ path: [ 'color', 'gradients' ], name: __( 'Gradients', 'wpigma' ), field: 'gradient', initial: 'linear-gradient(90deg, #000, #fff)' },
+	{ path: [ 'typography', 'fontSizes' ], name: __( 'Font sizes', 'wpigma' ), field: 'size', initial: '1rem' },
+	{ path: [ 'typography', 'fontFamilies' ], name: __( 'Font families', 'wpigma' ), field: 'fontFamily', initial: 'system-ui' },
+	{ path: [ 'spacing', 'spacingSizes' ], name: __( 'Spacing', 'wpigma' ), field: 'size', initial: '1rem' },
+	{ path: [ 'shadow', 'presets' ], name: __( 'Shadows', 'wpigma' ), field: 'shadow', initial: '0 4px 12px #0003' },
+	{ path: [ 'color', 'duotone' ], name: __( 'Duotone', 'wpigma' ), field: 'colors', initial: [ '#222222', '#ffffff' ] },
 ];
-function Tokens( { type, document, base, effective, onChange } ) {
+const originLabel = ( origin ) => ( {
+	default: __( 'WordPress default', 'wpigma' ),
+	blocks: __( 'Block defaults', 'wpigma' ),
+	theme: __( 'Theme (resolved)', 'wpigma' ),
+	custom: __( 'Design override', 'wpigma' ),
+} )[ origin ];
+const displayToken = ( value ) => Array.isArray( value ) ? value.join( ' / ' ) : String( value ?? '' );
+
+function TokenPreview( { type, item } ) {
+	const value = item[ type.field ];
+	const safeGradient = typeof value === 'string' && /^(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test( value ) && ! /url\s*\(/i.test( value );
+	const size = typeof value === 'string' ? value : undefined;
+	let style = {};
+	let content = null;
+	if ( type.field === 'color' ) { style = { backgroundColor: value }; }
+	else if ( type.field === 'gradient' ) { style = { backgroundImage: safeGradient ? value : undefined }; }
+	else if ( type.field === 'fontFamily' ) { content = <span style={ { fontFamily: value, fontSize: '24px' } }>Aa</span>; }
+	else if ( type.field === 'size' && type.path[ 0 ] === 'typography' ) { content = <span style={ { fontSize: size, lineHeight: 1.1 } }>Aa</span>; }
+	else if ( type.field === 'size' ) { content = <span className="wpigma-spacing-sample" style={ { width: size } } />; }
+	else if ( type.field === 'shadow' ) { content = <span className="wpigma-shadow-sample" style={ { boxShadow: value } } />; }
+	else if ( type.field === 'colors' ) { content = <span className="wpigma-duotone-sample">{ ( Array.isArray( value ) ? value : [] ).map( ( color, index ) => <span key={ index } style={ { backgroundColor: color } } /> ) }</span>; }
+	return <span aria-hidden="true" className={ 'wpigma-token-preview is-' + type.path.join( '-' ) } style={ style }>{ content }</span>;
+}
+
+function Tokens( { type, document, base, onChange } ) {
 	const path = [ 'settings', ...type.path ];
 	const current = readPath( document, path );
 	const list = Array.isArray( current ) ? current : Array.isArray( current?.custom ) ? current.custom : [];
-	const all = presetList( readPath( effective, path ) || readPath( base, path ) );
+	const rows = tokenRows( readPath( base, path ), current );
 	const [ slug, setSlug ] = useState( '' );
 	const [ selected, setSelected ] = useState( '' );
-	const items = [ ...new Map( [ ...all, ...list ].map( ( item ) => [ item.slug, item ] ) ).values() ];
 	const [ error, setError ] = useState( '' );
-	// Preserve origin structure in imported documents; new user presets use native custom origin.
-	const save = ( next ) => onChange( path, Array.isArray( current ) ? next : { ...( current || {} ), custom: next } );
+	const save = ( next ) => onChange( path, writeTokenList( current, next ) );
+	const row = rows.find( ( entry ) => entry.item.slug === selected );
+	const item = row?.item;
+	const inherited = row?.layers.filter( ( layer ) => layer.origin !== 'custom' ).at( -1 );
+	const change = ( changes ) => save( updatePreset( list, item.slug, { ...item, ...changes } ) );
 	return <PanelBody title={ type.name } initialOpen={ type.field === 'color' }>
-		<p className="wpigma-muted">{ __( 'Theme and core presets are inherited. Draft changes create user presets with the same stable slug.', 'wpigma' ) }</p>
-		{ type.field === 'color' && <div className="wpigma-palette-grid">{ items.map( ( item ) => <Button key={ item.slug } className={ 'wpigma-palette-tile ' + ( selected === item.slug ? 'is-selected' : '' ) } onClick={ () => setSelected( selected === item.slug ? '' : item.slug ) } aria-pressed={ selected === item.slug }><span className="wpigma-palette-colour" style={ { backgroundColor: item.color } } /><span>{ item.name || item.slug }</span><small>{ item.color }</small></Button> ) }</div> }
-		{ items.filter( ( item ) => type.field !== 'color' || selected === item.slug ).map( ( item ) => {
-			const own = list.find( ( entry ) => entry.slug === item.slug );
-			return <div key={ item.slug } className="wpigma-token">
-				<div className="wpigma-token-title">{ type.field === 'color' && <span className="wpigma-swatch" style={ { backgroundColor: item.color } } /> }<strong>{ item.name || item.slug }</strong><code>{ item.slug }</code></div>
-				<TextControl label={ type.field } hideLabelFromVision value={ item[ type.field ] || '' } onChange={ ( value ) => save( updatePreset( list, item.slug, { ...item, [ type.field ]: value } ) ) } />
-				{ type.field === 'color' && <ColorPicker color={ item.color || '#000000' } onChange={ ( color ) => save( updatePreset( list, item.slug, { ...item, color } ) ) } enableAlpha /> }
-				{ own && <Button variant="tertiary" isDestructive size="small" onClick={ () => save( removePreset( list, item.slug ) ) }>{ __( 'Remove override', 'wpigma' ) }</Button> }
-			</div>;
-		} ) }
+		<p className="wpigma-muted">{ __( 'Select a token to edit its value or inspect its source.', 'wpigma' ) }</p>
+		<div className="wpigma-palette-grid wpigma-token-grid">{ rows.map( ( entry ) => <Button key={ entry.item.slug } className={ 'wpigma-palette-tile ' + ( selected === entry.item.slug ? 'is-selected' : '' ) } onClick={ () => setSelected( selected === entry.item.slug ? '' : entry.item.slug ) } aria-pressed={ selected === entry.item.slug }><TokenPreview type={ type } item={ entry.item } /><span>{ entry.item.name || entry.item.slug }</span><small title={ displayToken( entry.item[ type.field ] ) }>{ displayToken( entry.item[ type.field ] ) }</small><small className="wpigma-token-origin">{ originLabel( entry.origin ) }</small></Button> ) }</div>
+		{ item && <div className="wpigma-token wpigma-token-detail">
+			<div className="wpigma-token-title"><strong>{ item.name || item.slug }</strong><code>{ item.slug }</code></div>
+			<TextControl label={ __( 'Name', 'wpigma' ) } value={ item.name || '' } onChange={ ( name ) => change( { name } ) } />
+			{ type.field === 'colors' ? ( Array.isArray( item.colors ) ? item.colors : [] ).map( ( color, index ) => <TextControl key={ index } label={ __( 'Colour', 'wpigma' ) + ' ' + ( index + 1 ) } value={ color } onChange={ ( value ) => change( { colors: item.colors.map( ( existing, position ) => position === index ? value : existing ) } ) } /> ) : <TextControl label={ __( 'Value', 'wpigma' ) } value={ displayToken( item[ type.field ] ) } onChange={ ( value ) => change( { [ type.field ]: value } ) } /> }
+			{ type.field === 'color' && <ColorPicker color={ item.color || '#000000' } onChange={ ( color ) => change( { color } ) } enableAlpha /> }
+			<div className="wpigma-token-layers"><strong>{ __( 'Source layers', 'wpigma' ) }</strong>{ [ ...row.layers ].reverse().map( ( layer ) => <div key={ layer.origin }><span>{ originLabel( layer.origin ) }{ layer.origin === row.origin ? ' · ' + __( 'Current', 'wpigma' ) : '' }</span><code>{ displayToken( layer.item[ type.field ] ) }</code></div> ) }</div>
+			{ row.origin === 'custom' && <Button variant="secondary" isDestructive={ ! inherited } onClick={ () => { save( removePreset( list, item.slug ) ); if ( ! inherited ) { setSelected( '' ); } } }>{ inherited ? __( 'Reset to inherited value', 'wpigma' ) : __( 'Remove token', 'wpigma' ) }</Button> }
+		</div> }
 		<TextControl label={ __( 'New preset slug', 'wpigma' ) } value={ slug } onChange={ setSlug } />
-		<Button variant="secondary" onClick={ () => { try { if ( all.some( ( item ) => item.slug === slug ) || list.some( ( item ) => item.slug === slug ) ) { throw new Error( 'This slug already exists.' ); } save( updatePreset( list, slug, { name: slug, [ type.field ]: type.initial } ) ); setSlug( '' ); setError( '' ); } catch ( e ) { setError( e.message ); } } }>{ __( 'Add token', 'wpigma' ) }</Button>
+		<Button variant="secondary" onClick={ () => { try { if ( rows.some( ( entry ) => entry.item.slug === slug ) ) { throw new Error( __( 'This slug already exists.', 'wpigma' ) ); } save( updatePreset( list, slug, { name: slug, [ type.field ]: type.initial } ) ); setSelected( slug ); setSlug( '' ); setError( '' ); } catch ( e ) { setError( e.message ); } } }>{ __( 'Add token', 'wpigma' ) }</Button>
 		{ error && <Notice status="error" isDismissible={ false }>{ error }</Notice> }
 	</PanelBody>;
 }
