@@ -16,7 +16,7 @@ Use compact 32px desktop navigation/control targets where appropriate, 44px mini
 
 - The 12px workspace inset and panel radius are structural; preserve adjustable sidebar widths, collapse behaviour and mobile tabs. At 900px and below use one panel at a time, not tiny floating desktop panels.
 - 12px interface text, 11px metadata, 14px headings and 16px dialog titles. One system sans-serif family; tabular numerals for dimensions and zoom. Align controls to a 4px spacing rhythm.
-- Use blue only for primary actions, selection and focus. Use neutral hover, explicit labels for status and warning/danger only where meaningful. Input boundaries and text must retain contrast; touch targets at least 44px in the mobile workspace. Avoid decorative motion.
+- Use muted teal only for primary actions, selection and focus. Use neutral hover, explicit labels for status and warning/danger only where meaningful. Input boundaries and text must retain contrast; touch targets at least 44px in the mobile workspace. Avoid decorative motion.
 - Use real consistent SVG icons, not Unicode substitutes. Native WordPress components provide semantics, keyboard and focus behaviour. Portal styling must match the application. Never apply native control overrides to theme frame content.
 - `src/ui/foundations.css` defines semantic values; `src/ui/studio.css` applies shared component treatments after existing layout CSS. Storybook imports the exact same production styles. No alternate preview styling for the selected design language.
 
@@ -44,3 +44,7 @@ See [review tooling](docs/design/README.md).
 ### Navigation and properties
 
 Use the shared LayerRow and FrameSection for hierarchical navigation. Disclosure and selection are distinct native buttons; icons and indentation communicate hierarchy without decorative colour. PropertyRow separates the readable property label and explicit source (Inherited, Not set, Override) from the value. Reset is a labelled contextual action; complex JSON editing is progressively disclosed. Colour controls display a literal swatch only for literal hex colours; token references remain textual to avoid misrepresenting the resolved value. Maintain keyboard and touch accessibility.
+
+### Control state contract
+
+Studio owns button foreground and background pairs for default, hover, active, selected, disabled and keyboard focus states. Native WordPress button styles must not leak black backgrounds or WordPress blue into chrome. The accent is muted teal (#146B60); white text on solid primary buttons, dark teal on pale selected surfaces. Keep focus distinct from selection. Renderer controls use two persistent labels and a sliding selection indicator, with reduced-motion support. Keep app header, frame header and navigation content inset from edges; do not inject padding or colours into the actual theme preview.

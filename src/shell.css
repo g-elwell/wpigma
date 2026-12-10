@@ -517,17 +517,6 @@
 	width: 100%;
 }
 
-.wpigma-frame-bar .wpigma-renderer-toggle.components-button {
-	flex: 0 0 auto;
-	min-height: 24px;
-	height: 24px;
-	padding: 2px 5px;
-	gap: 3px;
-	background: var(--wpigma-surface);
-	border: 1px solid var(--wpigma-control-border);
-	border-radius: var(--wpigma-radius);
-	font-size: 10px;
-}
 
 .wpigma-frame-bar .wpigma-frame-size {
 	font-size: 10px;
@@ -554,8 +543,4 @@
 		height: 44px;
 	}
 
-	.wpigma-frame-bar .wpigma-renderer-toggle.components-button {
-		min-height: 36px;
-		height: 36px;
 	}
-}

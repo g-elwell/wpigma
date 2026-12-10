@@ -217,9 +217,6 @@
 	color: var(--wpigma-ink);
 }
 
-.wpigma-frame-bar .wpigma-renderer-toggle.components-button {
-	font-size: var(--wpigma-text-small);
-}
 
 .wpigma-frame-bar .components-button {
 	flex-shrink: 0;
@@ -418,11 +415,7 @@ body:has(#wpigma-root) .components-modal__header-heading {
 		height: var(--wpigma-touch-height);
 	}
 
-	.wpigma-frame-bar .wpigma-renderer-toggle.components-button {
-		min-height: var(--wpigma-touch-height);
-		height: auto;
-	}
-
+	
 	:is(#wpigma-root :is(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame)) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
 		min-height: var(--wpigma-touch-height);
 		font-size: 16px;
@@ -703,5 +696,246 @@ body:has(#wpigma-root) .components-modal__header-heading {
 
 	.wpigma-token-create {
 		flex-wrap: wrap;
+	}
+}
+
+/* Button state contract: a foreground and background always change together.
+   Scope to app chrome and its portals, never the preview's theme. */
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button {
+	--wp-components-color-accent: var(--wpigma-accent);
+	color: var(--wpigma-ink);
+	background-color: transparent;
+	box-shadow: none;
+	border-radius: var(--wpigma-radius);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:where(:not(.wpigma-renderer-option, .wpigma-layer-name, .wpigma-layer-toggle)):not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--wpigma-ink);
+	background-color: var(--wpigma-hover);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:where(:not(.wpigma-renderer-option, .wpigma-layer-name, .wpigma-layer-toggle)):not(:disabled):not([aria-disabled="true"]):active {
+	color: var(--wpigma-ink);
+	background-color: var(--wpigma-pressed);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:where(:not(.wpigma-renderer-option, .wpigma-layer-name, .wpigma-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected) {
+	color: var(--wpigma-accent-ink);
+	background-color: var(--wpigma-selected);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:where(:not(.wpigma-renderer-option, .wpigma-layer-name, .wpigma-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected):not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--wpigma-accent-ink);
+	background-color: var(--wpigma-selected-hover);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-secondary {
+	color: var(--wpigma-ink);
+	background-color: var(--wpigma-surface);
+	box-shadow: inset 0 0 0 1px var(--wpigma-control-border);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-secondary:not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--wpigma-ink);
+	background-color: var(--wpigma-hover);
+	box-shadow: inset 0 0 0 1px var(--wpigma-control-edge);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-primary {
+	color: var(--wpigma-on-accent);
+	background-color: var(--wpigma-accent);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-primary:not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--wpigma-on-accent);
+	background-color: var(--wpigma-accent-hover);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-primary:not(:disabled):not([aria-disabled="true"]):active {
+	color: var(--wpigma-on-accent);
+	background-color: var(--wpigma-accent-active);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-destructive {
+	color: var(--wpigma-danger);
+	background-color: transparent;
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-destructive:not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--wpigma-danger);
+	background-color: var(--wpigma-danger-hover);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-primary.is-destructive {
+	color: var(--wpigma-on-accent);
+	background-color: var(--wpigma-danger);
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-primary.is-destructive:not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--wpigma-on-accent);
+	background-color: #8c2025;
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:focus:not(:focus-visible) {
+	box-shadow: none;
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:focus-visible {
+	outline: var(--wpigma-focus-ring);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+:is(#wpigma-root :where(.wpigma-header, .wpigma-shell-tools, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:is(:disabled, [aria-disabled="true"]) {
+	color: var(--wpigma-disabled-ink);
+	background-color: var(--wpigma-disabled-surface);
+	box-shadow: none;
+	opacity: 1;
+	cursor: not-allowed;
+}
+
+/* Layer selection belongs to the whole row, rather than its individual buttons. */
+#wpigma-root .wpigma-layer-row .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle) {
+	background-color: transparent;
+}
+
+#wpigma-root .wpigma-layer-row.is-active .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle) {
+	color: var(--wpigma-accent-ink);
+	background-color: transparent;
+}
+
+#wpigma-root .wpigma-layer-row .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle):hover {
+	background-color: var(--wpigma-hover);
+}
+
+#wpigma-root .wpigma-layer-row.is-active .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle):hover {
+	background-color: var(--wpigma-selected-hover);
+}
+
+#wpigma-root .wpigma-layer-row .components-button:focus-visible {
+	outline-offset: -2px;
+}
+
+.wpigma-shell-tools {
+	padding-inline: var(--wpigma-section-space);
+	gap: var(--wpigma-space-2);
+}
+
+.wpigma-header-actions {
+	gap: var(--wpigma-space-2);
+}
+
+.wpigma-design-system,
+.wpigma-frame-navigator {
+	padding-inline: var(--wpigma-space-3);
+}
+
+.wpigma-design-system .wpigma-navigation-heading,
+.wpigma-frame-navigator .wpigma-section-row {
+	padding-inline: var(--wpigma-space-2);
+}
+
+.wpigma-layer-tree {
+	margin-inline-start: var(--wpigma-space-3);
+	padding-inline-start: var(--wpigma-space-2);
+}
+
+.wpigma-frame-bar {
+	height: auto;
+	min-height: 38px;
+	padding: var(--wpigma-space-1) var(--wpigma-space-1) var(--wpigma-space-2);
+	gap: var(--wpigma-space-1);
+}
+
+.wpigma-renderer-switch {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	flex: 0 0 auto;
+	align-items: stretch;
+	isolation: isolate;
+	padding: 2px;
+	border: 1px solid var(--wpigma-control-border);
+	border-radius: var(--wpigma-radius);
+	background: var(--wpigma-subtle);
+}
+
+.wpigma-renderer-indicator {
+	position: absolute;
+	z-index: -1;
+	inset: 2px auto 2px 2px;
+	width: calc((100% - 4px) / 2);
+	border-radius: 4px;
+	background: var(--wpigma-selected);
+	box-shadow: inset 0 0 0 1px var(--wpigma-accent);
+	transform: translateX(0);
+	transition: transform 160ms ease-out;
+	pointer-events: none;
+}
+
+.wpigma-renderer-switch[data-renderer="frontend"] .wpigma-renderer-indicator {
+	transform: translateX(100%);
+}
+
+#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button {
+	height: auto;
+	min-height: 26px;
+	padding: 2px 6px;
+	justify-content: center;
+	font-size: var(--wpigma-text-small);
+	color: var(--wpigma-muted);
+	background-color: transparent;
+	white-space: nowrap;
+	box-shadow: none;
+}
+
+#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button[aria-pressed="true"] {
+	color: var(--wpigma-accent-ink);
+	font-weight: 600;
+	background-color: transparent;
+}
+
+#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button:not(:disabled):not([aria-pressed="true"]):hover {
+	color: var(--wpigma-ink);
+	background-color: transparent;
+}
+
+#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button:focus-visible {
+	outline-offset: -2px;
+}
+
+#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button:disabled {
+	color: var(--wpigma-disabled-ink);
+}
+
+@media (max-width: 900px) {
+	.wpigma-frame-bar {
+		min-height: var(--wpigma-touch-height);
+		flex-wrap: wrap;
+		height: auto;
+	}
+	#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button {
+		min-height: var(--wpigma-touch-height);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wpigma-renderer-indicator {
+		transition: none;
+	}
+}
+
+@container (max-width: 360px) {
+	.wpigma-frame-bar .wpigma-frame-size {
+		display: none;
+	}
+}
+
+@container (max-width: 210px) {
+	.wpigma-frame-bar {
+		flex-wrap: wrap;
+	}
+	.wpigma-frame-bar .wpigma-frame-name {
+		flex-basis: 100%;
 	}
 }
