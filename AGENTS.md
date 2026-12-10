@@ -24,3 +24,5 @@
 - Maintain deterministic tests for intent, untouched-value preservation, reset, conflicts, native publish, permissions and preview isolation. Do not claim production readiness without runtime validation.
 
 See [architecture and delivery plan](docs/ARCHITECTURE.md).
+
+- Maintain a single transient `wpigma/selection` store for canvas, frame, block and design-system selection. The inspector is derived from selection; only block selections have local Design/Settings tabs. Do not reintroduce a second navigation hierarchy or a separate Assets panel. Frame creation uses the shared frame dialog; draft management belongs in the header. Distinguish an active preview from a selected object.

@@ -9,6 +9,7 @@ import { store } from './store';
 import { canvasStore } from './canvas-store';
 import { makeFrame, nextPosition, MAX_FRAMES, fitFrames } from './frames';
 import { stableJSON } from './document';
+import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
 
 const frameId = () => globalThis.crypto?.randomUUID?.() || `frame-${ Date.now() }-${ Math.random().toString( 36 ).slice( 2 ) }`;
@@ -138,7 +139,7 @@ function usePreviewSelection( ref, callback, enabled ) {
 			const element = node.closest?.( 'h1,h2,h3,h4,h5,h6,a,button,figcaption,cite' )?.tagName.toLowerCase();
 			if ( ! name && ! element ) { return; }
 			event.preventDefault(); event.stopPropagation();
-			latest.current( name, element === 'a' ? 'link' : element === 'figcaption' ? 'caption' : element );
+			latest.current( name, element === 'a' ? 'link' : element === 'figcaption' ? 'caption' : element, block?.getAttribute( 'data-block' ) );
 		};
 		const attach = () => {
 			for ( const [ iframe, cleanup ] of cleanups ) { if ( ! root.contains( iframe ) ) { cleanup(); cleanups.delete( iframe ); } }
@@ -162,7 +163,7 @@ function PreviewFrame( { frame, scale, focus, selected, data, home, document, re
 		const observer = new window.IntersectionObserver( ( [ entry ] ) => setVisible( entry.isIntersecting ), { rootMargin: '160px' } );
 		observer.observe( root.current ); return () => observer.disconnect();
 	}, [ focus ] );
-	usePreviewSelection( body, ( block, element ) => { onSelect(); onInspect( block, element ); }, visible );
+	usePreviewSelection( body, ( block, element, clientId ) => { onSelect(); onInspect( frame.id, block, element, uniqueBlockPath( blocks, block, clientId ) ); }, visible );
 	const width = frame.width * scale;
 	const height = frame.height * scale;
 	return <article ref={ root } className={ 'wpigma-preview-card' + ( selected ? ' is-selected' : '' ) } style={ { width, ...( focus ? {} : { position: 'absolute', left: ( offset?.x ?? frame.x ) * scale, top: ( offset?.y ?? frame.y ) * scale } ) } }>
@@ -178,37 +179,53 @@ function PreviewFrame( { frame, scale, focus, selected, data, home, document, re
 		{ frame.renderer === 'frontend' && visible && status === 'updating' && <span className="wpigma-frame-updating">{ __( 'Updating…', 'wpigma' ) }</span> }
 	</article>;
 }
-function BlockLayers( { blocks, onInspect, blockTypes, depth = 0 } ) {
-	return <ul className="wpigma-layer-tree">{ blocks.map( ( block, index ) => <li key={ block.clientId || index }><Button className="wpigma-layer-node" onClick={ () => onInspect( block.name ) }>{ blockTypes.find( ( item ) => item.name === block.name )?.title || block.name }</Button>{ !! block.innerBlocks?.length && depth < 12 && <BlockLayers blocks={ block.innerBlocks } onInspect={ onInspect } blockTypes={ blockTypes } depth={ depth + 1 } /> }</li> ) }</ul>;
+function BlockLayer( { block, path, frameId, selection, blockTypes, onInspect } ) {
+	const hasChildren = !! block.innerBlocks?.length && path.length < 12;
+	const [ expanded, setExpanded ] = useState( path.length === 1 );
+	const inFrame = selection.type === 'block' && selection.frameId === frameId;
+	const active = inFrame && sameBlockPath( selection.blockPath, path ) && selection.blockName === block.name;
+	const containsSelection = inFrame && isPathAncestor( path, selection.blockPath );
+	useEffect( () => { if ( containsSelection ) { setExpanded( true ); } }, [ containsSelection ] );
+	const name = blockTypes.find( ( item ) => item.name === block.name )?.title || block.name;
+	return <li><div className={ 'wpigma-layer-row' + ( active ? ' is-active' : '' ) }>
+		{ hasChildren ? <Button className="wpigma-layer-toggle" label={ expanded ? __( 'Collapse block', 'wpigma' ) : __( 'Expand block', 'wpigma' ) } aria-expanded={ expanded } onClick={ () => setExpanded( ! expanded ) }>{ expanded ? '▾' : '▸' }</Button> : <span className="wpigma-layer-indent" aria-hidden="true" /> }
+		<Button className="wpigma-layer-name" aria-pressed={ active } onClick={ () => onInspect( frameId, block.name, '', path ) }><span aria-hidden="true">▫</span> { name }</Button>
+	</div>{ hasChildren && expanded && <BlockLayers blocks={ block.innerBlocks } parentPath={ path } frameId={ frameId } selection={ selection } blockTypes={ blockTypes } onInspect={ onInspect } /> }</li>;
 }
-function FrameLayer( { frame, active, data, home, blockTypes, onSelect, onInspect } ) {
-	const [ expanded, setExpanded ] = useState( false );
+function BlockLayers( { blocks, parentPath = [], frameId, selection, blockTypes, onInspect } ) {
+	return <ul className="wpigma-layer-tree">{ blocks.map( ( block, index ) => <BlockLayer key={ index + ':' + block.name } block={ block } path={ [ ...parentPath, index ] } frameId={ frameId } selection={ selection } blockTypes={ blockTypes } onInspect={ onInspect } /> ) }</ul>;
+}
+function FrameLayer( { frame, selection, data, home, blockTypes, onSelect, onInspect } ) {
+	const [ expanded, setExpanded ] = useState( true );
 	const source = useFrameSource( frame, data, home );
-	return <div className="wpigma-frame-layer"><div className={ 'wpigma-layer-row' + ( active ? ' is-active' : '' ) }><Button className="wpigma-layer-toggle" label={ expanded ? __( 'Collapse frame', 'wpigma' ) : __( 'Expand frame', 'wpigma' ) } aria-expanded={ expanded } onClick={ () => setExpanded( ! expanded ) }>{ expanded ? '▾' : '▸' }</Button><Button className="wpigma-layer-name" onClick={ () => onSelect( frame.id ) }><span aria-hidden="true">▣</span> { frame.name }</Button></div>{ expanded && ( source.blocks.length ? <BlockLayers blocks={ source.blocks } blockTypes={ blockTypes } onInspect={ ( name ) => { onSelect( frame.id ); onInspect( name ); } } /> : <p className="wpigma-layer-empty">{ __( 'No block structure available for this preview.', 'wpigma' ) }</p> ) }</div>;
+	const active = selection.type === 'frame' && selection.frameId === frame.id;
+	const containsSelection = selection.type === 'block' && selection.frameId === frame.id;
+	useEffect( () => { if ( containsSelection ) { setExpanded( true ); } }, [ containsSelection ] );
+	return <div className="wpigma-frame-layer"><div className={ 'wpigma-layer-row' + ( active ? ' is-active' : '' ) }>
+		<Button className="wpigma-layer-toggle" label={ expanded ? __( 'Collapse frame', 'wpigma' ) : __( 'Expand frame', 'wpigma' ) } aria-expanded={ expanded } onClick={ () => setExpanded( ! expanded ) }>{ expanded ? '▾' : '▸' }</Button>
+		<Button className="wpigma-layer-name" aria-pressed={ active } onClick={ () => onSelect( frame.id ) }><span aria-hidden="true">▣</span> { frame.name }</Button>
+	</div>{ expanded && ( source.blocks.length ? <BlockLayers blocks={ source.blocks } frameId={ frame.id } selection={ selection } blockTypes={ blockTypes } onInspect={ onInspect } /> : <p className="wpigma-layer-empty">{ __( 'No block structure available for this preview.', 'wpigma' ) }</p> ) }</div>;
 }
-export function FrameNavigator( { editor, bootstrap, blockTypes, onRequest, onFrameSelect, onInspect } ) {
-	const [ tab, setTab ] = useState( 'layers' );
-	const [ search, setSearch ] = useState( '' );
-	const [ kind, setKind ] = useState( 'block' );
+export function FrameNavigator( { editor, bootstrap, blockTypes, selection, onRequest, onFrameSelect, onInspect } ) {
 	const canvas = useSelect( ( select ) => select( canvasStore ).getCanvas( editor.id ), [ editor.id ] );
 	const { change } = useDispatch( canvasStore );
 	const content = useContent();
 	const data = useMemo( () => getContent( content ), [ content.posts, content.pages, content.templates, content.parts, content.patterns, content.savedPatterns ] );
-	const selectFrame = ( id ) => { if ( id !== canvas?.active ) { change( editor.id, { type: 'select', id } ); } onFrameSelect( id ); };
-	const entries = kind === 'block' ? blockTypes.map( ( block ) => ( { name: block.title || block.name, block: block.name } ) ) : kind === 'style-book' || kind === 'composition' || kind === 'url' ? [ { name: sourceOptions.find( ( option ) => option.value === kind )?.label } ] : ( { pattern: data.patterns, template: data.templates, part: data.parts, post: data.posts }[ kind ] || [] ).map( ( item ) => ( { name: title( item ), record: String( item.id ) } ) );
-	return <section className="wpigma-frame-navigator" aria-label={ __( 'Canvas navigation', 'wpigma' ) }>
-		<div className="wpigma-sidebar-tabs">{ [ [ 'layers', __( 'Layers', 'wpigma' ) ], [ 'assets', __( 'Assets', 'wpigma' ) ] ].map( ( [ value, label ] ) => <Button key={ value } className={ tab === value ? 'is-active' : '' } aria-pressed={ tab === value } onClick={ () => setTab( value ) }>{ label }</Button> ) }</div>
-		{ tab === 'layers' ? <><div className="wpigma-section-row"><strong>{ __( 'Frames', 'wpigma' ) }</strong><Button label={ __( 'Add frame', 'wpigma' ) } disabled={ ( canvas?.frames.length || 0 ) >= MAX_FRAMES } onClick={ () => onRequest( { type: 'add' } ) }>+</Button></div>{ canvas?.frames.map( ( frame ) => <FrameLayer key={ frame.id } frame={ frame } active={ canvas.active === frame.id } data={ data } home={ bootstrap.home } blockTypes={ blockTypes } onSelect={ selectFrame } onInspect={ onInspect } /> ) }{ ! canvas?.frames.length && <p className="wpigma-layer-empty">{ __( 'Add a preview frame to begin.', 'wpigma' ) }</p> }</> : <div className="wpigma-asset-list"><SelectControl label={ __( 'Asset type', 'wpigma' ) } value={ kind } options={ sourceOptions } onChange={ setKind } /><TextControl label={ __( 'Search assets', 'wpigma' ) } value={ search } onChange={ setSearch } />{ entries.filter( ( item ) => ( item.name || '' ).toLowerCase().includes( search.toLowerCase() ) ).map( ( item, index ) => <Button className="wpigma-nav-item" key={ item.block || item.record || index } disabled={ ( canvas?.frames.length || 0 ) >= MAX_FRAMES } onClick={ () => onRequest( { type: 'add', patch: { source: kind, ...item } } ) }>{ item.name } <span className="wpigma-asset-add" aria-hidden="true">+</span></Button> ) }</div> }
+	const activate = ( id ) => { if ( id !== canvas?.active ) { change( editor.id, { type: 'select', id } ); } };
+	return <section className="wpigma-frame-navigator" aria-label={ __( 'Frames', 'wpigma' ) }>
+		<div className="wpigma-section-row"><h2 className="wpigma-navigation-heading">{ __( 'Frames', 'wpigma' ) }</h2><Button className="wpigma-add-frame" variant="secondary" disabled={ ! canvas || canvas.frames.length >= MAX_FRAMES } onClick={ () => onRequest( { type: 'add' } ) }>+ { __( 'Add new', 'wpigma' ) }</Button></div>
+		{ canvas?.frames.map( ( frame ) => <FrameLayer key={ frame.id } frame={ frame } selection={ selection } data={ data } home={ bootstrap.home } blockTypes={ blockTypes } onSelect={ ( id ) => { activate( id ); onFrameSelect( id ); } } onInspect={ ( id, name, element, path ) => { activate( id ); onInspect( id, name, element, path ); } } /> ) }
+		{ ! canvas?.frames.length && <p className="wpigma-layer-empty">{ canvas ? __( 'Add a preview frame to begin.', 'wpigma' ) : __( 'Loading frames…', 'wpigma' ) }</p> }
 	</section>;
 }
-export function FrameInspector( { editor, onRequest, onClear } ) {
+export function FrameInspector( { editor, frameId: selectedId, onRequest, onClear, onSelect } ) {
 	const canvas = useSelect( ( select ) => select( canvasStore ).getCanvas( editor.id ), [ editor.id ] );
 	const { change } = useDispatch( canvasStore );
-	const frame = canvas?.frames.find( ( item ) => item.id === canvas.active );
+	const frame = canvas?.frames.find( ( item ) => item.id === selectedId );
 	if ( ! frame ) { return <p className="wpigma-layer-empty">{ __( 'Select or add a frame.', 'wpigma' ) }</p>; }
-	return <div className="wpigma-frame-inspector"><strong>{ frame.name }</strong><p className="wpigma-muted">{ sourceOptions.find( ( item ) => item.value === frame.source )?.label } · { frame.width } × { frame.height } px</p><SelectControl label={ __( 'Rendering', 'wpigma' ) } value={ frame.renderer } disabled={ frame.source === 'url' } options={ [ { value: 'editor', label: __( 'Block editor', 'wpigma' ) }, { value: 'frontend', label: __( 'Front end', 'wpigma' ) } ] } onChange={ ( renderer ) => change( editor.id, { type: 'update', id: frame.id, patch: { renderer } } ) } /><Button variant="secondary" onClick={ () => onRequest( { type: 'configure', id: frame.id } ) }>{ __( 'Frame settings', 'wpigma' ) }</Button><Button variant="secondary" disabled={ frame.source === 'url' } onClick={ () => onRequest( { type: 'edit', id: frame.id } ) }>{ __( 'Edit blocks', 'wpigma' ) }</Button>{ frame.renderer === 'frontend' && <Button variant="secondary" onClick={ () => onRequest( { type: 'refresh', id: frame.id } ) }>{ __( 'Refresh preview', 'wpigma' ) }</Button> }<Button variant="secondary" disabled={ canvas.frames.length >= MAX_FRAMES } onClick={ () => { const id = frameId(); change( editor.id, { type: 'add', frame: makeFrame( id, { ...frame, id, ...nextPosition( canvas.frames, frame.id ), name: frame.name + ' copy' } ) } ); } }>{ __( 'Duplicate frame', 'wpigma' ) }</Button><Button isDestructive variant="tertiary" onClick={ () => { change( editor.id, { type: 'remove', id: frame.id } ); onClear(); } }>{ __( 'Remove frame', 'wpigma' ) }</Button><p className="wpigma-muted">{ __( 'Frame changes affect the preview only, not the published website.', 'wpigma' ) }</p></div>;
+	return <div className="wpigma-frame-inspector"><strong>{ frame.name }</strong><p className="wpigma-muted">{ sourceOptions.find( ( item ) => item.value === frame.source )?.label } · { frame.width } × { frame.height } px</p><SelectControl label={ __( 'Rendering', 'wpigma' ) } value={ frame.renderer } disabled={ frame.source === 'url' } options={ [ { value: 'editor', label: __( 'Block editor', 'wpigma' ) }, { value: 'frontend', label: __( 'Front end', 'wpigma' ) } ] } onChange={ ( renderer ) => change( editor.id, { type: 'update', id: frame.id, patch: { renderer } } ) } /><Button variant="secondary" onClick={ () => onRequest( { type: 'configure', id: frame.id } ) }>{ __( 'Frame settings', 'wpigma' ) }</Button><Button variant="secondary" disabled={ frame.source === 'url' } onClick={ () => onRequest( { type: 'edit', id: frame.id } ) }>{ __( 'Edit blocks', 'wpigma' ) }</Button>{ frame.renderer === 'frontend' && <Button variant="secondary" onClick={ () => onRequest( { type: 'refresh', id: frame.id } ) }>{ __( 'Refresh preview', 'wpigma' ) }</Button> }<Button variant="secondary" disabled={ canvas.frames.length >= MAX_FRAMES } onClick={ () => { const id = frameId(); change( editor.id, { type: 'add', frame: makeFrame( id, { ...frame, id, ...nextPosition( canvas.frames, frame.id ), name: frame.name + ' copy' } ) } ); onSelect( id ); } }>{ __( 'Duplicate frame', 'wpigma' ) }</Button><Button isDestructive variant="tertiary" onClick={ () => { change( editor.id, { type: 'remove', id: frame.id } ); onClear(); } }>{ __( 'Remove frame', 'wpigma' ) }</Button><p className="wpigma-muted">{ __( 'Frame changes affect the preview only, not the published website.', 'wpigma' ) }</p></div>;
 }
-export default function Canvas( { editor, bootstrap, resolved, blockTypes, onInspect, onFrameSelect, onClear, request, onRequestHandled } ) {
+export default function Canvas( { editor, bootstrap, resolved, blockTypes, selection, onInspect, onFrameSelect, onClear, request, onRequestHandled } ) {
 	const { resolve } = useDispatch( store );
 	const { change, retry } = useDispatch( canvasStore );
 	const { canvas, status, error } = useSelect( ( select ) => { const s = select( canvasStore ); return { canvas: s.getCanvas( editor.id ), status: s.getStatus( editor.id ), error: s.getError( editor.id ) }; }, [ editor.id ] );
@@ -255,7 +272,7 @@ export default function Canvas( { editor, bootstrap, resolved, blockTypes, onIns
 	const newFrame = () => setConfiguring( { add: true, frame: makeFrame( frameId(), { ...nextPosition( canvas.frames, canvas.active ), name: 'New frame' } ) } );
 	const update = ( id, patch ) => dispatch( { type: 'update', id, patch } );
 	const bounds = { width: Math.max( stageWidth, ...canvas.frames.map( ( frame ) => ( frame.x + frame.width + 100 ) * scale ) ), height: Math.max( 600, ...canvas.frames.map( ( frame ) => ( frame.y + frame.height + 160 ) * scale ) ) };
-	const selectFrame = ( id ) => { if ( id !== canvas.active ) { dispatch( { type: 'select', id } ); } onFrameSelect(); };
+	const selectFrame = ( id ) => { if ( id !== canvas.active ) { dispatch( { type: 'select', id } ); } onFrameSelect( id ); };
 	const fit = ( selectedOnly = false ) => {
 		if ( ! stage.current ) { return; }
 		const frames = selectedOnly && active ? [ active ] : canvas.frames;
@@ -277,11 +294,11 @@ export default function Canvas( { editor, bootstrap, resolved, blockTypes, onIns
 
 		<div ref={ stage } tabIndex={ 0 } role="region" aria-label={ __( 'Preview board', 'wpigma' ) } onKeyDown={ shortcuts } className={ 'wpigma-stage ' + ( focus ? 'is-focus' : 'is-canvas' ) } onPointerDown={ ( event ) => { if ( event.target.closest( '.wpigma-preview-card, button, input, select' ) ) { return; } event.currentTarget.focus( { preventScroll: true } ); onClear(); if ( focus ) { return; } pan.current = { x: event.clientX, y: event.clientY, left: stage.current.scrollLeft, top: stage.current.scrollTop }; event.currentTarget.setPointerCapture( event.pointerId ); } } onPointerMove={ ( event ) => { if ( pan.current ) { stage.current.scrollLeft = pan.current.left + pan.current.x - event.clientX; stage.current.scrollTop = pan.current.top + pan.current.y - event.clientY; } } } onPointerUp={ () => { pan.current = null; } } onPointerCancel={ () => { pan.current = null; } }>
 			{ ! canvas.frames.length && <div className="wpigma-empty-canvas"><h2>{ __( 'Start with a frame', 'wpigma' ) }</h2><p>{ __( 'Choose blocks, a pattern or an existing page.', 'wpigma' ) }</p><Button variant="primary" onClick={ newFrame }>Add frame</Button></div> }
-			<SlotFillProvider><BlockEditorProvider value={ emptyArray } settings={ settings } onInput={ noop } onChange={ noop }><div className="wpigma-board" style={ focus ? {} : bounds }>{ ( focus ? active ? [ active ] : [] : canvas.frames ).map( ( frame ) => <PreviewFrame key={ frame.id } frame={ frame } selected={ canvas.active === frame.id } focus={ focus } scale={ scale } data={ data } home={ bootstrap.home } document={ editor.document } reload={ reloads[ frame.id ] || 0 } onSelect={ () => selectFrame( frame.id ) } onInspect={ onInspect } onConfigure={ () => setConfiguring( { frame, add: false } ) } onMove={ ( patch ) => update( frame.id, patch ) } onFocus={ () => { selectFrame( frame.id ); dispatch( { type: 'mode', mode: 'focus' } ); } } /> ) }</div></BlockEditorProvider></SlotFillProvider>
+			<SlotFillProvider><BlockEditorProvider value={ emptyArray } settings={ settings } onInput={ noop } onChange={ noop }><div className="wpigma-board" style={ focus ? {} : bounds }>{ ( focus ? active ? [ active ] : [] : canvas.frames ).map( ( frame ) => <PreviewFrame key={ frame.id } frame={ frame } selected={ selection.frameId === frame.id } focus={ focus } scale={ scale } data={ data } home={ bootstrap.home } document={ editor.document } reload={ reloads[ frame.id ] || 0 } onSelect={ () => selectFrame( frame.id ) } onInspect={ onInspect } onConfigure={ () => { selectFrame( frame.id ); setConfiguring( { frame, add: false } ); } } onMove={ ( patch ) => update( frame.id, patch ) } onFocus={ () => { selectFrame( frame.id ); dispatch( { type: 'mode', mode: 'focus' } ); } } /> ) }</div></BlockEditorProvider></SlotFillProvider>
 		</div>
-		<div className="wpigma-floating-tools"><Button variant="primary" disabled={ canvas.frames.length >= MAX_FRAMES } onClick={ newFrame }>+ { __( 'Frame', 'wpigma' ) }</Button><div className="wpigma-segment"><Button className={ focus ? 'is-active' : '' } onClick={ () => dispatch( { type: 'mode', mode: 'focus' } ) }>{ __( 'Focus', 'wpigma' ) }</Button><Button className={ ! focus ? 'is-active' : '' } onClick={ () => dispatch( { type: 'mode', mode: 'canvas' } ) }>{ __( 'Canvas', 'wpigma' ) }</Button></div>{ ! focus && <div className="wpigma-segment wpigma-zoom"><Button label={ __( 'Zoom out', 'wpigma' ) } disabled={ canvas.zoom <= 10 } onClick={ () => dispatch( { type: 'zoom', zoom: canvas.zoom - 10 } ) }>−</Button><span>{ canvas.zoom }%</span><Button label={ __( 'Zoom in', 'wpigma' ) } disabled={ canvas.zoom >= 100 } onClick={ () => dispatch( { type: 'zoom', zoom: canvas.zoom + 10 } ) }>+</Button><Button title={ __( 'Fit all frames (Shift + 1)', 'wpigma' ) } onClick={ () => fit() }>{ __( 'Fit', 'wpigma' ) }</Button><Button disabled={ ! active } title={ __( 'Fit selected frame (Shift + 2)', 'wpigma' ) } onClick={ () => fit( true ) }>{ __( 'Fit selection', 'wpigma' ) }</Button></div> }</div>
+		<div className="wpigma-floating-tools"><Button variant="primary" disabled={ canvas.frames.length >= MAX_FRAMES } onClick={ newFrame }>+ { __( 'Add frame', 'wpigma' ) }</Button><div className="wpigma-segment"><Button className={ focus ? 'is-active' : '' } onClick={ () => dispatch( { type: 'mode', mode: 'focus' } ) }>{ __( 'Focus', 'wpigma' ) }</Button><Button className={ ! focus ? 'is-active' : '' } onClick={ () => dispatch( { type: 'mode', mode: 'canvas' } ) }>{ __( 'Canvas', 'wpigma' ) }</Button></div>{ ! focus && <div className="wpigma-segment wpigma-zoom"><Button label={ __( 'Zoom out', 'wpigma' ) } disabled={ canvas.zoom <= 10 } onClick={ () => dispatch( { type: 'zoom', zoom: canvas.zoom - 10 } ) }>−</Button><span>{ canvas.zoom }%</span><Button label={ __( 'Zoom in', 'wpigma' ) } disabled={ canvas.zoom >= 100 } onClick={ () => dispatch( { type: 'zoom', zoom: canvas.zoom + 10 } ) }>+</Button><Button title={ __( 'Fit all frames (Shift + 1)', 'wpigma' ) } onClick={ () => fit() }>{ __( 'Fit', 'wpigma' ) }</Button><Button disabled={ ! active } title={ __( 'Fit selected frame (Shift + 2)', 'wpigma' ) } onClick={ () => fit( true ) }>{ __( 'Fit selection', 'wpigma' ) }</Button></div> }</div>
 		<div className="wpigma-canvas-footer"><span role="status">{ status === 'load-error' || status === 'error' ? __( 'Not saved', 'wpigma' ) : status === 'saving' ? __( 'Saving…', 'wpigma' ) : resolved?.key === key ? __( 'Saved', 'wpigma' ) : __( 'Resolving styles…', 'wpigma' ) } · </span>{ canvas.frames.length } / { MAX_FRAMES } { __( 'frames · All previews share the same draft design. Drag frame headers or the canvas background.', 'wpigma' ) }</div>
-		{ configuring && <FrameSettings frame={ configuring.frame } data={ data } blockTypes={ blockTypes } home={ bootstrap.home } onClose={ () => setConfiguring( null ) } onApply={ ( frame ) => { if ( configuring.add ) { dispatch( { type: 'add', frame } ); setReveal( { id: frame.id } ); onFrameSelect(); } else { update( frame.id, frame ); } setConfiguring( null ); } } /> }
-		{ editing && <CompositionEditor initial={ editing.blocks } settings={ settings } onClose={ () => setEditing( null ) } onApply={ ( markup ) => { update( editing.frame.id, { source: 'composition', markup } ); setEditing( null ); } } /> }
+		{ configuring && <FrameSettings frame={ configuring.frame } data={ data } blockTypes={ blockTypes } home={ bootstrap.home } onClose={ () => setConfiguring( null ) } onApply={ ( frame ) => { if ( configuring.add ) { dispatch( { type: 'add', frame } ); setReveal( { id: frame.id } ); onFrameSelect( frame.id ); } else { update( frame.id, frame ); } setConfiguring( null ); } } /> }
+		{ editing && <CompositionEditor initial={ editing.blocks } settings={ settings } onClose={ () => setEditing( null ) } onApply={ ( markup ) => { update( editing.frame.id, { source: 'composition', markup } ); onFrameSelect( editing.frame.id ); setEditing( null ); } } /> }
 	</section>;
 }

@@ -1,5 +1,5 @@
 import { createRoot, useEffect, useRef, useState } from '@wordpress/element';
-import { Button, Notice, Spinner, SelectControl, TextControl, TextareaControl, Modal, Popover } from '@wordpress/components';
+import { Button, Notice, Spinner, SelectControl, TextControl, TextareaControl, Modal, Popover, Dropdown } from '@wordpress/components';
 import { useSelect, useDispatch } from '@wordpress/data';
 import { store as blocksStore, getBlockType } from '@wordpress/blocks';
 import { registerCoreBlocks } from '@wordpress/block-library';
@@ -10,6 +10,8 @@ import { dirty, parseDocument, stableJSON, readPath } from './document';
 import Inspector from './inspector';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
+import { selectionStore } from './selection-store';
+import { inspectorContext, selectionKey } from './selection';
 import './index.css';
 import './shell.css';
 
@@ -31,29 +33,10 @@ function JSONModal( { document, version, onApply, onClose } ) {
 		<Button variant="primary" onClick={ () => { try { onApply( parseDocument( text, version ) ); onClose(); } catch ( e ) { setError( e.message ); } } }>{ __( 'Apply document', 'wpigma' ) }</Button>
 	</Modal>;
 }
-function Navigator( { mode, setMode, target, setTarget, blockTypes, document, base, schema } ) {
-	const [ search, setSearch ] = useState( '' );
-	const block = target.includes( 'blocks' ) ? target[ target.indexOf( 'blocks' ) + 1 ] : '';
-	const element = target.includes( 'elements' ) ? target[ target.indexOf( 'elements' ) + 1 ] : '';
-	const [ expanded, setExpanded ] = useState( {} );
-	const [ showElements, setShowElements ] = useState( false );
-	const selectTarget = ( b, e, s, v, bp = '' ) => { setTarget( [ ...( b ? [ 'blocks', b ] : [] ), ...( v ? [ 'variations', v ] : [] ), ...( b && bp ? [ bp ] : [] ), ...( e ? [ 'elements', e ] : [] ), ...( ! b && bp ? [ bp ] : [] ), ...( s ? [ s ] : [] ) ] ); };
-	const knownElements = [ ...new Set( [ ...( schema?.elements || elements ), ...Object.keys( readPath( document, [ 'styles', 'elements' ] ) || {} ), ...Object.keys( readPath( base, [ 'styles', 'elements' ] ) || {} ) ] ) ];
-	return <nav className="wpigma-nav" aria-label={ __( 'Design navigation', 'wpigma' ) }>
-		<div className="wpigma-section-label">{ __( 'Design system', 'wpigma' ) }</div>
-		{ [ [ 'tokens', __( 'Design tokens', 'wpigma' ) ], [ 'styles', __( 'Styles', 'wpigma' ) ], [ 'settings', __( 'Settings', 'wpigma' ) ] ].map( ( [ value, name ] ) => <Button key={ value } className={ 'wpigma-nav-item ' + ( mode === value ? 'is-active' : '' ) } onClick={ () => { setMode( value ); if ( value !== 'tokens' ) { selectTarget( '', '', '', '' ); } } }>{ name }</Button> ) }
-		<div className="wpigma-section-label">{ __( 'Style targets', 'wpigma' ) }</div>
-		<Button className={ 'wpigma-nav-item ' + ( mode === 'styles' && ! target.length ? 'is-active' : '' ) } onClick={ () => { setMode( 'styles' ); selectTarget( '', '', '', '' ); } }>{ __( 'Global', 'wpigma' ) }</Button>
-		<TextControl label={ __( 'Search blocks and elements', 'wpigma' ) } value={ search } onChange={ setSearch } />
-		<><Button className="wpigma-tree-heading" onClick={ () => setShowElements( ! showElements ) } aria-expanded={ showElements || !! search || ( ! block && !! element ) }>{ showElements ? '▾' : '▸' } { __( 'Elements', 'wpigma' ) }</Button>{ ( showElements || !! search || ( ! block && !! element ) ) && <div className="wpigma-tree-children">{ knownElements.filter( ( item ) => ! search || item.includes( search.toLowerCase() ) ).map( ( item ) => <Button key={ item } className={ 'wpigma-nav-item ' + ( ! block && element === item ? 'is-active' : '' ) } onClick={ () => { setMode( 'styles' ); selectTarget( '', item, '', '' ); } }>{ item }</Button> ) }</div> }</>
-		<div className="wpigma-section-label">{ __( 'Blocks', 'wpigma' ) }</div>
-		{ [ ...new Set( blockTypes.map( ( item ) => item.category || 'other' ) ) ].map( ( category ) => {
-			const children = blockTypes.filter( ( item ) => ( item.category || 'other' ) === category && ( ! search || ( item.title + item.name ).toLowerCase().includes( search.toLowerCase() ) ) );
-			const open = !! search || ( expanded[ category ] ?? ( category === 'text' || children.some( ( item ) => item.name === block ) ) );
-			return children.length > 0 && <div key={ category }><Button className="wpigma-tree-heading" aria-expanded={ !! open } onClick={ () => setExpanded( { ...expanded, [ category ]: ! open } ) }>{ open ? '▾' : '▸' } { category.replace( /-/g, ' ' ) } <small>{ children.length }</small></Button>{ open && <div className="wpigma-tree-children">{ children.map( ( item ) => <Button key={ item.name } className={ 'wpigma-nav-item ' + ( block === item.name ? 'is-active' : '' ) } onClick={ () => { setMode( 'styles' ); selectTarget( item.name, '', '', '' ); } }>{ item.title || item.name }</Button> ) }</div> }</div>;
-		} ) }
-
-		<p className="wpigma-muted">{ __( 'Select a scope. Changes affect every matching element on the site when published.', 'wpigma' ) }</p>
+function DesignSystemNavigation( { selection, onSelect } ) {
+	return <nav className="wpigma-design-system" aria-label={ __( 'Design system', 'wpigma' ) }>
+		<h2 className="wpigma-navigation-heading">{ __( 'Design system', 'wpigma' ) }</h2>
+		{ [ [ 'tokens', __( 'Design tokens', 'wpigma' ) ], [ 'global-styles', __( 'Global styles', 'wpigma' ) ], [ 'global-settings', __( 'Global settings', 'wpigma' ) ] ].map( ( [ type, label ] ) => <Button key={ type } className={ 'wpigma-nav-item' + ( selection.type === type ? ' is-active' : '' ) } aria-pressed={ selection.type === type } onClick={ () => onSelect( { type } ) }>{ label }</Button> ) }
 	</nav>;
 }
 function ScopeOptions( { mode, target, setTarget, blockTypes, document, base, schema } ) {
@@ -75,6 +58,29 @@ function ScopeOptions( { mode, target, setTarget, blockTypes, document, base, sc
 		{ states.length > 0 && ( block || ! breakpoint ) && <SelectControl label={ __( 'Interaction state', 'wpigma' ) } value={ state } options={ [ { label: __( 'Default', 'wpigma' ), value: '' }, ...states.map( ( item ) => ( { label: item, value: item } ) ) ] } onChange={ ( next ) => selectTarget( block, element, next, variation, breakpoint ) } /> }</> }</div>;
 }
 
+function ContextInspector( { selection, editor, bootstrap, resolved, blocks, actions, busy, requestFrame, clearSelection, selectFrame } ) {
+	const [ blockTab, setBlockTab ] = useState( 'styles' );
+	const context = inspectorContext( selection, blockTab );
+	const [ styleTarget, setStyleTarget ] = useState( () => inspectorContext( selection ).target );
+	const mode = context.mode;
+	const target = mode === 'styles' ? styleTarget : context.target;
+	if ( mode === 'canvas' ) {
+		return <><div className="wpigma-inspector-heading"><h2>{ __( 'Canvas', 'wpigma' ) }</h2></div><p className="wpigma-inspector-empty">{ __( 'Select a frame or a block to inspect it, or choose a design system item to edit site-wide styles.', 'wpigma' ) }</p></>;
+	}
+	if ( mode === 'frame' ) {
+		return <><div className="wpigma-inspector-heading"><h2>{ __( 'Frame', 'wpigma' ) }</h2><small>{ __( 'Preview only', 'wpigma' ) }</small></div><FrameInspector editor={ editor } frameId={ selection.frameId } onRequest={ requestFrame } onClear={ clearSelection } onSelect={ selectFrame } /></>;
+	}
+	const blockTitle = blocks.find( ( item ) => item.name === selection.blockName )?.title || selection.blockName || selection.element;
+	const titles = { 'tokens': __( 'Design tokens', 'wpigma' ), 'global-styles': __( 'Global styles', 'wpigma' ), 'global-settings': __( 'Global settings', 'wpigma' ) };
+	return <>
+		<div className="wpigma-inspector-heading"><h2>{ selection.type === 'block' ? blockTitle : titles[ selection.type ] }</h2><small>{ selection.type === 'block' ? __( 'Applies to matching blocks or elements site-wide', 'wpigma' ) : __( 'Active theme', 'wpigma' ) }</small></div>
+		{ context.tabs.length > 0 && <div className="wpigma-sidebar-tabs">{ [ [ 'styles', __( 'Design', 'wpigma' ) ], [ 'settings', __( 'Settings', 'wpigma' ) ] ].map( ( [ value, label ] ) => <Button key={ value } aria-pressed={ blockTab === value } className={ blockTab === value ? 'is-active' : '' } onClick={ () => setBlockTab( value ) }>{ label }</Button> ) }</div> }
+		<fieldset disabled={ busy }>
+			{ mode === 'styles' && <details className="wpigma-inspector-scope"><summary>{ __( 'Style scope', 'wpigma' ) }</summary><ScopeOptions mode={ mode } target={ target } setTarget={ setStyleTarget } blockTypes={ blocks } document={ editor.document } base={ bootstrap.base } schema={ bootstrap.schema } /></details> }
+			<Inspector key={ mode + ':' + target.join( '/' ) } mode={ mode } target={ target } document={ editor.document } base={ bootstrap.base } effective={ resolved?.config || bootstrap.base } onChange={ actions.edit } schema={ bootstrap.schema } />
+		</fieldset>
+	</>;
+}
 const panelLimits = { left: [ 180, 420 ], right: [ 270, 480 ] };
 function clampPanelWidth( side, value ) {
 	const [ min, max ] = panelLimits[ side ];
@@ -106,19 +112,26 @@ function App() {
 	}, [] );
 	const actions = useDispatch( store );
 	const { copy: copyCanvas } = useDispatch( canvasStore );
-	const [ mode, setMode ] = useState( 'styles' );
+	const draftId = data.editor?.id ?? 0;
+	const selection = useSelect( ( select ) => select( selectionStore ).getSelection( draftId ), [ draftId ] );
+	const { selectItem } = useDispatch( selectionStore );
+	const currentCanvas = useSelect( ( select ) => data.editor ? select( canvasStore ).getCanvas( draftId ) : undefined, [ draftId, !! data.editor ] );
+	useEffect( () => {
+		if ( selection.frameId && currentCanvas && ! currentCanvas.frames.some( ( frame ) => frame.id === selection.frameId ) ) {
+			selectItem( draftId, { type: 'canvas' } );
+		}
+	}, [ selection, currentCanvas, draftId, selectItem ] );
 	const [ mobilePanel, setMobilePanel ] = useState( 'canvas' );
 	const [ frameRequest, setFrameRequest ] = useState( null );
 	const [ leftCollapsed, setLeftCollapsed ] = useState( false );
 	const [ rightCollapsed, setRightCollapsed ] = useState( false );
 	const [ panelWidths, setPanelWidths ] = useState( readPanelWidths );
 	useEffect( () => { try { window.localStorage.setItem( 'wpigma-panel-widths-v1', JSON.stringify( panelWidths ) ); } catch { /* Preferences are optional in restricted browsers. */ } }, [ panelWidths ] );
-	const inspect = ( block, element ) => { setMode( 'styles' ); setMobilePanel( 'inspector' ); setRightCollapsed( false ); if ( block ) { setTarget( [ 'blocks', block ] ); } else if ( element ) { setTarget( [ 'elements', element ] ); } };
-	const selectFrame = () => { setMode( 'frame' ); setRightCollapsed( false ); };
+	const chooseSelection = ( item ) => { selectItem( draftId, item ); setRightCollapsed( false ); setMobilePanel( 'inspector' ); };
+	const inspect = ( frameId, blockName, element, blockPath = null ) => chooseSelection( { type: 'block', frameId, blockName, element, blockPath } );
+	const selectFrame = ( frameId ) => chooseSelection( { type: 'frame', frameId } );
 	const requestFrame = ( next ) => { setFrameRequest( next ); setMobilePanel( 'canvas' ); };
-	const clearSelection = () => { setMode( 'styles' ); setTarget( [] ); };
-	const chooseMode = ( next ) => { setMode( next ); setMobilePanel( 'inspector' ); setRightCollapsed( false ); };
-	const [ target, setTarget ] = useState( [] );
+	const clearSelection = () => selectItem( draftId, { type: 'canvas' } );
 	const [ code, setCode ] = useState( false );
 	const [ confirm, setConfirm ] = useState( '' );
 	const [ message, setMessage ] = useState( '' );
@@ -132,27 +145,39 @@ function App() {
 		if ( isDirty && ! window.confirm( __( 'Discard unsaved changes?', 'wpigma' ) ) ) { return; }
 		const record = data.designs.find( ( item ) => String( item.id ) === value );
 		actions.openDesign( record || bootstrap.live, record ? undefined : 'Untitled draft' );
-		setMessage( '' ); setFrameRequest( null ); clearSelection();
+		setMessage( '' ); setFrameRequest( null ); selectItem( record?.id || 0, { type: 'canvas' } );
 	};
-	const onSave = async () => { const result = await actions.save(); if ( result ) { if ( ! editor.id ) { copyCanvas( 0, result.id ); } setMessage( __( 'Draft saved. The live website has not changed.', 'wpigma' ) ); } };
+	const onSave = async () => { const result = await actions.save(); if ( result ) { if ( ! editor.id ) { copyCanvas( 0, result.id ); selectItem( result.id, selection ); } setMessage( __( 'Draft saved. The live website has not changed.', 'wpigma' ) ); } };
 	return <div className="wpigma-app" aria-busy={ data.busy }>
 		<header className="wpigma-header"><Button href={ window.wpigmaAdminUrl || "themes.php" } label={ __( "Exit WPigma", "wpigma" ) }>←</Button><div className="wpigma-brand"><span className="wpigma-mark">W</span><div><strong>WPigma</strong><small>{ bootstrap.themeName }</small></div></div>
-			<SelectControl label={ __( 'Style draft', 'wpigma' ) } hideLabelFromVision value={ String( editor.id ) } disabled={ data.busy } options={ [ { label: 'New draft from published styles', value: '0' }, ...data.designs.map( ( item ) => ( { label: item.name, value: String( item.id ) } ) ) ] } onChange={ switchDesign } />
-			<TextControl label={ __( 'Draft name', 'wpigma' ) } hideLabelFromVision value={ editor.name } disabled={ data.busy } onChange={ actions.setName } />
+			<Dropdown className="wpigma-draft-menu" popoverProps={ { placement: 'bottom-start' } } renderToggle={ ( { isOpen, onToggle } ) => <Button className="wpigma-draft-menu-toggle" aria-expanded={ isOpen } onClick={ onToggle }>{ editor.name || __( 'Untitled draft', 'wpigma' ) } <span aria-hidden="true">▾</span></Button> } renderContent={ ( { onClose } ) => <div className="wpigma-draft-menu-content">
+				<SelectControl label={ __( 'Switch draft', 'wpigma' ) } value={ String( editor.id ) } disabled={ data.busy } options={ [ { label: __( 'New draft from published styles', 'wpigma' ), value: '0' }, ...data.designs.map( ( item ) => ( { label: item.name, value: String( item.id ) } ) ) ] } onChange={ ( value ) => { switchDesign( value ); onClose(); } } />
+				<TextControl label={ __( 'Draft name', 'wpigma' ) } value={ editor.name } disabled={ data.busy } onChange={ actions.setName } />
+				<div className="wpigma-draft-menu-actions">
+					<Button disabled={ data.busy } onClick={ () => { switchDesign( '0' ); onClose(); } }>{ __( 'New from published styles', 'wpigma' ) }</Button>
+					<Button disabled={ data.busy } onClick={ () => { if ( isDirty && ! window.confirm( __( 'Duplicate current unsaved changes?', 'wpigma' ) ) ) { return; } actions.openDesign( { document: JSON.stringify( editor.document ), revision: editor.baseRevision }, editor.name + ' copy' ); selectItem( 0, { type: 'canvas' } ); setFrameRequest( null ); onClose(); } }>{ __( 'Duplicate draft', 'wpigma' ) }</Button>
+					<Button disabled={ data.busy } onClick={ () => { onClose(); setCode( true ); } }>{ __( 'Edit design JSON', 'wpigma' ) }</Button>
+					<Button onClick={ () => { download( JSON.stringify( editor.document, null, 2 ), 'theme-overrides.json' ); onClose(); } }>{ __( 'Export design JSON', 'wpigma' ) }</Button>
+					<Button onClick={ () => { download( JSON.stringify( JSON.parse( bootstrap.live.document ), null, 2 ), 'live-overrides.json' ); onClose(); } }>{ __( 'Export published styles', 'wpigma' ) }</Button>
+					<Button disabled={ data.busy || ! editor.id || isDirty } onClick={ () => { onClose(); setConfirm( 'rebase' ); } }>{ __( 'Accept published baseline', 'wpigma' ) }</Button>
+					<Button isDestructive disabled={ data.busy || ! editor.id } onClick={ () => { onClose(); setConfirm( 'delete' ); } }>{ __( 'Delete draft', 'wpigma' ) }</Button>
+				</div>
+			</div> } />
 			<span className="wpigma-draft-label">{ isDirty ? 'Unsaved draft' : editor.id ? 'Saved draft' : 'New draft' }</span><div className="wpigma-header-actions">
 			<Button variant="tertiary" disabled={ data.busy || ! editor.undo.length } onClick={ actions.undo }>Undo</Button><Button variant="tertiary" disabled={ data.busy || ! editor.redo.length } onClick={ actions.redo }>Redo</Button>
-			<Button variant="tertiary" disabled={ data.busy } onClick={ () => setCode( true ) }>JSON</Button><Button variant="tertiary" onClick={ () => download( JSON.stringify( editor.document, null, 2 ), 'theme-overrides.json' ) }>Export</Button>
 			<Button variant="secondary" disabled={ data.busy || ! editor.name.trim() || ( editor.id && ! isDirty ) } onClick={ onSave }>Save draft</Button>{ bootstrap.sitePreviewAvailable && <Button variant="secondary" disabled={ data.busy || ! editor.id || isDirty } onClick={ () => { const url = new URL( bootstrap.sitePreviewStart ); url.searchParams.set( 'draft', String( editor.id ) ); window.location.assign( url.href ); } }>{ __( 'Preview site', 'wpigma' ) }</Button> }<Button variant="primary" disabled={ data.busy || ! editor.id || isDirty } onClick={ () => setConfirm( 'publish' ) }>Publish</Button>
 			</div></header>
 		{ data.error && <Notice status="error" onRemove={ () => actions.setError( '' ) }>{ data.error }</Notice> }
 		{ message && <Notice status="success" onRemove={ () => setMessage( '' ) }>{ message }</Notice> }
-		<div className="wpigma-shell-tools"><Button aria-pressed={ ! leftCollapsed } onClick={ () => setLeftCollapsed( ! leftCollapsed ) }>{ __( 'Layers / assets', 'wpigma' ) }</Button><span className="wpigma-shell-spacer" /><Button aria-pressed={ ! rightCollapsed } onClick={ () => setRightCollapsed( ! rightCollapsed ) }>{ __( 'Inspector', 'wpigma' ) }</Button></div>
+		<div className="wpigma-shell-tools"><Button aria-pressed={ ! leftCollapsed } onClick={ () => setLeftCollapsed( ! leftCollapsed ) }>{ __( 'Layers', 'wpigma' ) }</Button><span className="wpigma-shell-spacer" /><Button aria-pressed={ ! rightCollapsed } onClick={ () => setRightCollapsed( ! rightCollapsed ) }>{ __( 'Inspector', 'wpigma' ) }</Button></div>
 		<div className="wpigma-mobile-tabs">{ [ [ 'layers', __( 'Layers', 'wpigma' ) ], [ 'canvas', __( 'Canvas', 'wpigma' ) ], [ 'inspector', __( 'Inspector', 'wpigma' ) ] ].map( ( [ value, label ] ) => <Button key={ value } aria-pressed={ mobilePanel === value } className={ mobilePanel === value ? 'is-active' : '' } onClick={ () => setMobilePanel( value ) }>{ label }</Button> ) }</div>
 		<div className={ 'wpigma-layout' + ( leftCollapsed ? ' is-left-collapsed' : '' ) + ( rightCollapsed ? ' is-right-collapsed' : '' ) } data-panel={ mobilePanel } style={ { '--left-preferred': panelWidths.left + 'px', '--right-preferred': panelWidths.right + 'px' } }>
-			<aside className="wpigma-left"><FrameNavigator editor={ editor } bootstrap={ bootstrap } blockTypes={ blocks } onRequest={ requestFrame } onFrameSelect={ ( id ) => { selectFrame(); requestFrame( { type: 'reveal', id } ); } } onInspect={ inspect } /><Navigator mode={ mode } setMode={ chooseMode } target={ target } setTarget={ setTarget } blockTypes={ blocks } document={ editor.document } base={ bootstrap.base } schema={ bootstrap.schema } />
-				<div className="wpigma-workspace-tools"><Button variant="tertiary" disabled={ data.busy } onClick={ () => switchDesign( '0' ) }>New from live</Button><Button variant="tertiary" disabled={ data.busy } onClick={ () => { if ( isDirty && ! window.confirm( 'Duplicate current unsaved changes?' ) ) { return; } actions.openDesign( { document: JSON.stringify( editor.document ), revision: editor.baseRevision }, editor.name + ' copy' ); } }>Duplicate draft</Button><Button variant="tertiary" onClick={ () => download( JSON.stringify( JSON.parse( bootstrap.live.document ), null, 2 ), 'live-overrides.json' ) }>Export published styles</Button><Button variant="tertiary" disabled={ data.busy || ! editor.id || isDirty } onClick={ () => setConfirm( 'rebase' ) }>Accept published baseline</Button><Button variant="tertiary" isDestructive disabled={ data.busy || ! editor.id } onClick={ () => setConfirm( 'delete' ) }>Delete draft</Button></div></aside>
-			<Canvas key={ editor.id } editor={ editor } bootstrap={ bootstrap } resolved={ data.resolved } blockTypes={ blocks } onInspect={ inspect } onFrameSelect={ selectFrame } onClear={ clearSelection } request={ frameRequest } onRequestHandled={ () => setFrameRequest( null ) } />
-			<aside className="wpigma-inspector"><div className="wpigma-sidebar-tabs">{ [ [ 'styles', __( 'Design', 'wpigma' ) ], [ 'settings', __( 'Settings', 'wpigma' ) ], [ 'tokens', __( 'Tokens', 'wpigma' ) ], [ 'frame', __( 'Frame', 'wpigma' ) ] ].map( ( [ value, label ] ) => <Button key={ value } aria-pressed={ mode === value } className={ mode === value ? 'is-active' : '' } onClick={ () => { if ( value === 'settings' ) { const block = target[ target.indexOf( 'blocks' ) + 1 ]; setTarget( target.includes( 'blocks' ) ? [ 'blocks', block ] : [] ); } chooseMode( value ); } }>{ label }</Button> ) }</div><div className="wpigma-inspector-heading"><small>{ mode === 'tokens' ? __( 'Design system', 'wpigma' ) : mode === 'frame' ? __( 'Preview only', 'wpigma' ) : __( 'Site-wide scope', 'wpigma' ) }</small><h2>{ mode === 'tokens' ? __( 'Design tokens', 'wpigma' ) : mode === 'frame' ? __( 'Frame', 'wpigma' ) : target.length ? target.filter( ( item ) => ! [ 'blocks', 'elements', 'variations' ].includes( item ) ).join( ' / ' ) : __( 'Global', 'wpigma' ) }</h2></div>{ mode === 'frame' ? <FrameInspector editor={ editor } onRequest={ requestFrame } onClear={ clearSelection } /> : <fieldset disabled={ data.busy }>{ mode === 'styles' && <div className="wpigma-inspector-scope"><p className="wpigma-muted">{ __( 'Changes apply to all matching blocks or elements when published.', 'wpigma' ) }</p><ScopeOptions mode={ mode } target={ target } setTarget={ setTarget } blockTypes={ blocks } document={ editor.document } base={ bootstrap.base } schema={ bootstrap.schema } /></div> }<Inspector key={ mode + ':' + target.join( '/' ) } mode={ mode } target={ target } document={ editor.document } base={ bootstrap.base } effective={ data.resolved?.config || bootstrap.base } onChange={ actions.edit } schema={ bootstrap.schema } /></fieldset> }</aside>
+			<aside className="wpigma-left">
+				<FrameNavigator key={ editor.id } editor={ editor } bootstrap={ bootstrap } blockTypes={ blocks } selection={ selection } onRequest={ requestFrame } onFrameSelect={ ( id ) => { selectFrame( id ); setFrameRequest( { type: 'reveal', id } ); } } onInspect={ ( id, name, element, path ) => { inspect( id, name, element, path ); setFrameRequest( { type: 'reveal', id } ); } } />
+				<DesignSystemNavigation selection={ selection } onSelect={ chooseSelection } />
+			</aside>
+			<Canvas key={ editor.id } editor={ editor } bootstrap={ bootstrap } resolved={ data.resolved } blockTypes={ blocks } selection={ selection } onInspect={ inspect } onFrameSelect={ selectFrame } onClear={ clearSelection } request={ frameRequest } onRequestHandled={ () => setFrameRequest( null ) } />
+			<aside className="wpigma-inspector"><ContextInspector key={ selectionKey( selection ) } selection={ selection } editor={ editor } bootstrap={ bootstrap } resolved={ data.resolved } blocks={ blocks } actions={ actions } busy={ data.busy } requestFrame={ requestFrame } clearSelection={ clearSelection } selectFrame={ ( id ) => { selectFrame( id ); setFrameRequest( { type: 'reveal', id } ); } } /></aside>
 			{ ! leftCollapsed && <PanelResizer side="left" width={ panelWidths.left } onResize={ ( left ) => setPanelWidths( ( current ) => ( { ...current, left } ) ) } /> }
 			{ ! rightCollapsed && <PanelResizer side="right" width={ panelWidths.right } onResize={ ( right ) => setPanelWidths( ( current ) => ( { ...current, right } ) ) } /> }
 		</div>
