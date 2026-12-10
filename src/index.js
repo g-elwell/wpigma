@@ -443,9 +443,8 @@ function PanelResizer( { side, width, onResize } ) {
 			: __( 'Resize inspector sidebar', 'wpigma' );
 	const resize = ( value ) => onResize( clampPanelWidth( side, value ) );
 	// A focusable ARIA separator is a keyboard-operable window splitter, not a static divider.
-
 	return (
-		// eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Focusable window splitter with keyboard and pointer handlers.
+		// eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
 		<div
 			role="separator"
 			aria-orientation="vertical"
@@ -700,7 +699,7 @@ function App() {
 			<header className="wpigma-header">
 				<Button
 					href={ window.wpigmaAdminUrl || 'themes.php' }
-					label={ __( 'Exit WPigma', 'wpigma' ) }
+					label={ __( 'Exit Pigment', 'wpigma' ) }
 				>
 					←
 				</Button>
@@ -898,7 +897,7 @@ function App() {
 						disabled={ data.busy || ! editor.id || isDirty }
 						onClick={ () => setConfirm( 'publish' ) }
 					>
-						Publish
+						{ __( 'Publish styles', 'wpigma' ) }
 					</Button>
 				</div>
 			</header>

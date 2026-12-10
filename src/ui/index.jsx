@@ -111,11 +111,17 @@ export function ChromeIcon( { name } ) {
 export function Brand( { themeName } ) {
 	return (
 		<div className="wpigma-brand">
-			<span className="wpigma-mark" aria-hidden="true">
-				W
-			</span>
+			<svg
+				className="wpigma-mark"
+				aria-hidden="true"
+				focusable="false"
+				viewBox="0 0 100 100"
+				fill="currentColor"
+			>
+				<path d="M58.856 2.039C45.98 2.193 33.641 9.35 27.215 20.126C24.214 25.158 22.502 30.98 22.169 37.165C21.873 42.651 22.661 48.424 21.62 53.567C21.008 56.593 19.763 59.401 17.895 61.893C15.716 64.801 12.691 67.279 10.515 70.278C6.901 75.259 5.63 81.676 7.674 87.131C9.85 92.938 15.781 97.655 22.298 98.088C28.524 98.503 35.285 95.008 37.75 89.695C40.018 84.807 38.65 78.382 39.453 72.669C39.915 69.386 41.094 66.339 43.44 64.457C45.645 62.688 48.881 61.948 52.04 61.64C57.687 61.088 63.088 61.913 68.503 61.187C74.729 60.351 80.974 57.466 85.388 53.015C93.981 44.353 95.637 29.763 90.157 19.225C84.544 8.431 71.443 1.889 58.856 2.039Z" />
+			</svg>
 			<div>
-				<strong>WPigma</strong>
+				<strong>Pigment</strong>
 				<small>{ themeName }</small>
 			</div>
 		</div>
