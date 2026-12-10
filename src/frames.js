@@ -10,6 +10,7 @@ export function normalizeFrame( frame ) {
 		id: String( frame.id ), name: String( frame.name || 'Preview' ).slice( 0, 100 ),
 		source: sources.includes( frame.source ) ? frame.source : 'style-book',
 		renderer: frame.renderer === 'frontend' || frame.source === 'url' ? 'frontend' : 'editor',
+		heightMode: frame.heightMode === 'fixed' ? 'fixed' : 'auto',
 		width: number( frame.width, 768, 240, 1920 ), height: number( frame.height, 600, 120, 2400 ),
 		x: number( frame.x, 32, 0, 30000 ), y: number( frame.y, 32, 0, 30000 ),
 		block: String( frame.block || 'core/heading' ), record: String( frame.record || '' ),
@@ -53,4 +54,12 @@ export function fitFrames( frames, width, height ) {
 	const w = right - ( frames.length === 1 ? left : 0 ) + 48;
 	const h = bottom - ( frames.length === 1 ? top : 0 ) + 110;
 	return Math.max( 10, Math.min( 100, Math.floor( 100 * Math.min( width / w, height / h ) ) ) );
+}
+
+/** Editor content is measured at its real viewport width, before canvas zoom. */
+export function frameHeight( frame, measurement ) {
+	if ( frame.renderer !== 'editor' || frame.heightMode === 'fixed' || measurement?.width !== frame.width || ! Number.isFinite( measurement.height ) || measurement.height <= 0 ) {
+		return frame.height;
+	}
+	return Math.max( 120, Math.min( 2400, Math.ceil( measurement.height ) ) );
 }

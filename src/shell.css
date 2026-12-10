@@ -90,3 +90,14 @@
 	.wpigma-layer-indent { width: 44px; flex-basis: 44px; }
 	.wpigma-layer-tree .wpigma-layer-name { min-height: 44px; }
 }
+
+/* Design system precedes the preview hierarchy. Frame controls live on the canvas. */
+.wpigma-design-system { border-bottom: 1px solid #e0e3e8; }
+.wpigma-frame-navigator { border-bottom: 0; }
+.wpigma-frame-viewport-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.wpigma-measured-preview { display: flow-root; width: 100%; }
+.wpigma-frame-bar .wpigma-renderer-toggle.components-button { flex: 0 0 auto; min-height: 24px; height: 24px; padding: 2px 5px; gap: 3px; background: #fff; border: 1px solid #d9dce2; border-radius: 4px; font-size: 10px; }
+.wpigma-frame-bar .wpigma-frame-size { font-size: 10px; }
+.wpigma-preview-card { container-type: inline-size; }
+@container (max-width: 260px) { .wpigma-frame-bar .wpigma-frame-size { display: none; } }
+@media (max-width: 900px) { .wpigma-frame-viewport-presets .components-button { min-height: 44px; } .wpigma-frame-bar { height: 44px; } .wpigma-frame-bar .wpigma-renderer-toggle.components-button { min-height: 36px; height: 36px; } }

@@ -22,6 +22,9 @@ function validate_canvas( $canvas ) {
 		if ( ! is_array( $frame ) || ! is_string( $frame['id'] ?? null ) || ! preg_match( '/^[a-zA-Z0-9_-]{1,64}$/D', $frame['id'] ) || isset( $ids[ $frame['id'] ] ) || ! in_array( $frame['source'] ?? '', array( 'style-book', 'block', 'composition', 'pattern', 'template', 'part', 'post', 'url' ), true ) || ! in_array( $frame['renderer'] ?? '', array( 'editor', 'frontend' ), true ) ) {
 			return new WP_Error( 'wpigma_frame_invalid', __( 'Invalid preview frame.', 'wpigma' ), array( 'status' => 400 ) );
 		}
+		if ( isset( $frame['heightMode'] ) && ! in_array( $frame['heightMode'], array( 'auto', 'fixed' ), true ) ) {
+			return new WP_Error( 'wpigma_frame_height_mode', __( 'Invalid frame height mode.', 'wpigma' ), array( 'status' => 400 ) );
+		}
 		$ids[ $frame['id'] ] = true;
 		foreach ( array( 'width' => array( 240, 1920 ), 'height' => array( 120, 2400 ), 'x' => array( 0, 30000 ), 'y' => array( 0, 30000 ) ) as $key => $range ) {
 			if ( ! is_int( $frame[ $key ] ?? null ) || $frame[ $key ] < $range[0] || $frame[ $key ] > $range[1] ) {

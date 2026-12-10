@@ -7,7 +7,7 @@ import { BlockPreview, BlockEditorProvider, BlockCanvas, BlockContextProvider, B
 import { __ } from '@wordpress/i18n';
 import { store } from './store';
 import { canvasStore } from './canvas-store';
-import { makeFrame, nextPosition, MAX_FRAMES, fitFrames } from './frames';
+import { makeFrame, nextPosition, MAX_FRAMES, fitFrames, frameHeight } from './frames';
 import { stableJSON } from './document';
 import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
@@ -62,13 +62,13 @@ function useFrameSource( frame, data, home ) {
 	}, [ missing, frame.renderer, frame.source, frame.url, frame.record, post?.link, home, blocks, markup ] );
 	return { blocks, request, missing, context: post ? { postId: post.postId, postType: post.kind } : {} };
 }
-function FrameSettings( { frame, data, blockTypes, home, onApply, onClose } ) {
+function FrameSettings( { frame, adding, data, blockTypes, home, onApply, onClose } ) {
 	const [ draft, setDraft ] = useState( frame );
 	const [ search, setSearch ] = useState( '' );
 	const match = ( label, selected ) => selected || String( label ).toLowerCase().includes( search.trim().toLowerCase() );
 	const update = ( patch ) => setDraft( ( current ) => ( { ...current, ...patch } ) );
 	const records = draft.source === 'post' ? data.posts : draft.source === 'template' ? data.templates : draft.source === 'part' ? data.parts : draft.source === 'pattern' ? data.patterns : null;
-	return <Modal title={ __( 'Preview frame', 'wpigma' ) } onRequestClose={ onClose } className="wpigma-frame-dialog">
+	return <Modal title={ adding ? __( 'Add frame', 'wpigma' ) : __( 'Edit frame', 'wpigma' ) } onRequestClose={ onClose } className="wpigma-frame-dialog">
 		<TextControl label={ __( 'Name', 'wpigma' ) } value={ draft.name } onChange={ ( name ) => update( { name } ) } />
 		<SelectControl label={ __( 'Source', 'wpigma' ) } value={ draft.source } options={ sourceOptions } onChange={ ( source ) => { setSearch( '' ); update( { source, record: '', renderer: source === 'url' ? 'frontend' : draft.renderer } ); } } />
 		{ ( draft.source === 'block' || records ) && <TextControl label={ __( 'Search content', 'wpigma' ) } value={ search } onChange={ setSearch } /> }
@@ -76,11 +76,13 @@ function FrameSettings( { frame, data, blockTypes, home, onApply, onClose } ) {
 		{ records && <SelectControl label={ __( 'Content', 'wpigma' ) } value={ draft.record } options={ options( records.filter( ( item ) => match( title( item ), String( item.id ) === draft.record ) ) ) } onChange={ ( record ) => update( { record, name: title( records.find( ( item ) => String( item.id ) === record ) || draft ) } ) } /> }
 		{ [ 'template', 'part', 'composition', 'pattern', 'block' ].includes( draft.source ) && <SelectControl label={ __( 'Post context (optional)', 'wpigma' ) } value={ draft.post } options={ options( data.posts ) } onChange={ ( post ) => update( { post } ) } /> }
 		{ draft.source === 'url' && <TextControl label={ __( 'Same-site URL', 'wpigma' ) } value={ draft.url || home } onChange={ ( url ) => update( { url } ) } /> }
-		<SelectControl label={ __( 'Rendering', 'wpigma' ) } value={ draft.renderer } disabled={ draft.source === 'url' } options={ [ { value: 'editor', label: __( 'Block editor', 'wpigma' ) }, { value: 'frontend', label: __( 'Front end', 'wpigma' ) } ] } onChange={ ( renderer ) => update( { renderer } ) } />
-		<div className="wpigma-dimensions"><TextControl type="number" min={ 240 } max={ 1920 } label={ __( 'Width (px)', 'wpigma' ) } value={ String( draft.width ) } onChange={ ( width ) => update( { width } ) } /><TextControl type="number" min={ 120 } max={ 2400 } label={ __( 'Height (px)', 'wpigma' ) } value={ String( draft.height ) } onChange={ ( height ) => update( { height } ) } /></div>
-		<div className="wpigma-dimensions"><TextControl type="number" min={ 0 } max={ 30000 } label="Canvas X" value={ String( draft.x ) } onChange={ ( x ) => update( { x } ) } /><TextControl type="number" min={ 0 } max={ 30000 } label="Canvas Y" value={ String( draft.y ) } onChange={ ( y ) => update( { y } ) } /></div>
+		<div className="wpigma-frame-viewport-presets" role="group" aria-label={ __( 'Viewport presets', 'wpigma' ) }>{ [ [ 390, __( 'Mobile', 'wpigma' ) ], [ 768, __( 'Tablet', 'wpigma' ) ], [ 1200, __( 'Desktop', 'wpigma' ) ] ].map( ( [ width, label ] ) => <Button key={ width } variant={ Number( draft.width ) === width ? 'primary' : 'secondary' } onClick={ () => update( { width } ) }>{ label }</Button> ) }</div>
+		<TextControl type="number" min={ 240 } max={ 1920 } label={ __( 'Viewport width (px)', 'wpigma' ) } value={ String( draft.width ) } onChange={ ( width ) => update( { width } ) } help={ __( 'The theme and blocks lay themselves out within this width.', 'wpigma' ) } />
+		{ draft.source !== 'url' && <SelectControl label={ __( 'Editor preview height', 'wpigma' ) } value={ draft.heightMode } options={ [ { value: 'auto', label: __( 'Fit content', 'wpigma' ) }, { value: 'fixed', label: __( 'Fixed viewport', 'wpigma' ) } ] } onChange={ ( heightMode ) => update( { heightMode } ) } /> }
+		{ ( draft.heightMode === 'fixed' || draft.source === 'url' || draft.renderer === 'frontend' ) && <TextControl type="number" min={ 120 } max={ 2400 } label={ __( 'Viewport height (px)', 'wpigma' ) } value={ String( draft.height ) } onChange={ ( height ) => update( { height } ) } /> }
+		<p className="wpigma-muted">{ __( 'Editor previews can fit their rendered content. Front-end previews use a fixed viewport height to preserve browser layout.', 'wpigma' ) }</p>
 		<p className="wpigma-muted">{ __( 'Frame content and viewport are independent of the live site. URL previews are front-end only.', 'wpigma' ) }</p>
-		<Button variant="primary" disabled={ ! draft.name.trim() || ( !! records && ! draft.record ) } onClick={ () => onApply( draft ) }>{ __( 'Apply frame', 'wpigma' ) }</Button>
+		<Button variant="primary" disabled={ ! draft.name.trim() || ( !! records && ! draft.record ) } onClick={ () => onApply( draft ) }>{ adding ? __( 'Add frame', 'wpigma' ) : __( 'Save changes', 'wpigma' ) }</Button>
 	</Modal>;
 }
 function CompositionEditor( { initial, settings, onApply, onClose } ) {
@@ -152,7 +154,26 @@ function usePreviewSelection( ref, callback, enabled ) {
 		return () => { root.removeEventListener( 'click', listen, true ); observer.disconnect(); cleanups.forEach( ( cleanup ) => cleanup() ); };
 	}, [ ref, enabled ] );
 }
-function PreviewFrame( { frame, scale, focus, selected, data, home, document, reload, onSelect, onInspect, onConfigure, onMove, onFocus } ) {
+// BlockPreview already calculates intrinsic content height; measure its normal-flow
+// wrapper in unscaled CSS pixels, rather than trying to infer block layout.
+function MeasuredBlockPreview( { blocks, context, width, onMeasure } ) {
+	const ref = useRef();
+	const latest = useRef( onMeasure );
+	latest.current = onMeasure;
+	useEffect( () => {
+		const node = ref.current;
+		if ( ! node || ! window.ResizeObserver ) { return; }
+		const measure = () => {
+			if ( node.offsetHeight > 0 ) { latest.current( node.offsetHeight ); }
+		};
+		const observer = new window.ResizeObserver( measure );
+		observer.observe( node );
+		measure();
+		return () => observer.disconnect();
+	}, [ width ] );
+	return <div ref={ ref } className="wpigma-measured-preview"><BlockContextProvider value={ context }><BlockPreview blocks={ blocks } viewportWidth={ width } /></BlockContextProvider></div>;
+}
+function PreviewFrame( { frame, scale, focus, selected, data, home, document, reload, onSelect, onInspect, onConfigure, onMove, onFocus, onMeasure, onToggleRenderer } ) {
 	const { blocks, request, missing, context } = useFrameSource( frame, data, home );
 	const root = useRef(); const body = useRef(); const drag = useRef();
 	const [ visible, setVisible ] = useState( focus );
@@ -167,13 +188,14 @@ function PreviewFrame( { frame, scale, focus, selected, data, home, document, re
 	const width = frame.width * scale;
 	const height = frame.height * scale;
 	return <article ref={ root } className={ 'wpigma-preview-card' + ( selected ? ' is-selected' : '' ) } style={ { width, ...( focus ? {} : { position: 'absolute', left: ( offset?.x ?? frame.x ) * scale, top: ( offset?.y ?? frame.y ) * scale } ) } }>
-		<header className="wpigma-frame-bar" onDoubleClick={ onFocus } onPointerDown={ ( event ) => { if ( event.target.closest( 'button' ) ) { return; } onSelect(); if ( focus ) { return; } event.currentTarget.setPointerCapture( event.pointerId ); drag.current = { x: event.clientX, y: event.clientY }; } } onPointerMove={ ( event ) => { if ( drag.current ) { setOffset( { x: Math.max( 0, frame.x + ( event.clientX - drag.current.x ) / scale ), y: Math.max( 0, frame.y + ( event.clientY - drag.current.y ) / scale ) } ); } } } onPointerUp={ () => { if ( drag.current && offset ) { onMove( offset ); } drag.current = null; setOffset( null ); } } onPointerCancel={ () => { drag.current = null; setOffset( null ); } }>
-			<span className="wpigma-frame-name" title={ frame.name }>{ frame.name }</span><span>{ frame.width } × { frame.height }</span>
-			<Button size="small" label={ __( 'Frame settings', 'wpigma' ) } onClick={ onConfigure }>⋯</Button>
+		<header className="wpigma-frame-bar" onDoubleClick={ ( event ) => { if ( ! event.target.closest( 'button' ) ) { onFocus(); } } } onPointerDown={ ( event ) => { if ( event.target.closest( 'button' ) ) { return; } onSelect(); if ( focus ) { return; } event.currentTarget.setPointerCapture( event.pointerId ); drag.current = { x: event.clientX, y: event.clientY }; } } onPointerMove={ ( event ) => { if ( drag.current ) { setOffset( { x: Math.max( 0, frame.x + ( event.clientX - drag.current.x ) / scale ), y: Math.max( 0, frame.y + ( event.clientY - drag.current.y ) / scale ) } ); } } } onPointerUp={ () => { if ( drag.current && offset ) { onMove( offset ); } drag.current = null; setOffset( null ); } } onPointerCancel={ () => { drag.current = null; setOffset( null ); } }>
+			<span className="wpigma-frame-name" title={ frame.name }>{ frame.name }</span><span className="wpigma-frame-size">{ frame.width } × { frame.height }</span>
+			<Button size="small" className="wpigma-renderer-toggle" disabled={ frame.source === 'url' } aria-label={ frame.renderer === 'editor' ? __( 'Switch to front-end preview', 'wpigma' ) : __( 'Switch to editor preview', 'wpigma' ) } title={ frame.renderer === 'editor' ? __( 'Switch to front-end preview', 'wpigma' ) : __( 'Switch to editor preview', 'wpigma' ) } onClick={ ( event ) => { event.stopPropagation(); onToggleRenderer(); } }>{ frame.renderer === 'editor' ? __( 'Editor', 'wpigma' ) : __( 'Front end', 'wpigma' ) } <span aria-hidden="true">⇄</span></Button>
+			<Button size="small" label={ __( 'Edit frame', 'wpigma' ) } onClick={ onConfigure }>⋯</Button>
 		</header>
 		<div className="wpigma-frame-viewport" style={ { height } } onClick={ onSelect }>
 			<div ref={ body } className="wpigma-frame-render" style={ { width: frame.width, height: frame.height, transform: `scale(${ scale })` } }>
-				{ ! visible ? <div className="wpigma-frame-placeholder">{ __( 'Preview suspended', 'wpigma' ) }</div> : missing ? <div className="wpigma-frame-placeholder">{ __( 'Choose available content in frame settings.', 'wpigma' ) }</div> : frame.renderer === 'frontend' ? <Frontend request={ request } document={ document } onStatus={ setStatus } reload={ reload } /> : ! blocks.length ? <div className="wpigma-frame-placeholder">{ __( 'Empty preview. Use Edit blocks to add content.', 'wpigma' ) }</div> : <BlockContextProvider value={ context }><BlockPreview blocks={ blocks } viewportWidth={ frame.width } /></BlockContextProvider> }
+				{ ! visible ? <div className="wpigma-frame-placeholder">{ __( 'Preview suspended', 'wpigma' ) }</div> : missing ? <div className="wpigma-frame-placeholder">{ __( 'Choose available content in frame settings.', 'wpigma' ) }</div> : frame.renderer === 'frontend' ? <Frontend request={ request } document={ document } onStatus={ setStatus } reload={ reload } /> : ! blocks.length ? <div className="wpigma-frame-placeholder">{ __( 'Empty preview. Use Edit blocks to add content.', 'wpigma' ) }</div> : <MeasuredBlockPreview blocks={ blocks } context={ context } width={ frame.width } onMeasure={ onMeasure } /> }
 			</div>
 		</div>
 		{ frame.renderer === 'frontend' && visible && status === 'updating' && <span className="wpigma-frame-updating">{ __( 'Updating…', 'wpigma' ) }</span> }
@@ -223,7 +245,7 @@ export function FrameInspector( { editor, frameId: selectedId, onRequest, onClea
 	const { change } = useDispatch( canvasStore );
 	const frame = canvas?.frames.find( ( item ) => item.id === selectedId );
 	if ( ! frame ) { return <p className="wpigma-layer-empty">{ __( 'Select or add a frame.', 'wpigma' ) }</p>; }
-	return <div className="wpigma-frame-inspector"><strong>{ frame.name }</strong><p className="wpigma-muted">{ sourceOptions.find( ( item ) => item.value === frame.source )?.label } · { frame.width } × { frame.height } px</p><SelectControl label={ __( 'Rendering', 'wpigma' ) } value={ frame.renderer } disabled={ frame.source === 'url' } options={ [ { value: 'editor', label: __( 'Block editor', 'wpigma' ) }, { value: 'frontend', label: __( 'Front end', 'wpigma' ) } ] } onChange={ ( renderer ) => change( editor.id, { type: 'update', id: frame.id, patch: { renderer } } ) } /><Button variant="secondary" onClick={ () => onRequest( { type: 'configure', id: frame.id } ) }>{ __( 'Frame settings', 'wpigma' ) }</Button><Button variant="secondary" disabled={ frame.source === 'url' } onClick={ () => onRequest( { type: 'edit', id: frame.id } ) }>{ __( 'Edit blocks', 'wpigma' ) }</Button>{ frame.renderer === 'frontend' && <Button variant="secondary" onClick={ () => onRequest( { type: 'refresh', id: frame.id } ) }>{ __( 'Refresh preview', 'wpigma' ) }</Button> }<Button variant="secondary" disabled={ canvas.frames.length >= MAX_FRAMES } onClick={ () => { const id = frameId(); change( editor.id, { type: 'add', frame: makeFrame( id, { ...frame, id, ...nextPosition( canvas.frames, frame.id ), name: frame.name + ' copy' } ) } ); onSelect( id ); } }>{ __( 'Duplicate frame', 'wpigma' ) }</Button><Button isDestructive variant="tertiary" onClick={ () => { change( editor.id, { type: 'remove', id: frame.id } ); onClear(); } }>{ __( 'Remove frame', 'wpigma' ) }</Button><p className="wpigma-muted">{ __( 'Frame changes affect the preview only, not the published website.', 'wpigma' ) }</p></div>;
+	return <div className="wpigma-frame-inspector"><strong>{ frame.name }</strong><p className="wpigma-muted">{ sourceOptions.find( ( item ) => item.value === frame.source )?.label } · { frame.width } px · { frame.renderer === 'editor' && frame.heightMode !== 'fixed' ? __( 'Fit content', 'wpigma' ) : frame.height + ' px' }</p><Button variant="secondary" onClick={ () => onRequest( { type: 'configure', id: frame.id } ) }>{ __( 'Frame settings', 'wpigma' ) }</Button><Button variant="secondary" disabled={ frame.source === 'url' } onClick={ () => onRequest( { type: 'edit', id: frame.id } ) }>{ __( 'Edit blocks', 'wpigma' ) }</Button>{ frame.renderer === 'frontend' && <Button variant="secondary" onClick={ () => onRequest( { type: 'refresh', id: frame.id } ) }>{ __( 'Refresh preview', 'wpigma' ) }</Button> }<Button variant="secondary" disabled={ canvas.frames.length >= MAX_FRAMES } onClick={ () => { const id = frameId(); change( editor.id, { type: 'add', frame: makeFrame( id, { ...frame, id, ...nextPosition( canvas.frames, frame.id ), name: frame.name + ' copy' } ) } ); onSelect( id ); } }>{ __( 'Duplicate frame', 'wpigma' ) }</Button><Button isDestructive variant="tertiary" onClick={ () => { change( editor.id, { type: 'remove', id: frame.id } ); onClear(); } }>{ __( 'Remove frame', 'wpigma' ) }</Button><p className="wpigma-muted">{ __( 'Frame changes affect the preview only, not the published website.', 'wpigma' ) }</p></div>;
 }
 export default function Canvas( { editor, bootstrap, resolved, blockTypes, selection, onInspect, onFrameSelect, onClear, request, onRequestHandled } ) {
 	const { resolve } = useDispatch( store );
@@ -236,7 +258,9 @@ export default function Canvas( { editor, bootstrap, resolved, blockTypes, selec
 	const [ reloads, setReloads ] = useState( {} );
 	const [ configuring, setConfiguring ] = useState( null ); const [ editing, setEditing ] = useState( null );
 	const stage = useRef(); const pan = useRef();
-	const [ reveal, setReveal ] = useState( null ); const [ stageWidth, setStageWidth ] = useState( 700 );
+	const [ reveal, setReveal ] = useState( null );
+	const [ measurements, setMeasurements ] = useState( {} );
+	const renderedFrames = useMemo( () => ( canvas?.frames || [] ).map( ( frame ) => ( { ...frame, height: frameHeight( frame, measurements[ frame.id ] ) } ) ), [ canvas, measurements ] ); const [ stageWidth, setStageWidth ] = useState( 700 );
 	const key = stableJSON( editor.document );
 	useEffect( () => { const controller = new AbortController(); const timer = setTimeout( () => resolve( editor.document, key, controller.signal ), 180 ); return () => { clearTimeout( timer ); controller.abort(); }; }, [ key ] );
 	useEffect( () => { if ( ! stage.current ) { return; } const observer = new window.ResizeObserver( ( [ entry ] ) => setStageWidth( entry.contentRect.width ) ); observer.observe( stage.current ); return () => observer.disconnect(); }, [ !! canvas ] );
@@ -244,7 +268,7 @@ export default function Canvas( { editor, bootstrap, resolved, blockTypes, selec
 	useEffect( () => {
 		if ( ! request || ! canvas ) { return; }
 		if ( request.type === 'add' && canvas.frames.length < MAX_FRAMES ) {
-			setConfiguring( { add: true, frame: makeFrame( frameId(), { ...nextPosition( canvas.frames, canvas.active ), name: 'New frame', ...request.patch } ) } );
+			setConfiguring( { add: true, frame: makeFrame( frameId(), { ...nextPosition( canvas.frames, canvas.active ), name: 'New frame', width: 1200, ...request.patch } ) } );
 		} else if ( request.type === 'reveal' ) {
 			setReveal( { id: request.id } );
 		} else if ( request.id === active?.id ) {
@@ -256,7 +280,7 @@ export default function Canvas( { editor, bootstrap, resolved, blockTypes, selec
 	}, [ request, !! canvas ] );
 	useEffect( () => {
 		if ( ! reveal || ! canvas || ! stage.current ) { return; }
-		const frame = canvas.frames.find( ( item ) => item.id === reveal.id );
+		const frame = renderedFrames.find( ( item ) => item.id === reveal.id );
 		if ( ! frame ) { setReveal( null ); return; }
 		const view = stage.current;
 		if ( canvas.mode === 'focus' ) { view.scrollTo( 0, 0 ); } else {
@@ -264,18 +288,18 @@ export default function Canvas( { editor, bootstrap, resolved, blockTypes, selec
 			view.scrollTo( { left: Math.max( 0, ( frame.x + frame.width / 2 ) * scale - view.clientWidth / 2 ), top: Math.max( 0, ( frame.y + frame.height / 2 ) * scale - view.clientHeight / 2 ), behavior: 'instant' } );
 		}
 		setReveal( null );
-	}, [ reveal, canvas ] );
+	}, [ reveal, canvas, renderedFrames ] );
 	if ( ! canvas ) { return <div className="wpigma-canvas wpigma-loading">{ error ? <><Notice status="error">{ error }</Notice><Button onClick={ () => retry( editor.id ) }>Retry</Button></> : <Spinner /> }</div>; }
 	const dispatch = ( action ) => change( editor.id, action );
 	const focus = canvas.mode === 'focus';
 	const scale = focus ? Math.min( 1, Math.max( 0.1, ( stageWidth - 32 ) / ( active?.width || 768 ) ) ) : canvas.zoom / 100;
-	const newFrame = () => setConfiguring( { add: true, frame: makeFrame( frameId(), { ...nextPosition( canvas.frames, canvas.active ), name: 'New frame' } ) } );
+	const newFrame = () => setConfiguring( { add: true, frame: makeFrame( frameId(), { ...nextPosition( canvas.frames, canvas.active ), name: 'New frame', width: 1200 } ) } );
 	const update = ( id, patch ) => dispatch( { type: 'update', id, patch } );
-	const bounds = { width: Math.max( stageWidth, ...canvas.frames.map( ( frame ) => ( frame.x + frame.width + 100 ) * scale ) ), height: Math.max( 600, ...canvas.frames.map( ( frame ) => ( frame.y + frame.height + 160 ) * scale ) ) };
+	const bounds = { width: Math.max( stageWidth, ...canvas.frames.map( ( frame ) => ( frame.x + frame.width + 100 ) * scale ) ), height: Math.max( 600, ...renderedFrames.map( ( frame ) => ( frame.y + frame.height + 160 ) * scale ) ) };
 	const selectFrame = ( id ) => { if ( id !== canvas.active ) { dispatch( { type: 'select', id } ); } onFrameSelect( id ); };
 	const fit = ( selectedOnly = false ) => {
 		if ( ! stage.current ) { return; }
-		const frames = selectedOnly && active ? [ active ] : canvas.frames;
+		const frames = selectedOnly && active ? renderedFrames.filter( ( frame ) => frame.id === active.id ) : renderedFrames;
 		if ( ! frames.length ) { return; }
 		dispatch( { type: 'mode', mode: 'canvas' } );
 		const zoom = fitFrames( frames, stage.current.clientWidth, stage.current.clientHeight );
@@ -294,11 +318,11 @@ export default function Canvas( { editor, bootstrap, resolved, blockTypes, selec
 
 		<div ref={ stage } tabIndex={ 0 } role="region" aria-label={ __( 'Preview board', 'wpigma' ) } onKeyDown={ shortcuts } className={ 'wpigma-stage ' + ( focus ? 'is-focus' : 'is-canvas' ) } onPointerDown={ ( event ) => { if ( event.target.closest( '.wpigma-preview-card, button, input, select' ) ) { return; } event.currentTarget.focus( { preventScroll: true } ); onClear(); if ( focus ) { return; } pan.current = { x: event.clientX, y: event.clientY, left: stage.current.scrollLeft, top: stage.current.scrollTop }; event.currentTarget.setPointerCapture( event.pointerId ); } } onPointerMove={ ( event ) => { if ( pan.current ) { stage.current.scrollLeft = pan.current.left + pan.current.x - event.clientX; stage.current.scrollTop = pan.current.top + pan.current.y - event.clientY; } } } onPointerUp={ () => { pan.current = null; } } onPointerCancel={ () => { pan.current = null; } }>
 			{ ! canvas.frames.length && <div className="wpigma-empty-canvas"><h2>{ __( 'Start with a frame', 'wpigma' ) }</h2><p>{ __( 'Choose blocks, a pattern or an existing page.', 'wpigma' ) }</p><Button variant="primary" onClick={ newFrame }>Add frame</Button></div> }
-			<SlotFillProvider><BlockEditorProvider value={ emptyArray } settings={ settings } onInput={ noop } onChange={ noop }><div className="wpigma-board" style={ focus ? {} : bounds }>{ ( focus ? active ? [ active ] : [] : canvas.frames ).map( ( frame ) => <PreviewFrame key={ frame.id } frame={ frame } selected={ selection.frameId === frame.id } focus={ focus } scale={ scale } data={ data } home={ bootstrap.home } document={ editor.document } reload={ reloads[ frame.id ] || 0 } onSelect={ () => selectFrame( frame.id ) } onInspect={ onInspect } onConfigure={ () => { selectFrame( frame.id ); setConfiguring( { frame, add: false } ); } } onMove={ ( patch ) => update( frame.id, patch ) } onFocus={ () => { selectFrame( frame.id ); dispatch( { type: 'mode', mode: 'focus' } ); } } /> ) }</div></BlockEditorProvider></SlotFillProvider>
+			<SlotFillProvider><BlockEditorProvider value={ emptyArray } settings={ settings } onInput={ noop } onChange={ noop }><div className="wpigma-board" style={ focus ? {} : bounds }>{ ( focus ? renderedFrames.filter( ( frame ) => frame.id === canvas.active ) : renderedFrames ).map( ( frame ) => <PreviewFrame key={ frame.id } frame={ frame } selected={ selection.frameId === frame.id } focus={ focus } scale={ scale } data={ data } home={ bootstrap.home } document={ editor.document } reload={ reloads[ frame.id ] || 0 } onSelect={ () => selectFrame( frame.id ) } onInspect={ onInspect } onConfigure={ () => { selectFrame( frame.id ); setConfiguring( { frame, add: false } ); } } onMove={ ( patch ) => update( frame.id, patch ) } onToggleRenderer={ () => update( frame.id, { renderer: frame.renderer === 'editor' ? 'frontend' : 'editor' } ) } onMeasure={ ( height ) => { if ( frame.heightMode === 'fixed' ) { return; } setMeasurements( ( previous ) => { const old = previous[ frame.id ]; if ( old?.width === frame.width && old.height === height ) { return previous; } return { ...previous, [ frame.id ]: { width: frame.width, height } }; } ); } } onFocus={ () => { selectFrame( frame.id ); dispatch( { type: 'mode', mode: 'focus' } ); } } /> ) }</div></BlockEditorProvider></SlotFillProvider>
 		</div>
 		<div className="wpigma-floating-tools"><Button variant="primary" disabled={ canvas.frames.length >= MAX_FRAMES } onClick={ newFrame }>+ { __( 'Add frame', 'wpigma' ) }</Button><div className="wpigma-segment"><Button className={ focus ? 'is-active' : '' } onClick={ () => dispatch( { type: 'mode', mode: 'focus' } ) }>{ __( 'Focus', 'wpigma' ) }</Button><Button className={ ! focus ? 'is-active' : '' } onClick={ () => dispatch( { type: 'mode', mode: 'canvas' } ) }>{ __( 'Canvas', 'wpigma' ) }</Button></div>{ ! focus && <div className="wpigma-segment wpigma-zoom"><Button label={ __( 'Zoom out', 'wpigma' ) } disabled={ canvas.zoom <= 10 } onClick={ () => dispatch( { type: 'zoom', zoom: canvas.zoom - 10 } ) }>−</Button><span>{ canvas.zoom }%</span><Button label={ __( 'Zoom in', 'wpigma' ) } disabled={ canvas.zoom >= 100 } onClick={ () => dispatch( { type: 'zoom', zoom: canvas.zoom + 10 } ) }>+</Button><Button title={ __( 'Fit all frames (Shift + 1)', 'wpigma' ) } onClick={ () => fit() }>{ __( 'Fit', 'wpigma' ) }</Button><Button disabled={ ! active } title={ __( 'Fit selected frame (Shift + 2)', 'wpigma' ) } onClick={ () => fit( true ) }>{ __( 'Fit selection', 'wpigma' ) }</Button></div> }</div>
 		<div className="wpigma-canvas-footer"><span role="status">{ status === 'load-error' || status === 'error' ? __( 'Not saved', 'wpigma' ) : status === 'saving' ? __( 'Saving…', 'wpigma' ) : resolved?.key === key ? __( 'Saved', 'wpigma' ) : __( 'Resolving styles…', 'wpigma' ) } · </span>{ canvas.frames.length } / { MAX_FRAMES } { __( 'frames · All previews share the same draft design. Drag frame headers or the canvas background.', 'wpigma' ) }</div>
-		{ configuring && <FrameSettings frame={ configuring.frame } data={ data } blockTypes={ blockTypes } home={ bootstrap.home } onClose={ () => setConfiguring( null ) } onApply={ ( frame ) => { if ( configuring.add ) { dispatch( { type: 'add', frame } ); setReveal( { id: frame.id } ); onFrameSelect( frame.id ); } else { update( frame.id, frame ); } setConfiguring( null ); } } /> }
+		{ configuring && <FrameSettings adding={ configuring.add } frame={ configuring.frame } data={ data } blockTypes={ blockTypes } home={ bootstrap.home } onClose={ () => setConfiguring( null ) } onApply={ ( frame ) => { if ( configuring.add ) { dispatch( { type: 'add', frame } ); setReveal( { id: frame.id } ); onFrameSelect( frame.id ); } else { update( frame.id, frame ); } setConfiguring( null ); } } /> }
 		{ editing && <CompositionEditor initial={ editing.blocks } settings={ settings } onClose={ () => setEditing( null ) } onApply={ ( markup ) => { update( editing.frame.id, { source: 'composition', markup } ); onFrameSelect( editing.frame.id ); setEditing( null ); } } /> }
 	</section>;
 }

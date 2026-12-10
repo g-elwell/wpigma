@@ -52,3 +52,16 @@ test( 'fit selection ignores its absolute board position and preserves viewport 
  assert.equal( frame.width, 1000 );
  assert.equal( fitFrames( [ frame ], 1, 1 ), 10 );
 } );
+
+test( 'auto height follows the native preview measurement only at its current viewport width', async () => {
+	const { makeFrame, frameHeight, normalizeFrame } = await modulePromise;
+	const frame = makeFrame( 'auto', { width: 768, height: 600 } );
+	assert.equal( frame.heightMode, 'auto' );
+	assert.equal( frameHeight( frame, { width: 768, height: 329.5 } ), 330 );
+	assert.equal( frameHeight( frame, { width: 390, height: 900 } ), 600 );
+	assert.equal( frameHeight( frame ), 600 );
+	assert.equal( frameHeight( frame, { width: 768, height: 40 } ), 120 );
+	assert.equal( frameHeight( { ...frame, renderer: 'frontend' }, { width: 768, height: 900 } ), 600 );
+	assert.equal( frameHeight( { ...frame, heightMode: 'fixed' }, { width: 768, height: 900 } ), 600 );
+	assert.equal( normalizeFrame( { ...frame, heightMode: 'invalid' } ).heightMode, 'auto' );
+} );
