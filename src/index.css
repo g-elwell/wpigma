@@ -548,8 +548,8 @@ body.wpigma-fullscreen .components-modal__screen-overlay {
 	gap: 6px;
 	align-items: center;
 	height: 31px;
-	color: #4b5563;
-	font-size: 10px;
+	color: var(--wpigma-muted);
+	font-size: var(--wpigma-text-small);
 	cursor: move;
 	white-space: nowrap;
 	touch-action: none;

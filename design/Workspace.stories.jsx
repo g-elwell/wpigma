@@ -55,7 +55,7 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 				<div className="wpigma-board">
 					{ ( mode === 'focus' ? [ selected ] : frames ).map( ( frame ) => (
 						<article key={ frame.name } className={ 'wpigma-preview-card' + ( ( selection.type === frame.name || selection.type.startsWith( frame.name + '/' ) ) ? ' is-selected' : '' ) } style={ { top: 40, left: ( mode === 'focus' ? 40 : frame.left ) * scale, width: frame.width * scale } }>
-							<FrameHeader frame={ frame } onPointerDown={ () => onSelect( { type: frame.name } ) } onConfigure={ () => setEditing( frame.name ) } onToggleRenderer={ () => setFrames( ( current ) => current.map( ( item ) => item.name === frame.name ? { ...item, renderer: item.renderer === 'editor' ? 'frontend' : 'editor' } : item ) ) } />
+							<FrameHeader frame={ frame } onPointerDown={ ( event ) => { if ( ! event.target.closest( 'button' ) ) { onSelect( { type: frame.name } ); } } } onConfigure={ () => setEditing( frame.name ) } onToggleRenderer={ () => setFrames( ( current ) => current.map( ( item ) => item.name === frame.name ? { ...item, renderer: item.renderer === 'editor' ? 'frontend' : 'editor' } : item ) ) } />
 							<div className="wpigma-frame-viewport" style={ { height: frame.height * scale } } onClick={ () => onSelect( { type: frame.name } ) }>
 								<div className="wpigma-story-page" style={ { width: frame.width, height: frame.height, transform: 'scale(' + scale + ')', transformOrigin: 'top left', background: '#faf8f1', color: '#20252c' } }>
 									<span>Field notes / Issue 01</span><h2>Make room for what matters.</h2><p>Thoughtful spaces, good materials and everyday rituals.</p><div style={ { height: 150, background: '#44644a', marginTop: 24 } } />

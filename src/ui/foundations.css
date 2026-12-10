@@ -5,9 +5,17 @@
 	--wpigma-ink: #202124;
 	--wpigma-muted: #62646c;
 	--wpigma-border: #dbdce0;
-	--wpigma-accent: #3858e9;
-	--wpigma-accent-ink: #2948d4;
-	--wpigma-selected: #edf0fe;
+	--wpigma-accent: #146b60;
+	--wpigma-accent-ink: #10564e;
+	--wpigma-selected: #e3f2ee;
+	--wpigma-selected-hover: #d2eae4;
+	--wpigma-accent-hover: #105a51;
+	--wpigma-accent-active: #0c4942;
+	--wpigma-on-accent: #fff;
+	--wpigma-pressed: #e1e3e7;
+	--wpigma-disabled-ink: #777982;
+	--wpigma-disabled-surface: #f0f1f3;
+	--wpigma-danger-hover: #fbe9ea;
 	--wpigma-surface: #fff;
 	--wpigma-subtle: #f4f4f6;
 	--wpigma-hover: #eeeff2;
@@ -49,4 +57,8 @@
 #wpigma-root,
  body.wpigma-fullscreen {
 	--wp-admin-theme-color: var(--wpigma-accent);
+	--wp-admin-theme-color-darker-10: var(--wpigma-accent-hover);
+	--wp-admin-theme-color-darker-20: var(--wpigma-accent-active);
+	--wp-admin-theme-color--rgb: 20, 107, 96;
+	--wp-components-color-accent: var(--wpigma-accent);
 }

@@ -377,9 +377,6 @@ export function FrameHeader( {
 	...events
 } ) {
 	const editor = frame.renderer === 'editor';
-	const toggleLabel = editor
-		? __( 'Switch to front-end preview', 'wpigma' )
-		: __( 'Switch to editor preview', 'wpigma' );
 	return (
 		<header className="wpigma-frame-bar" { ...events }>
 			<span className="wpigma-frame-name" title={ frame.name }>
@@ -388,22 +385,40 @@ export function FrameHeader( {
 			<span className="wpigma-frame-size">
 				{ frame.width } × { frame.height }
 			</span>
-			<Button
-				size="small"
-				className="wpigma-renderer-toggle"
-				disabled={ frame.source === 'url' }
-				aria-label={ toggleLabel }
-				title={ toggleLabel }
-				onClick={ ( event ) => {
-					event.stopPropagation();
-					onToggleRenderer();
-				} }
+			<div
+				className="wpigma-renderer-switch"
+				role="group"
+				aria-label={ __( 'Preview renderer', 'wpigma' ) }
+				data-renderer={ frame.renderer }
 			>
-				{ editor
-					? __( 'Editor', 'wpigma' )
-					: __( 'Front end', 'wpigma' ) }{ ' ' }
-				<ChromeIcon name="swap" />
-			</Button>
+				<span className="wpigma-renderer-indicator" aria-hidden="true" />
+				<Button
+					className="wpigma-renderer-option"
+					aria-pressed={ editor }
+					disabled={ frame.source === 'url' }
+					onClick={ ( event ) => {
+						event.stopPropagation();
+						if ( ! editor ) {
+							onToggleRenderer();
+						}
+					} }
+				>
+					{ __( 'Editor', 'wpigma' ) }
+				</Button>
+				<Button
+					className="wpigma-renderer-option"
+					aria-pressed={ ! editor }
+					disabled={ frame.source === 'url' }
+					onClick={ ( event ) => {
+						event.stopPropagation();
+						if ( editor ) {
+							onToggleRenderer();
+						}
+					} }
+				>
+					{ __( 'Front end', 'wpigma' ) }
+				</Button>
+			</div>
 			<Button
 				size="small"
 				label={ __( 'Edit frame', 'wpigma' ) }

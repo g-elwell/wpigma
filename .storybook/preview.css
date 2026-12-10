@@ -12,7 +12,7 @@ body.sb-show-main { margin: 0; }
 .wpigma-story-layout { height: 100vh; }
 .wpigma-story-layout .wpigma-preview-card { position: absolute; }
 .wpigma-story-layout .wpigma-board { min-width: 1000px; min-height: 750px; }
-.wpigma-story-page { font: 16px/1.6 Georgia, serif; padding: 36px; height: 100%; overflow: hidden; }
+.wpigma-story-page { box-sizing: border-box; font: 16px/1.6 Georgia, serif; padding: 36px; height: 100%; overflow: hidden; }
 .wpigma-story-page h2 { font-size: 32px; line-height: 1.1; margin: 12px 0; }
-.wpigma-story-page p { font-size: 14px; }
+.wpigma-story-page p { font-size: 14px; margin: 0 0 16px; }
 .wpigma-story-page span { font: 11px/1.5 system-ui,sans-serif; letter-spacing: .12em; text-transform: uppercase; }
