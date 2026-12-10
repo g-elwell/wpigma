@@ -36,8 +36,8 @@ $frame = array( 'id' => 'one', 'source' => 'composition', 'renderer' => 'editor'
 $canvas = array( 'version' => 1, 'mode' => 'canvas', 'zoom' => 50, 'active' => 'one', 'frames' => array( $frame ) );
 check( WPigma\validate_canvas( $canvas ) === $canvas, 'Canvas round trip preserves composition markup and viewport' );
 $auto_canvas = array_replace( $canvas, array( 'frames' => array( array_replace( $frame, array( 'heightMode' => 'auto' ) ) ) ) );
-check( WPigma\\validate_canvas( $auto_canvas ) === $auto_canvas, 'Auto height preference accepted without changing viewport' );
-check( WPigma\\validate_canvas( array_replace( $canvas, array( 'frames' => array( array_replace( $frame, array( 'heightMode' => 'invalid' ) ) ) ) ) ) instanceof WP_Error, 'Invalid height mode rejected' );
+check( WPigma\validate_canvas( $auto_canvas ) === $auto_canvas, 'Auto height preference accepted without changing viewport' );
+check( WPigma\validate_canvas( array_replace( $canvas, array( 'frames' => array( array_replace( $frame, array( 'heightMode' => 'invalid' ) ) ) ) ) ) instanceof WP_Error, 'Invalid height mode rejected' );
 check( WPigma\validate_canvas( array_replace( $canvas, array( 'frames' => array( $frame, $frame ) ) ) ) instanceof WP_Error, 'Duplicate frame IDs rejected' );
 check( WPigma\validate_canvas( array_replace( $canvas, array( 'frames' => array( array_replace( $frame, array( 'width' => 20000 ) ) ) ) ) ) instanceof WP_Error, 'Excessive viewport dimensions rejected' );
 check( WPigma\validate_canvas( array_replace( $canvas, array( 'active' => 'missing' ) ) ) instanceof WP_Error, 'Missing active frame rejected' );
