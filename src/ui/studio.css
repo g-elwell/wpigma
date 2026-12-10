@@ -325,7 +325,7 @@ body:has(#wpigma-root) :is(.wpigma-token-popover .components-popover__content, .
 }
 
 body:has(#wpigma-root) .components-modal__frame {
-	font: var(--wpigma-text)/1.5 var(--wpigma-font);
+	font: var(--wpigma-text) / 1.5 var(--wpigma-font);
 }
 
 body:has(#wpigma-root) .components-modal__header-heading {
@@ -1014,7 +1014,7 @@ body:has(#wpigma-root) .components-modal__header-heading {
 .wpigma-colour-chooser {
 	display: grid;
 	gap: var(--wpigma-space-2);
-	font: var(--wpigma-text)/1.4 var(--wpigma-font);
+	font: var(--wpigma-text) / 1.4 var(--wpigma-font);
 	color: var(--wpigma-ink);
 }
 
@@ -1083,4 +1083,73 @@ body:has(#wpigma-root) .components-modal__header-heading {
 	.wpigma-colour-custom > .components-button {
 		min-height: var(--wpigma-touch-height);
 	}
+}
+
+.wpigma-value-field,
+.wpigma-value-custom,
+.wpigma-box-field {
+	display: grid;
+	gap: var(--wpigma-space-2);
+	min-width: 0;
+}
+
+.wpigma-value-sample {
+	display: grid;
+	place-items: center;
+	min-height: 42px;
+	max-height: 100px;
+	width: 100%;
+	box-sizing: border-box;
+	border: 1px solid var(--wpigma-control-border);
+	background-color: var(--wpigma-subtle);
+	overflow: hidden;
+	line-height: 1;
+}
+
+.wpigma-value-input {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: var(--wpigma-space-2);
+	align-items: end;
+}
+
+.wpigma-value-field .components-base-control,
+.wpigma-value-custom .components-base-control {
+	margin: 0;
+	min-width: 0;
+}
+
+.wpigma-box-modes,
+.wpigma-unit-options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wpigma-space-1);
+	padding: 2px;
+	background: var(--wpigma-subtle);
+	border-radius: var(--wpigma-radius);
+}
+
+.wpigma-box-modes .components-button {
+	flex: 1;
+	justify-content: center;
+}
+
+.wpigma-box-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--wpigma-space-2);
+}
+
+.wpigma-box-grid > div {
+	min-width: 0;
+	display: grid;
+	gap: var(--wpigma-space-1);
+}
+
+.wpigma-value-custom .components-button {
+	justify-content: center;
+}
+
+.wpigma-value-custom small {
+	color: var(--wpigma-muted);
 }

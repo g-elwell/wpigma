@@ -54,12 +54,12 @@
 }
 
 .wpigma-header .components-base-control,
- .wpigma-canvas-toolbar .components-base-control {
+.wpigma-canvas-toolbar .components-base-control {
 	margin: 0;
 }
 
 .wpigma-header .components-base-control__field,
- .wpigma-canvas-toolbar .components-base-control__field {
+.wpigma-canvas-toolbar .components-base-control__field {
 	margin-bottom: 0;
 }
 
@@ -87,7 +87,7 @@
 }
 
 .wpigma-left,
- .wpigma-inspector {
+.wpigma-inspector {
 	overflow: auto;
 	background: var(--wpigma-surface);
 }
@@ -192,7 +192,7 @@
 }
 
 .wpigma-inherited,
- .wpigma-override {
+.wpigma-override {
 	font-size: 10px;
 	color: var(--wpigma-muted);
 }
@@ -320,7 +320,7 @@
 }
 
 .wpigma-code-modal textarea,
- .wpigma-json-field textarea {
+.wpigma-json-field textarea {
 	font-family: monospace;
 	font-size: var(--wpigma-text);
 }
@@ -342,8 +342,8 @@
 
 /* The design surface is a DOM board: viewport dimensions stay independent of zoom. */
 body.wpigma-fullscreen #adminmenumain,
- body.wpigma-fullscreen #wpadminbar,
- body.wpigma-fullscreen #wpfooter {
+body.wpigma-fullscreen #wpadminbar,
+body.wpigma-fullscreen #wpfooter {
 	display: none;
 }
 
@@ -352,7 +352,7 @@ html:has(body.wpigma-fullscreen) {
 }
 
 body.wpigma-fullscreen #wpcontent,
- body.wpigma-fullscreen #wpbody-content {
+body.wpigma-fullscreen #wpbody-content {
 	margin: 0;
 	padding: 0;
 }
@@ -448,7 +448,7 @@ body.wpigma-fullscreen .components-modal__screen-overlay {
 }
 
 .wpigma-field.is-compact .wpigma-field-heading strong,
- .wpigma-field.is-compact .wpigma-field-heading span {
+.wpigma-field.is-compact .wpigma-field-heading span {
 	display: block;
 }
 
@@ -458,7 +458,7 @@ body.wpigma-fullscreen .components-modal__screen-overlay {
 }
 
 .wpigma-field .components-base-control,
- .wpigma-field .components-base-control__field {
+.wpigma-field .components-base-control__field {
 	margin-bottom: 0;
 }
 
@@ -496,7 +496,7 @@ body.wpigma-fullscreen .components-modal__screen-overlay {
 }
 
 .wpigma-palette-tile span,
- .wpigma-palette-tile small {
+.wpigma-palette-tile small {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }

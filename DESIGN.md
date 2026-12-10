@@ -52,3 +52,9 @@ Studio owns button foreground and background pairs for default, hover, active, s
 ### Colour selection
 
 All WPigma editable solid-colour fields use `ColourField`, a controlled component in `src/ui`. Use native WordPress ColorPicker for the custom picker; the token list is keyed by slug, not colour value. A token selection emits `var:preset|color|slug` and a custom selection emits a literal CSS colour after explicit Apply. Opening the picker or switching modes does not create an override. A missing reference remains intact until the user makes a selection. The parent PropertyRow owns inheritance and reset; the field is not a second source of truth. Use inline literal-only mode for palette and duotone definitions, where references could be circular or unsupported. Do not change WordPress's native block editor controls, or treat gradients and composite CSS values as solid colours. Desktop uses a popover; mobile uses a native modal.
+
+### Shared property fields
+
+See [native property field audit](docs/design/field-audit.md). Resolve editor choice by mode and property path, never by null schema marker. Use native preset metadata and preserve slug references. Prefer closed choices where possible; custom CSS is explicit, validated and applied deliberately. Radius and spacing support uniform and individual values. Unknown or composite native shapes remain available through advanced JSON. Do not create overrides while opening, previewing or switching editor modes.
+
+Preset selection is conditional on actual applicable theme tokens. Never fabricate convenience presets or show an empty token tab. When tokens are absent, expose the appropriate custom control directly. Fixed CSS keyword choices are not presets and remain available.
