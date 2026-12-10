@@ -312,22 +312,31 @@ export function InspectorHeading( { title, description } ) {
 	);
 }
 
-export function ShellTools( {
+export function SidebarToggles( {
 	leftCollapsed,
 	rightCollapsed,
 	onToggleLeft,
 	onToggleRight,
 } ) {
 	return (
-		<div className="wpigma-shell-tools">
-			<Button aria-pressed={ ! leftCollapsed } onClick={ onToggleLeft }>
+		<div
+			className="wpigma-sidebar-toggles"
+			role="group"
+			aria-label={ __( 'Sidebars', 'wpigma' ) }
+		>
+			<Button
+				label={ __( 'Layers', 'wpigma' ) }
+				aria-pressed={ ! leftCollapsed }
+				onClick={ onToggleLeft }
+			>
 				<ChromeIcon name="layers" />
-				{ __( 'Layers', 'wpigma' ) }
 			</Button>
-			<span className="wpigma-shell-spacer" />
-			<Button aria-pressed={ ! rightCollapsed } onClick={ onToggleRight }>
+			<Button
+				label={ __( 'Inspector', 'wpigma' ) }
+				aria-pressed={ ! rightCollapsed }
+				onClick={ onToggleRight }
+			>
 				<ChromeIcon name="inspector" />
-				{ __( 'Inspector', 'wpigma' ) }
 			</Button>
 		</div>
 	);
