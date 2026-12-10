@@ -9,7 +9,7 @@ Pigment is a WordPress-native environment for inspecting, drafting, previewing a
 ## Brand
 
 - Display name: Pigment. Retain existing technical identifiers, plugin slug, namespaces, stores and routes until a separately scoped naming decision.
-- Logomark: one continuous asymmetrical, solid pigment drop suggesting a P; no overlapping circles, gradient or internal detail. See [candidate vector](pigment-mark.svg). Use the same silhouette in ultramarine, ink and white. Validate actual 16/20/24/32px rendering and optical alignment before finalising.
+- Logomark: one continuous asymmetrical, solid pigment drop suggesting a P; no overlapping circles, gradient or internal detail. The approved visual board is the source of truth for the mark silhouette, wordmark proportions and graphic treatment. The [candidate vector](pigment-mark.svg) follows the primary lockup silhouette from that board using smoothed Bézier curves, rather than a new interpretation. Use the same silhouette in ultramarine, ink and white. Validate actual 16/20/24/32px rendering and optical alignment before finalising.
 - Wordmark: capital P, bold Switzer, compact spacing; use a regular text lockup until final vector lettering is available. Do not trace AI-rendered text or construction diagrams as production assets.
 - Switzer is preferred for both brand and UI. Confirm the ITF Free Font License permits public repository/plugin redistribution or obtain explicit permission before committing font files. Do not rely on a third-party font CDN. Keep the existing local system stack as the interim fallback; do not silently substitute a different permanent brand typeface.
 - Brand copy candidate: “Design where your website lives.” Use oversized cropped forms and strong type on marketing surfaces, not editing chrome.
@@ -51,4 +51,4 @@ Extend src/ui/foundations.css semantic tokens; use existing production styling a
 
 ## Static critique limitations
 
-Generated boards are intent references only: not exact font specimens, mathematical logo construction, accessibility validation or a literal feature specification. The second review used Impeccable's published critique and Operate guidance, without a running detector or independent assessments. No runtime quality claim or screenshot baseline approval follows from that review.
+Use the approved visual boards as the visual fidelity reference; do not simplify or reinterpret the identity during implementation without review. Generated boards are not exact font specimens, mathematical logo construction, accessibility validation or a literal feature specification. The second review used Impeccable's published critique and Operate guidance, without a running detector or independent assessments. No runtime quality claim or screenshot baseline approval follows from that review.
