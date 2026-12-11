@@ -7,7 +7,7 @@
 namespace WPigma;
 
 function register_admin_page(): void {
-	$hook = add_theme_page( __( 'WPigma', 'wpigma' ), __( 'WPigma', 'wpigma' ), 'edit_theme_options', 'wpigma', __NAMESPACE__ . '\\render_admin' );
+	$hook = add_theme_page( __( 'Pigment', 'wpigma' ), __( 'Pigment', 'wpigma' ), 'edit_theme_options', 'wpigma', __NAMESPACE__ . '\\render_admin' );
 	add_action( 'load-' . $hook, static function () {
 		get_current_screen()->is_block_editor( true );
 	} );
@@ -38,11 +38,11 @@ function register_admin_page(): void {
 
 function render_admin(): void {
 	if ( ! wp_is_block_theme() ) {
-		echo '<div class="notice notice-warning"><p>' . esc_html__( 'WPigma currently requires an active block theme.', 'wpigma' ) . '</p></div>';
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Pigment currently requires an active block theme.', 'wpigma' ) . '</p></div>';
 		return;
 	}
 	if ( ! is_readable( dirname( WPIGMA_FILE ) . '/build/index.asset.php' ) ) {
-		echo '<div class="notice notice-error"><p>' . esc_html__( 'WPigma assets are missing. Run pnpm install and pnpm run build.', 'wpigma' ) . '</p></div>';
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'Pigment assets are missing. Run pnpm install and pnpm run build.', 'wpigma' ) . '</p></div>';
 		return;
 	}
 	echo '<div id="wpigma-root"></div>';

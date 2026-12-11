@@ -82,7 +82,7 @@ test( 'shared frame header and canvas toolbar are interactive', async ( { page }
 } );
 
 
-test( 'Pigment candidate keeps chrome flat and canvas content isolated', async ( { page } ) => {
+test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const left = page.locator( '.wpigma-left' );
@@ -102,11 +102,25 @@ test( 'Pigment candidate keeps chrome flat and canvas content isolated', async (
 	expect( measures.gutter ).toBeCloseTo( 0, 0 );
 	expect( measures.content ).toBe( 'rgb(250, 248, 241)' );
 	expect( measures.control ).toBe( '32px' );
-	await page.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	const header = page.locator( '.wpigma-header' );
+	const toggles = header.getByRole( 'group', { name: 'Sidebars' } );
+	const layers = toggles.getByRole( 'button', { name: 'Layers', exact: true } );
+	const inspector = toggles.getByRole( 'button', { name: 'Inspector', exact: true } );
+	await expect( page.locator( '.wpigma-shell-tools' ) ).toHaveCount( 0 );
+	await expect( layers ).toHaveAttribute( 'aria-pressed', 'true' );
+	await layers.click();
+	await expect( layers ).toHaveAttribute( 'aria-pressed', 'false' );
 	await expect( left ).toBeHidden();
 	await expect( right ).toBeVisible();
-	await page.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	await layers.click();
 	await expect( left ).toBeVisible();
+	await inspector.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( inspector ).toHaveAttribute( 'aria-pressed', 'false' );
+	await expect( right ).toBeHidden();
+	await page.keyboard.press( 'Enter' );
+	await expect( inspector ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( right ).toBeVisible();
 	await page.getByRole( 'button', { name: 'Design tokens', exact: true } ).click();
 	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
 	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
@@ -115,6 +129,7 @@ test( 'Pigment candidate keeps chrome flat and canvas content isolated', async (
 test( 'Pigment mobile navigation preserves touch targets', async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	await expect( page.locator( '.wpigma-sidebar-toggles' ) ).toBeHidden();
 	await page.locator( '.wpigma-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
 	const row = page.getByRole( 'button', { name: 'Global styles', exact: true } );
 	await expect( row ).toBeVisible();
