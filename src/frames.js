@@ -56,8 +56,19 @@ export function initialCanvas() {
 		version: 1,
 		mode: 'focus',
 		zoom: 50,
-		active: 'style-book',
-		frames: [ makeFrame( 'style-book' ) ],
+		active: 'homepage',
+		frames: [
+			makeFrame( 'homepage', {
+				name: 'Homepage',
+				source: 'url',
+				renderer: 'frontend',
+				// An empty URL follows the current site's home URL at render time.
+				url: '',
+				heightMode: 'fixed',
+				width: 1280,
+				height: 900,
+			} ),
+		],
 	};
 }
 export function normalizeCanvas( value ) {
