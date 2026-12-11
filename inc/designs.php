@@ -29,12 +29,22 @@ function register_designs(): void {
 	);
 }
 
-/** Encode JSON safely for post storage, preserving object and array shapes. */
+/**
+ * Encode JSON safely for post storage, preserving object and array shapes.
+ *
+ * @param mixed $value Value to encode.
+ * @return string Encoded JSON.
+ */
 function encode_document( $value ): string {
 	return (string) wp_json_encode( $value, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP );
 }
 
-/** Validate a user-layer document, without silently discarding unknown properties. */
+/**
+ * Validate a user-layer document, without silently discarding unknown properties.
+ *
+ * @param mixed $json Candidate JSON document.
+ * @return object|WP_Error Validated document or an error.
+ */
 function parse_document( $json ) {
 	if ( ! is_string( $json ) || strlen( $json ) > 1048576 ) {
 		return new WP_Error( 'wpigma_document_size', __( 'Design must be JSON under 1 MB.', 'wpigma' ), array( 'status' => 400 ) );
@@ -44,7 +54,7 @@ function parse_document( $json ) {
 	} catch ( \JsonException $error ) {
 		return new WP_Error( 'wpigma_invalid_json', __( 'Invalid design JSON.', 'wpigma' ), array( 'status' => 400 ) );
 	}
-	if ( ! is_object( $value ) || ! isset( $value->version ) || ! is_int( $value->version ) || $value->version !== WP_Theme_JSON::LATEST_SCHEMA || ! isset( $value->settings, $value->styles ) || ! is_object( $value->settings ) || ! is_object( $value->styles ) || array_diff( array_keys( get_object_vars( $value ) ), array( 'version', 'settings', 'styles' ) ) ) {
+	if ( ! is_object( $value ) || ! isset( $value->version ) || ! is_int( $value->version ) || WP_Theme_JSON::LATEST_SCHEMA !== $value->version || ! isset( $value->settings, $value->styles ) || ! is_object( $value->settings ) || ! is_object( $value->styles ) || array_diff( array_keys( get_object_vars( $value ) ), array( 'version', 'settings', 'styles' ) ) ) {
 		return new WP_Error( 'wpigma_invalid_document', __( 'Use the current theme.json version with settings and styles objects only. Theme file metadata is not a Global Styles override.', 'wpigma' ), array( 'status' => 400 ) );
 	}
 	// Guard the stylesheet embedding boundary even for raw JSON imports.
@@ -65,7 +75,7 @@ function live_design(): array {
 		'styles'   => (object) ( $raw->styles ?? array() ),
 	);
 	// Migrate older documents through WordPress before editing.
-	if ( isset( $raw->version ) && $raw->version !== WP_Theme_JSON::LATEST_SCHEMA ) {
+	if ( isset( $raw->version ) && WP_Theme_JSON::LATEST_SCHEMA !== $raw->version ) {
 		$migrated           = ( new WP_Theme_JSON( json_decode( encode_document( $raw ), true ), 'custom' ) )->get_raw_data();
 		$document->settings = (object) ( $migrated['settings'] ?? array() );
 		$document->styles   = (object) ( $migrated['styles'] ?? array() );
@@ -78,7 +88,12 @@ function live_design(): array {
 	);
 }
 
-/** Retrieve a workspace, restricted to the active theme. */
+/**
+ * Retrieve a workspace, restricted to the active theme.
+ *
+ * @param int $id Draft identifier.
+ * @return array|WP_Error Draft or an error.
+ */
 function get_design( int $id ) {
 	$post = get_post( $id );
 	if ( ! $post || DESIGN_TYPE !== $post->post_type || 'draft' !== $post->post_status || get_stylesheet() !== get_post_meta( $id, '_wpigma_theme', true ) ) {
@@ -94,7 +109,12 @@ function get_design( int $id ) {
 	);
 }
 
-/** Resolve an alternative user layer through the native rendering engine. */
+/**
+ * Resolve an alternative user layer through the native rendering engine.
+ *
+ * @param object $document Validated user-layer document.
+ * @return array Resolved configuration and stylesheet.
+ */
 function resolve_design( $document ): array {
 	$base = WP_Theme_JSON_Resolver::get_merged_data( 'theme' );
 	$raw  = native_preview_data( $document );
@@ -105,13 +125,23 @@ function resolve_design( $document ): array {
 	);
 }
 
-/** Apply the same capability-dependent CSS sanitisation as native Global Styles. */
+/**
+ * Apply the same capability-dependent CSS sanitisation as native Global Styles.
+ *
+ * @param object $document Validated user-layer document.
+ * @return array Native user-layer data.
+ */
 function native_preview_data( $document ): array {
 	$raw = json_decode( encode_document( $document ), true );
 	return current_user_can( 'unfiltered_html' ) ? $raw : WP_Theme_JSON::remove_insecure_properties( $raw, 'custom' );
 }
 
-/** Persist a style draft using the same rules for REST and abilities. */
+/**
+ * Persist a style draft using the same rules for REST and abilities.
+ *
+ * @param array $request Draft name, document and revision information.
+ * @return array|WP_Error Saved draft or an error.
+ */
 function save_style_draft( array $request ) {
 	$id  = (int) ( $request['id'] ?? 0 );
 	$doc = parse_document( $request['document'] );
@@ -163,7 +193,9 @@ function list_style_drafts(): array {
 			'post_status' => 'draft',
 			'numberposts' => -1,
 			'orderby'     => 'modified',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Drafts are stored as private posts and must be filtered by theme.
 			'meta_key'    => '_wpigma_theme',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Match only the active theme's drafts.
 			'meta_value'  => get_stylesheet(),
 		)
 	);
@@ -201,7 +233,13 @@ function theme_context(): array {
 }
 
 
-/** Read a path without conflating an absent declaration with null or false. */
+/**
+ * Read a path without conflating an absent declaration with null or false.
+ *
+ * @param mixed $document Document or subtree to inspect.
+ * @param array $path     Ordered property keys.
+ * @return array Declaration presence and JSON value.
+ */
 function declared_value( $document, array $path ): array {
 	foreach ( $path as $key ) {
 		if ( is_object( $document ) && property_exists( $document, $key ) ) {
@@ -221,7 +259,13 @@ function declared_value( $document, array $path ): array {
 	);
 }
 
-/** Native layer declarations, not browser CSS cascade or inferred inheritance. */
+/**
+ * Read native layer declarations, not browser CSS cascade or inferred inheritance.
+ *
+ * @param array $path Ordered property keys under styles or settings.
+ * @param int   $id   Draft identifier, or zero for published styles.
+ * @return array|WP_Error Layer declarations or an error.
+ */
 function style_provenance( array $path, int $id = 0 ) {
 	if ( count( $path ) < 2 || count( $path ) > 16 || ! in_array( $path[0], array( 'styles', 'settings' ), true ) ) {
 		return new WP_Error( 'wpigma_invalid_path', __( 'Use a path under settings or styles.', 'wpigma' ), array( 'status' => 400 ) );
