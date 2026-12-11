@@ -196,7 +196,8 @@ test( 'Playground default board compares native homepages and style guides', asy
 		admin.evaluate( () => window.location.reload() ),
 	] );
 	const switcher = admin.locator( '.wpigma-design-switcher-toggle' );
-	await expect( switcher ).toContainText( 'Live' );
+	const breadcrumb = admin.locator( '.wpigma-design-breadcrumb' );
+	await expect( breadcrumb ).toContainText( 'Live' );
 	await expect.poll( async () => {
 		const result = await api( '/designs' );
 		return result.ok && result.data.some( ( item ) => item.id === draft.id && item.name === 'Lifecycle candidate' && item.status === 'draft' );
@@ -206,13 +207,13 @@ test( 'Playground default board compares native homepages and style guides', asy
 	const choice = admin.getByRole( 'button', { name: 'Lifecycle candidate Draft', exact: true } );
 	await expect( choice ).toBeVisible( { timeout: 20000 } );
 	await choice.click();
-	await expect( switcher ).toContainText( 'Draft' );
-	await switcher.click();
+	await expect( breadcrumb ).toContainText( 'Draft' );
+	await admin.getByRole( 'button', { name: 'More actions' } ).click();
 	await admin.getByRole( 'button', { name: 'Publish design…' } ).click();
 	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Live → Draft' );
 	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Draft → Live' );
 	await page.screenshot( { path: testInfo.outputPath( 'publication-confirmation.png' ) } );
 	await admin.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
-	await expect( switcher ).toContainText( 'Draft' );
+	await expect( breadcrumb ).toContainText( 'Draft' );
 	expect( ( await read() ).id ).toBe( initial.id );
 } );

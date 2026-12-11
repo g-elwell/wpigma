@@ -14,7 +14,7 @@ Use compact 32px desktop navigation/control targets where appropriate, 44px mini
 
 ## Pigment contract
 
-- Use a single desktop application header. Sidebar visibility toggles are icon buttons within it, not a separate menu bar. Preserve adjustable sidebar widths, collapse/reopen behaviour and keyboard access. Keep Add frame beside the Frames heading. At 900px and below hide desktop toggles and use the Layers/Canvas/Inspector tabs to show one panel at a time.
+- Use a single desktop application header. Sidebar visibility toggles are in the header overflow View group, not beside the logo or in a separate menu bar. Preserve adjustable sidebar widths, collapse/reopen behaviour and keyboard access. Keep Add frame beside the Frames heading. At 900px and below hide desktop toggles and use the Layers/Canvas/Inspector tabs to show one panel at a time.
 - 13px interface text, 12px metadata, 14px headings and 16px dialog titles. Switzer is preferred, with a local system sans-serif fallback until redistribution rights are confirmed. Do not bundle font binaries or use a third-party CDN without permission. Use tabular numerals for dimensions and zoom; align controls to a 4px spacing rhythm.
 - Use ultramarine (#3030E8) for primary actions, meaningful selection and focus. Use neutral hover, explicit labels for status and warning/danger only where meaningful. Input boundaries and text must retain contrast; touch targets at least 44px in the mobile workspace. Avoid decorative motion.
 - Use real consistent SVG icons, not Unicode substitutes. Native WordPress components provide semantics, keyboard and focus behaviour. Portal styling must match the application. Never apply native control overrides to theme frame content.
@@ -74,7 +74,7 @@ See [component-suite audit](docs/design/component-suite-audit.md). Use native Wo
 
 ## Design lifecycle header (proposed iteration)
 
-The active theme and named design form a breadcrumb. Live and Draft are explicit lifecycle states, independent of selection. Save is the primary action for either target; saving Live writes native Global Styles. Publish design belongs in the design switcher and shows the old and new live status before confirmation. View site and Preview site are distinct external actions. History and advanced actions belong in overflow. The exact brand mark is retained and optically sized; mobile hides the brand and stacks the breadcrumb without wrapping the application header. Sidebar toggles remain in the desktop header for this iteration until contextual panel controls are reviewed.
+The active theme and named design form a breadcrumb. Live and Draft are explicit lifecycle states, independent of selection. Save is the primary action for either target; saving Live writes native Global Styles. The design dropdown is anchored to the name and chevron only: theme and lifecycle status are static text. Its content is a name field with a visually hidden accessible label, a separated list of designs, and one New design action. Publish, Duplicate and Delete belong in overflow; publication shows the old and new live status before confirmation. View site and Preview site are distinct external actions. History and advanced actions belong in overflow. The exact brand mark is retained and optically sized; mobile hides the brand and stacks the breadcrumb without wrapping the application header. Both sidebars remain visible by default and can be independently hidden or restored through the desktop overflow View group. Mobile continues using panel tabs.
 
 ### Inspector navigation and disclosure
 
