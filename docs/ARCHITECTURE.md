@@ -82,3 +82,5 @@ Example (after reading a canvas revision):
 ```
 
 Validation: deterministic frame operations, preservation, invalid frame rejection, missing-state reads and stale revision handling are smoke-tested. Live WordPress tests must cover permissions, native block rendering, current-user isolation, concurrent writes, queued browser saves, reload after conflict and ability schemas. The next client abilities should reuse wpigma/selection and wpigma/canvas stores, not introduce another selection model.
+
+An initial canvas read is non-persistent. Draft canvas copying checks that the destination is still unsaved rather than replacing a concurrently created canvas. A stale read from before a copy cannot replace the copy's revision. Reload waits for queued writes to settle.

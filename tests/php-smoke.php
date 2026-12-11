@@ -106,3 +106,8 @@ check( $saved['canvas'] === $board && $saved['revision'] !== $first['revision'],
 check( WPigma\save_canvas( 0, $initial, $first['revision'] ) instanceof WP_Error, 'Stale browser or agent cannot overwrite newer canvas' );
 check( WPigma\save_canvas( 0, $initial ) instanceof WP_Error, 'Unversioned write rejected' );
 check( WPigma\save_canvas( 0, $moved, $saved['revision'] )['canvas'] === $moved, 'Current revision can update canvas' );
+
+check( $first['stored'] === false && $saved['stored'] === true, 'Snapshot distinguishes unsaved default from a persisted canvas' );
+check( WPigma\validate_canvas( array_replace( $canvas, array( 'frames' => array( 'named' => $frame ) ) ) ) instanceof WP_Error, 'Non-list frames rejected' );
+$GLOBALS['canvas_meta'] = array( 'corrupt' => true );
+check( WPigma\get_canvas_snapshot( 0 ) instanceof WP_Error, 'Corrupted non-string metadata rejected without overwrite' );

@@ -487,6 +487,7 @@ function register_canvas_abilities(): void {
 		'type' => 'object',
 		'properties' => array(
 			'revision' => $revision,
+			'stored' => array( 'type' => 'boolean' ),
 			'canvas' => array(
 				'type' => 'object',
 				'properties' => array_merge(
@@ -501,7 +502,7 @@ function register_canvas_abilities(): void {
 				),
 			),
 		),
-		'required' => array( 'canvas', 'revision' ),
+		'required' => array( 'canvas', 'revision', 'stored' ),
 	);
 	$common = array(
 		'category'            => 'wpigma-design',
@@ -522,6 +523,7 @@ function register_canvas_abilities(): void {
 					'required'             => array( 'draftId' ),
 					'additionalProperties' => false,
 				),
+				'meta' => array( 'show_in_rest' => true, 'annotations' => array( 'readonly' => true ) ),
 				'execute_callback' => static fn( $input ) => get_canvas_snapshot( $input['draftId'] ),
 			)
 		)

@@ -27,7 +27,7 @@ function canvas_key( int $id ): string {
  * @return array|WP_Error Validated canvas or an error.
  */
 function validate_canvas( $canvas ) {
-	if ( ! is_array( $canvas ) || ( $canvas['version'] ?? null ) !== 1 || ! in_array( $canvas['mode'] ?? '', array( 'focus', 'canvas' ), true ) || ! is_int( $canvas['zoom'] ?? null ) || $canvas['zoom'] < 10 || $canvas['zoom'] > 100 || ! is_string( $canvas['active'] ?? null ) || ! is_array( $canvas['frames'] ?? null ) || count( $canvas['frames'] ) > 16 || strlen( wp_json_encode( $canvas ) ) > 1048576 ) {
+	if ( ! is_array( $canvas ) || ( $canvas['version'] ?? null ) !== 1 || ! in_array( $canvas['mode'] ?? '', array( 'focus', 'canvas' ), true ) || ! is_int( $canvas['zoom'] ?? null ) || $canvas['zoom'] < 10 || $canvas['zoom'] > 100 || ! is_string( $canvas['active'] ?? null ) || ! is_array( $canvas['frames'] ?? null ) || array_values( $canvas['frames'] ) !== $canvas['frames'] || count( $canvas['frames'] ) > 16 || strlen( wp_json_encode( $canvas ) ) > 1048576 ) {
 		return new WP_Error( 'wpigma_canvas_invalid', __( 'Invalid canvas or canvas exceeds 1 MB.', 'wpigma' ), array( 'status' => 400 ) );
 	}
 	$ids = array();
@@ -117,6 +117,9 @@ function canvas_snapshot( int $id ) {
 		}
 	}
 	$raw = get_user_meta( get_current_user_id(), canvas_key( $id ), true );
+	if ( ! is_string( $raw ) ) {
+		return new WP_Error( 'wpigma_canvas_invalid', __( 'Saved canvas is invalid.', 'wpigma' ), array( 'status' => 400 ) );
+	}
 	$canvas = '' === $raw ? initial_canvas() : validate_canvas( json_decode( $raw, true ) );
 	if ( is_wp_error( $canvas ) ) {
 		return $canvas;
@@ -125,6 +128,7 @@ function canvas_snapshot( int $id ) {
 		'canvas'   => $canvas,
 		'revision' => hash( 'sha256', $raw ),
 		'raw'      => $raw,
+		'stored'   => '' !== $raw,
 	);
 }
 
@@ -198,7 +202,7 @@ function save_canvas( int $id, $canvas, $expected_revision = null ) {
 			}
 		}
 	}
-	return array( 'canvas' => $value, 'revision' => hash( 'sha256', $json ) );
+	return array( 'canvas' => $value, 'revision' => hash( 'sha256', $json ), 'stored' => true );
 }
 
 /**
