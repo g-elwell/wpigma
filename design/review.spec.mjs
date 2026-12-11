@@ -248,7 +248,7 @@ test( 'global styles inspector uses the shared colour picker and native reset', 
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const inspector = page.locator( '.wpigma-inspector' );
-	const field = inspector.locator( '.wpigma-field' ).filter( { has: inspector.getByRole( 'button', { name: 'Text', exact: true } ) } );
+	const field = inspector.locator( '.wpigma-field' ).filter( { has: page.getByRole( 'button', { name: 'Text', exact: true } ) } );
 	await field.getByRole( 'button', { name: 'Text', exact: true } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Text' } );
 	await dialog.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
