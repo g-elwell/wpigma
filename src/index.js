@@ -683,8 +683,16 @@ function App() {
 				copyCanvas( 0, result.id );
 				selectItem( result.id, selection );
 			}
-			if ( stableJSON( JSON.parse( result.document ) ) !== stableJSON( editor.document ) ) {
-				setMessage( __( 'Saved. WordPress normalised some style properties.', 'wpigma' ) );
+			if (
+				stableJSON( JSON.parse( result.document ) ) !==
+				stableJSON( editor.document )
+			) {
+				setMessage(
+					__(
+						'Saved. WordPress normalised some style properties.',
+						'wpigma'
+					)
+				);
 			} else {
 				setMessage( '' );
 			}
@@ -704,8 +712,12 @@ function App() {
 					<SidebarToggles
 						leftCollapsed={ leftCollapsed }
 						rightCollapsed={ rightCollapsed }
-						onToggleLeft={ () => setLeftCollapsed( ! leftCollapsed ) }
-						onToggleRight={ () => setRightCollapsed( ! rightCollapsed ) }
+						onToggleLeft={ () =>
+							setLeftCollapsed( ! leftCollapsed )
+						}
+						onToggleRight={ () =>
+							setRightCollapsed( ! rightCollapsed )
+						}
 					/>
 				}
 				onSwitch={ requestSwitch }
@@ -719,28 +731,53 @@ function App() {
 					}
 				} }
 				onDelete={ () => setConfirm( 'delete' ) }
-				onPublish={ () => { actions.setError( '' ); setConfirm( 'publish' ); } }
+				onPublish={ () => {
+					actions.setError( '' );
+					setConfirm( 'publish' );
+				} }
 				onSave={ onSave }
 				onPreview={
 					editor.status === 'live' || bootstrap.sitePreviewAvailable
 						? () => {
 								const url = new URL(
 									editor.status === 'live'
-										? bootstrap.sitePreviewStop || bootstrap.home
+										? bootstrap.sitePreviewStop ||
+												bootstrap.home
 										: bootstrap.sitePreviewStart
 								);
 								if ( editor.status !== 'live' ) {
-									url.searchParams.set( 'draft', String( editor.id ) );
+									url.searchParams.set(
+										'draft',
+										String( editor.id )
+									);
 								}
-								window.open( url.href, '_blank', 'noopener,noreferrer' );
-						  }
+								window.open(
+									url.href,
+									'_blank',
+									'noopener,noreferrer'
+								);
+							}
 						: undefined
 				}
 				onUndo={ actions.undo }
 				onRedo={ actions.redo }
 				onEditJSON={ () => setCode( true ) }
-				onExport={ () => download( JSON.stringify( editor.document, null, 2 ), 'theme-overrides.json' ) }
-				onExportLive={ () => download( JSON.stringify( JSON.parse( bootstrap.live.document ), null, 2 ), 'live-overrides.json' ) }
+				onExport={ () =>
+					download(
+						JSON.stringify( editor.document, null, 2 ),
+						'theme-overrides.json'
+					)
+				}
+				onExportLive={ () =>
+					download(
+						JSON.stringify(
+							JSON.parse( bootstrap.live.document ),
+							null,
+							2
+						),
+						'live-overrides.json'
+					)
+				}
 			/>
 			{ data.error && (
 				<Notice
@@ -901,7 +938,12 @@ function App() {
 						const result = await actions.publish();
 						if ( result ) {
 							setConfirm( '' );
-							setMessage( __( 'Design is now live. The previous live design is a draft.', 'wpigma' ) );
+							setMessage(
+								__(
+									'Design is now live. The previous live design is a draft.',
+									'wpigma'
+								)
+							);
 						}
 					} }
 				/>

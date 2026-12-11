@@ -25,7 +25,11 @@ const actions = {
 	redo: () => ( { type: 'REDO' } ),
 	setError: ( error ) => ( { type: 'ERROR', error } ),
 	setBusy: ( busy ) => ( { type: 'BUSY', busy } ),
-	receiveSaved: ( record, submitted ) => ( { type: 'SAVED', record, submitted } ),
+	receiveSaved: ( record, submitted ) => ( {
+		type: 'SAVED',
+		record,
+		submitted,
+	} ),
 	receiveResolved: ( key, value ) => ( { type: 'RESOLVED', key, value } ),
 
 	refresh:
@@ -63,7 +67,10 @@ const actions = {
 				} );
 				dispatch.receiveSaved( record, editor.document );
 				if ( record.status === 'live' ) {
-					dispatch.receiveBootstrap( { ...select.getBootstrap(), live: record } );
+					dispatch.receiveBootstrap( {
+						...select.getBootstrap(),
+						live: record,
+					} );
 				}
 				return record;
 			} catch ( error ) {
@@ -85,7 +92,10 @@ const actions = {
 				const result = await apiFetch( {
 					path: route + '/designs/' + editor.id + '/publish',
 					method: 'POST',
-					data: { revision: editor.revision, liveRevision: select.getBootstrap().live.revision },
+					data: {
+						revision: editor.revision,
+						liveRevision: select.getBootstrap().live.revision,
+					},
 				} );
 				dispatch.receiveSaved( result.design, editor.document );
 				dispatch.receiveDesigns( result.designs );
@@ -118,9 +128,7 @@ const actions = {
 						.getDesigns()
 						.filter( ( item ) => item.id !== record.id )
 				);
-				dispatch.openDesign(
-					select.getBootstrap().live
-				);
+				dispatch.openDesign( select.getBootstrap().live );
 			} catch ( error ) {
 				dispatch.setError( error.message );
 			} finally {
@@ -182,9 +190,7 @@ export const store = createReduxStore( 'wpigma/design', {
 				return {
 					...state,
 					bootstrap: action.bootstrap,
-					editor:
-						state.editor ||
-						fromRecord( action.bootstrap.live ),
+					editor: state.editor || fromRecord( action.bootstrap.live ),
 				};
 			case 'DESIGNS':
 				return { ...state, designs: action.designs };
@@ -253,7 +259,12 @@ export const store = createReduxStore( 'wpigma/design', {
 						...state.editor,
 						id: saved.id,
 						status: saved.status,
-						document: action.submitted && stableJSON( state.editor.document ) === stableJSON( action.submitted ) ? saved.document : state.editor.document,
+						document:
+							action.submitted &&
+							stableJSON( state.editor.document ) ===
+								stableJSON( action.submitted )
+								? saved.document
+								: state.editor.document,
 						revision: saved.revision,
 						savedDocument: saved.document,
 						savedName: saved.name,

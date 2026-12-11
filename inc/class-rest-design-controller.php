@@ -172,7 +172,13 @@ class REST_Design_Controller extends WP_REST_Controller {
 			if ( $post->ID === $design['id'] ) {
 				continue;
 			}
-			$changed = wp_update_post( array( 'ID' => $post->ID, 'post_status' => 'draft' ), true );
+			$changed = wp_update_post(
+				array(
+					'ID'          => $post->ID,
+					'post_status' => 'draft',
+				),
+				true
+			);
 			if ( is_wp_error( $changed ) || ! $changed || 'draft' !== get_post_status( $post->ID ) ) {
 				wp_clean_theme_json_cache();
 				return new WP_Error( 'wpigma_publish_failed', __( 'Could not demote an earlier design. Reload and verify the live design.', 'wpigma' ), array( 'status' => 500 ) );

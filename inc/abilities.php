@@ -61,9 +61,9 @@ function ability_create_draft( array $input ) {
 	$live = live_design();
 	return save_design(
 		array(
-			'name'         => $input['name'],
-			'status'       => 'draft',
-			'document'     => $live['document'],
+			'name'     => $input['name'],
+			'status'   => 'draft',
+			'document' => $live['document'],
 		)
 	);
 }
@@ -146,11 +146,11 @@ function ability_update_styles( array $input ) {
 	}
 	return save_design(
 		array(
-			'id'           => $design['id'],
-			'status'       => 'draft',
-			'name'         => $design['name'],
-			'document'     => encode_document( $updated ),
-			'revision'     => $input['expectedRevision'],
+			'id'       => $design['id'],
+			'status'   => 'draft',
+			'name'     => $design['name'],
+			'document' => encode_document( $updated ),
+			'revision' => $input['expectedRevision'],
 		)
 	);
 }
@@ -170,12 +170,15 @@ function register_abilities(): void {
 	$draft_output = array(
 		'type'       => 'object',
 		'properties' => array(
-			'id'           => $id,
-			'name'         => $string,
-			'document'     => $string,
-			'revision'     => $revision,
-			'modified'     => $string,
-			'status'       => array( 'type' => 'string', 'enum' => array( 'draft' ) ),
+			'id'       => $id,
+			'name'     => $string,
+			'document' => $string,
+			'revision' => $revision,
+			'modified' => $string,
+			'status'   => array(
+				'type' => 'string',
+				'enum' => array( 'draft' ),
+			),
 		),
 		'required'   => array( 'id', 'name', 'document', 'revision', 'status' ),
 	);

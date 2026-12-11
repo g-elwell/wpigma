@@ -57,13 +57,13 @@ function parse_document( $json ) {
 function native_design_posts( string $status ): array {
 	return get_posts(
 		array(
-			'post_type'      => DESIGN_TYPE,
-			'post_status'    => $status,
-			'numberposts'    => -1,
-			'orderby'        => 'date',
-			'order'          => 'DESC',
+			'post_type'   => DESIGN_TYPE,
+			'post_status' => $status,
+			'numberposts' => -1,
+			'orderby'     => 'date',
+			'order'       => 'DESC',
 			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Use the same theme ownership as the core resolver.
-			'tax_query'      => array(
+			'tax_query'   => array(
 				array(
 					'taxonomy' => 'wp_theme',
 					'field'    => 'name',
@@ -96,12 +96,12 @@ function native_design_record( $post, string $status ): array {
 	$id       = (int) ( $post->ID ?? 0 );
 	$revision = hash( 'sha256', encode_document( array( get_stylesheet(), $id, $status, $post->post_title ?? '', $post->post_content ?? '' ) ) );
 	return array(
-		'id'           => $id,
-		'name'         => $post->post_title ?? __( 'Live design', 'wpigma' ),
-		'status'       => $status,
-		'document'     => encode_document( $document ),
-		'revision'     => $revision,
-		'modified'     => $post->post_modified_gmt ?? '',
+		'id'       => $id,
+		'name'     => $post->post_title ?? __( 'Live design', 'wpigma' ),
+		'status'   => $status,
+		'document' => encode_document( $document ),
+		'revision' => $revision,
+		'modified' => $post->post_modified_gmt ?? '',
 	);
 }
 
@@ -221,7 +221,7 @@ function save_design( array $request ) {
 		if ( is_wp_error( $existing ) ) {
 			return $existing;
 		}
-		if ( ! $id || $id !== $existing['id'] || $existing['revision'] !== ( $request['revision'] ?? null ) ) {
+		if ( ! $id || $existing['id'] !== $id || $existing['revision'] !== ( $request['revision'] ?? null ) ) {
 			return new WP_Error( 'wpigma_conflict', __( 'The design changed. Reload before saving.', 'wpigma' ), array( 'status' => 409 ) );
 		}
 	} else {
@@ -233,7 +233,7 @@ function save_design( array $request ) {
 			'styles'                      => new \stdClass(),
 			'isGlobalStylesUserThemeJSON' => true,
 		);
-		$id = wp_insert_post(
+		$id    = wp_insert_post(
 			wp_slash(
 				array(
 					'post_type'    => DESIGN_TYPE,

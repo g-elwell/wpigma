@@ -115,7 +115,9 @@ export function createEditorAbilityController( registry, session ) {
 		async editStyles( input ) {
 			const state = checked( input );
 			if ( state.editor.status === 'live' ) {
-				throw new Error( 'Create or select a draft before applying AI style changes.' );
+				throw new Error(
+					'Create or select a draft before applying AI style changes.'
+				);
 			}
 			const next = applyLocalStyleChanges(
 				state.editor.document,
