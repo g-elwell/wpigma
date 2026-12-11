@@ -708,7 +708,9 @@ function App() {
 					leftCollapsed={ leftCollapsed }
 					rightCollapsed={ rightCollapsed }
 					onToggleLeft={ () => setLeftCollapsed( ! leftCollapsed ) }
-					onToggleRight={ () => setRightCollapsed( ! rightCollapsed ) }
+					onToggleRight={ () =>
+						setRightCollapsed( ! rightCollapsed )
+					}
 				/>
 				<Dropdown
 					className="wpigma-draft-menu"
