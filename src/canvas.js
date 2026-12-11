@@ -14,7 +14,7 @@ import {
 } from '@wordpress/components';
 import { useSelect, useDispatch } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
-import { parse, serialize } from '@wordpress/blocks';
+import { getBlockType, parse, serialize } from '@wordpress/blocks';
 // The declared WordPress package is externalised by dependency extraction.
 // The legacy import resolver does not understand its package exports.
 import {
@@ -675,6 +675,7 @@ function BlockLayer( {
 		<LayerRow
 			name={ name }
 			icon={ icons[ block.name ] || 'block' }
+			nativeIcon={ getBlockType( block.name )?.icon?.src }
 			active={ active }
 			containsSelection={ containsSelection }
 			expanded={ expanded }

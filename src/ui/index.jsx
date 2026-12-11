@@ -1,5 +1,6 @@
 import {
 	Button,
+	Icon,
 	Dropdown,
 	ColorPicker,
 	Modal,
@@ -16,6 +17,25 @@ import {
 import { useId, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
+	ArrowLeftRight,
+	ChevronDown,
+	ChevronRight,
+	Ellipsis,
+	Frame,
+	Grid2X2,
+	Group,
+	Image,
+	Minus,
+	PanelLeft,
+	PanelRight,
+	Plus,
+	RotateCcw,
+	Settings,
+	SlidersHorizontal,
+	Square,
+	Type,
+} from 'lucide-react';
+import {
 	NativeNumber,
 	PositionField,
 	FontPresetField,
@@ -25,99 +45,36 @@ import {
 } from './native';
 export { SearchSelect } from './native';
 
-const paths = {
-	palette: (
-		<>
-			<rect x="4" y="4" width="7" height="7" rx="1.2" />
-			<rect x="13" y="4" width="7" height="7" rx="1.2" />
-			<rect x="4" y="13" width="7" height="7" rx="1.2" />
-			<rect x="13" y="13" width="7" height="7" rx="1.2" />
-		</>
-	),
-	styles: (
-		<>
-			<path d="M5 7h14M5 12h14M5 17h14" />
-			<circle cx="9" cy="7" r="2" fill="var(--wpigma-surface)" />
-			<circle cx="15" cy="12" r="2" fill="var(--wpigma-surface)" />
-			<circle cx="10" cy="17" r="2" fill="var(--wpigma-surface)" />
-		</>
-	),
-	settings: (
-		<>
-			<circle cx="12" cy="12" r="3" />
-			<path d="m10 4-1 2-3 1-2 3 1 2-1 2 2 3 3 1 1 2h4l1-2 3-1 2-3-1-2 1-2-2-3-3-1-1-2z" />
-		</>
-	),
-	layers: (
-		<>
-			<path d="M4 5h16v14H4zM9 5v14" />
-		</>
-	),
-	inspector: (
-		<>
-			<path d="M4 5h16v14H4zM15 5v14" />
-		</>
-	),
-	plus: <path d="M12 5v14M5 12h14" />,
-	minus: <path d="M5 12h14" />,
-	swap: <path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4" />,
-	chevronDown: <path d="m6 9 6 6 6-6" />,
-	chevronRight: <path d="m9 6 6 6-6 6" />,
-	frame: (
-		<>
-			<rect x="3" y="5" width="18" height="14" rx="2" />
-			<path d="M3 9h18" />
-		</>
-	),
-	block: <rect x="6" y="6" width="12" height="12" rx="2" />,
-	text: <path d="M5 5h14M12 5v14M8 19h8" />,
-	image: (
-		<>
-			<rect x="3" y="4" width="18" height="16" rx="2" />
-			<circle cx="8" cy="9" r="2" />
-			<path d="m3 17 5-5 4 4 4-6 5 7" />
-		</>
-	),
-	group: (
-		<>
-			<rect
-				x="3"
-				y="3"
-				width="18"
-				height="18"
-				rx="2"
-				strokeDasharray="3 3"
-			/>
-			<rect x="8" y="8" width="8" height="8" rx="1" />
-		</>
-	),
-	reset: <path d="M4 11a8 8 0 1 1 2 6M4 5v6h6" />,
-	more: (
-		<>
-			<circle cx="5" cy="12" r="1" />
-			<circle cx="12" cy="12" r="1" />
-			<circle cx="19" cy="12" r="1" />
-		</>
-	),
+const chromeIcons = {
+	palette: Grid2X2,
+	styles: SlidersHorizontal,
+	settings: Settings,
+	layers: PanelLeft,
+	inspector: PanelRight,
+	plus: Plus,
+	minus: Minus,
+	swap: ArrowLeftRight,
+	chevronDown: ChevronDown,
+	chevronRight: ChevronRight,
+	frame: Frame,
+	block: Square,
+	text: Type,
+	image: Image,
+	group: Group,
+	reset: RotateCcw,
+	more: Ellipsis,
 };
 
 export function ChromeIcon( { name } ) {
+	const Glyph = chromeIcons[ name ] || Square;
 	return (
-		<svg
+		<Glyph
 			aria-hidden="true"
 			focusable="false"
 			className="wpigma-chrome-icon"
-			width="16"
-			height="16"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth="1.6"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		>
-			{ paths[ name ] }
-		</svg>
+			size={ 16 }
+			strokeWidth={ 1.8 }
+		/>
 	);
 }
 
@@ -590,6 +547,7 @@ export function LayerRow( {
 	onSelect,
 	name,
 	icon = 'block',
+	nativeIcon,
 	kind = 'block',
 	containsSelection = false,
 	children,
@@ -657,7 +615,16 @@ export function LayerRow( {
 					onClick={ onSelect }
 					title={ name }
 				>
-					<ChromeIcon name={ icon } />
+					{ nativeIcon ? (
+						<span
+							className="wpigma-native-block-icon"
+							aria-hidden="true"
+						>
+							<Icon icon={ nativeIcon } size={ 16 } />
+						</span>
+					) : (
+						<ChromeIcon name={ icon } />
+					) }
 					<span className="wpigma-layer-label">{ name }</span>
 				</Button>
 				{ containsSelection && (

@@ -1,5 +1,6 @@
 import '@wordpress/components/build-style/style.css';
 import { SlotFillProvider, Popover } from '@wordpress/components';
+import '@fontsource-variable/inter';
 import '../src/ui/foundations.css';
 import '../src/index.css';
 import '../src/shell.css';
