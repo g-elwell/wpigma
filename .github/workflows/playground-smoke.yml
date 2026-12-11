@@ -6,15 +6,15 @@ on:
         description: 'Published playground-build commit SHA (empty uses latest)'
         required: false
         type: string
-  pull_request:
-    paths:
-      - 'playground/homepage.spec.mjs'
-      - 'playground/playwright.config.mjs'
-      - '.github/workflows/playground-smoke.yml'
+  workflow_run:
+    workflows: ['Validate and build']
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
 jobs:
   homepage:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
