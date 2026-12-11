@@ -164,9 +164,9 @@ function read_canvas( int $id ) {
 /**
  * Persist only against the revision the caller actually read.
  *
- * @param int    $id Draft identifier.
- * @param mixed  $canvas Candidate canvas.
- * @param mixed  $expected_revision Last observed revision.
+ * @param int   $id Draft identifier.
+ * @param mixed $canvas Candidate canvas.
+ * @param mixed $expected_revision Last observed revision.
  * @return array|WP_Error Saved snapshot or error.
  */
 function save_canvas( int $id, $canvas, $expected_revision = null ) {
@@ -202,7 +202,11 @@ function save_canvas( int $id, $canvas, $expected_revision = null ) {
 			}
 		}
 	}
-	return array( 'canvas' => $value, 'revision' => hash( 'sha256', $json ), 'stored' => true );
+	return array(
+		'canvas'   => $value,
+		'revision' => hash( 'sha256', $json ),
+		'stored'   => true,
+	);
 }
 
 /**
@@ -241,7 +245,7 @@ function apply_canvas_changes( array $canvas, array $changes ) {
 		if ( ( 'add-frame' !== $operation && 'update-frame' !== $operation ) || ( 'add-frame' === $operation && false !== $index ) || ( 'update-frame' === $operation && false === $index ) ) {
 			return new WP_Error( 'wpigma_canvas_change', __( 'Unknown operation, duplicate frame or missing frame.', 'wpigma' ), array( 'status' => 400 ) );
 		}
-		$patch = $change['frame'] ?? null;
+		$patch    = $change['frame'] ?? null;
 		$defaults = canvas_frame( $id );
 		unset( $defaults['id'] );
 		if ( ! is_array( $patch ) || ! $patch || array_diff( array_keys( $patch ), array_keys( $defaults ) ) ) {

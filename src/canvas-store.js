@@ -28,7 +28,12 @@ const persist = ( id, value, dispatch, copy = false ) => {
 				if ( copy ) {
 					const target = await readSnapshot( id );
 					if ( target.stored ) {
-						throw Object.assign( new Error( 'The new draft already has a saved canvas.' ), { code: 'wpigma_canvas_conflict' } );
+						throw Object.assign(
+							new Error(
+								'The new draft already has a saved canvas.'
+							),
+							{ code: 'wpigma_canvas_conflict' }
+						);
 					}
 					revisions.set( id, target.revision );
 				}
@@ -46,7 +51,10 @@ const persist = ( id, value, dispatch, copy = false ) => {
 				revisions.set( id, result.revision );
 				dispatch.saved( id, value );
 			} catch ( error ) {
-				if ( error.code === 'wpigma_canvas_conflict' || ! revisions.has( id ) ) {
+				if (
+					error.code === 'wpigma_canvas_conflict' ||
+					! revisions.has( id )
+				) {
 					revisions.delete( id );
 					dispatch.failed( id, error.message, true );
 				} else {

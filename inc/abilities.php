@@ -425,7 +425,7 @@ function register_abilities(): void {
  * @return array|WP_Error Saved canvas snapshot or error.
  */
 function ability_update_canvas( array $input ) {
-	$id = $input['draftId'];
+	$id       = $input['draftId'];
 	$snapshot = get_canvas_snapshot( $id );
 	if ( is_wp_error( $snapshot ) ) {
 		return $snapshot;
@@ -440,14 +440,14 @@ function ability_update_canvas( array $input ) {
 	$original = array_column( $snapshot['canvas']['frames'], null, 'id' );
 	foreach ( $updated['frames'] as $frame ) {
 		$previous = $original[ $frame['id'] ] ?? array();
-		if ( $frame['markup'] !== ( $previous['markup'] ?? '' ) ) {
+		if ( ( $previous['markup'] ?? '' ) !== $frame['markup'] ) {
 			// AI-authored markup must pass native post-content sanitisation, even for administrators.
 			// Reject rather than silently rewriting a composition.
 			if ( strlen( $frame['markup'] ) > 262144 || filter_block_content( wp_kses_post( $frame['markup'] ), 'post' ) !== $frame['markup'] ) {
 				return new WP_Error( 'wpigma_composition_invalid', __( 'Composition markup exceeds 256 KB or contains content rejected by WordPress sanitisation.', 'wpigma' ), array( 'status' => 400 ) );
 			}
 		}
-		if ( 'url' === $frame['source'] && ( $frame['source'] !== ( $previous['source'] ?? '' ) || $frame['url'] !== ( $previous['url'] ?? '' ) || $frame['renderer'] !== ( $previous['renderer'] ?? '' ) ) ) {
+		if ( 'url' === $frame['source'] && ( ( $previous['source'] ?? '' ) !== $frame['source'] || ( $previous['url'] ?? '' ) !== $frame['url'] || ( $previous['renderer'] ?? '' ) !== $frame['renderer'] ) ) {
 			$url = preview_url( $frame['url'] );
 			if ( is_wp_error( $url ) || 'frontend' !== $frame['renderer'] ) {
 				return new WP_Error( 'wpigma_canvas_url', __( 'URL frames require a public same-site URL and frontend renderer.', 'wpigma' ), array( 'status' => 400 ) );
@@ -460,49 +460,109 @@ function ability_update_canvas( array $input ) {
 /** Register canvas abilities using the same persistent frame representation as the editor. */
 function register_canvas_abilities(): void {
 	$string = array( 'type' => 'string' );
-	$id = array( 'type' => 'integer', 'minimum' => 1 );
-	$revision = array( 'type' => 'string', 'pattern' => '^[a-f0-9]{64}$' );
-	$frame_id = array( 'type' => 'string', 'pattern' => '^[a-zA-Z0-9_-]{1,64}$' );
+	$id     = array(
+		'type'    => 'integer',
+		'minimum' => 1,
+	);
+	$revision = array(
+		'type'    => 'string',
+		'pattern' => '^[a-f0-9]{64}$',
+	);
+	$frame_id = array(
+		'type'    => 'string',
+		'pattern' => '^[a-zA-Z0-9_-]{1,64}$',
+	);
 	$fields = array(
-		'name'       => array( 'type' => 'string', 'maxLength' => 100 ),
-		'source'     => array( 'type' => 'string', 'enum' => array( 'style-book', 'block', 'composition', 'pattern', 'template', 'part', 'post', 'url' ) ),
-		'renderer'   => array( 'type' => 'string', 'enum' => array( 'editor', 'frontend' ) ),
-		'heightMode' => array( 'type' => 'string', 'enum' => array( 'auto', 'fixed' ) ),
-		'width'      => array( 'type' => 'integer', 'minimum' => 240, 'maximum' => 1920 ),
-		'height'     => array( 'type' => 'integer', 'minimum' => 120, 'maximum' => 2400 ),
-		'x'          => array( 'type' => 'integer', 'minimum' => 0, 'maximum' => 30000 ),
-		'y'          => array( 'type' => 'integer', 'minimum' => 0, 'maximum' => 30000 ),
+		'name'       => array(
+			'type'      => 'string',
+			'maxLength' => 100,
+		),
+		'source'     => array(
+			'type' => 'string',
+			'enum' => array( 'style-book', 'block', 'composition', 'pattern', 'template', 'part', 'post', 'url' ),
+		),
+		'renderer'   => array(
+			'type' => 'string',
+			'enum' => array( 'editor', 'frontend' ),
+		),
+		'heightMode' => array(
+			'type' => 'string',
+			'enum' => array( 'auto', 'fixed' ),
+		),
+		'width'      => array(
+			'type'    => 'integer',
+			'minimum' => 240,
+			'maximum' => 1920,
+		),
+		'height'     => array(
+			'type'    => 'integer',
+			'minimum' => 120,
+			'maximum' => 2400,
+		),
+		'x'          => array(
+			'type'    => 'integer',
+			'minimum' => 0,
+			'maximum' => 30000,
+		),
+		'y'          => array(
+			'type'    => 'integer',
+			'minimum' => 0,
+			'maximum' => 30000,
+		),
 		'block'      => $string,
-		'record'     => array( 'type' => 'string', 'description' => 'Native source record or registered pattern identifier, as used in the editor.' ),
-		'post'       => array( 'type' => 'string', 'description' => 'Native post ID, or template query context.' ),
+		'record'     => array(
+			'type'        => 'string',
+			'description' => 'Native source record or registered pattern identifier, as used in the editor.',
+		),
+		'post'       => array(
+			'type'        => 'string',
+			'description' => 'Native post ID, or template query context.',
+		),
 		'url'        => $string,
-		'markup'     => array( 'type' => 'string', 'maxLength' => 262144, 'description' => 'Native serialized WordPress block markup for a private composition.' ),
+		'markup'     => array(
+			'type'        => 'string',
+			'maxLength'   => 262144,
+			'description' => 'Native serialized WordPress block markup for a private composition.',
+		),
 	);
 	$view = array(
-		'mode'   => array( 'type' => 'string', 'enum' => array( 'focus', 'canvas' ) ),
-		'zoom'   => array( 'type' => 'integer', 'minimum' => 10, 'maximum' => 100 ),
+		'mode'   => array(
+			'type' => 'string',
+			'enum' => array( 'focus', 'canvas' ),
+		),
+		'zoom'   => array(
+			'type'    => 'integer',
+			'minimum' => 10,
+			'maximum' => 100,
+		),
 		'active' => $string,
 	);
 	$output = array(
-		'type' => 'object',
+		'type'       => 'object',
 		'properties' => array(
 			'revision' => $revision,
-			'stored' => array( 'type' => 'boolean' ),
-			'canvas' => array(
-				'type' => 'object',
+			'stored'   => array( 'type' => 'boolean' ),
+			'canvas'   => array(
+				'type'       => 'object',
 				'properties' => array_merge(
 					$view,
 					array(
-						'version' => array( 'type' => 'integer', 'enum' => array( 1 ) ),
+						'version' => array(
+							'type' => 'integer',
+							'enum' => array( 1 ),
+						),
 						'frames'  => array(
-							'type' => 'array',
-							'items' => array( 'type' => 'object', 'properties' => array_merge( array( 'id' => $frame_id ), $fields ) ),
+							'type'  => 'array',
+							'items' => array(
+								'type'       => 'object',
+								'properties' => array_merge( array( 'id' => $frame_id ), $fields ),
+							),
 						),
 					)
 				),
 			),
 		),
-		'required' => array( 'canvas', 'revision', 'stored' ),
+		'required'   => array( 'canvas', 'revision', 'stored' ),
 	);
 	$common = array(
 		'category'            => 'wpigma-design',
@@ -515,15 +575,18 @@ function register_canvas_abilities(): void {
 		array_merge(
 			$common,
 			array(
-				'label' => __( 'Read design canvas', 'wpigma' ),
-				'description' => __( 'Read your personal canvas for a saved style draft, including frame IDs, source references, native composition markup, viewport sizes and revision. Does not read unsaved browser state.', 'wpigma' ),
-				'input_schema' => array(
+				'label'            => __( 'Read design canvas', 'wpigma' ),
+				'description'      => __( 'Read your personal canvas for a saved style draft, including frame IDs, source references, native composition markup, viewport sizes and revision. Does not read unsaved browser state.', 'wpigma' ),
+				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array( 'draftId' => $id ),
 					'required'             => array( 'draftId' ),
 					'additionalProperties' => false,
 				),
-				'meta' => array( 'show_in_rest' => true, 'annotations' => array( 'readonly' => true ) ),
+				'meta'             => array(
+					'show_in_rest' => true,
+					'annotations'  => array( 'readonly' => true ),
+				),
 				'execute_callback' => static fn( $input ) => get_canvas_snapshot( $input['draftId'] ),
 			)
 		)
@@ -533,11 +596,11 @@ function register_canvas_abilities(): void {
 		array_merge(
 			$common,
 			array(
-				'label' => __( 'Update design canvas', 'wpigma' ),
-				'description' => __( 'Read the canvas revision first. Apply an ordered batch of add-frame, update-frame, remove-frame or set-view operations. Frame IDs are stable; update only the provided properties. To create or edit a private composition, use source composition and native WordPress block markup. All frames share the selected saved draft styles. Never writes posts, patterns, templates or published styles.', 'wpigma' ),
-				'input_schema' => array(
-					'type' => 'object',
-					'properties' => array(
+				'label'            => __( 'Update design canvas', 'wpigma' ),
+				'description'      => __( 'Read the canvas revision first. Apply an ordered batch of add-frame, update-frame, remove-frame or set-view operations. Frame IDs are stable; update only the provided properties. To create or edit a private composition, use source composition and native WordPress block markup. All frames share the selected saved draft styles. Never writes posts, patterns, templates or published styles.', 'wpigma' ),
+				'input_schema'     => array(
+					'type'                 => 'object',
+					'properties'           => array(
 						'draftId'          => $id,
 						'expectedRevision' => $revision,
 						'changes'          => array(
@@ -545,19 +608,30 @@ function register_canvas_abilities(): void {
 							'minItems' => 1,
 							'maxItems' => 32,
 							'items'    => array(
-								'type' => 'object',
-								'properties' => array(
-									'operation' => array( 'type' => 'string', 'enum' => array( 'add-frame', 'update-frame', 'remove-frame', 'set-view' ) ),
+								'type'                 => 'object',
+								'properties'           => array(
+									'operation' => array(
+										'type' => 'string',
+										'enum' => array( 'add-frame', 'update-frame', 'remove-frame', 'set-view' ),
+									),
 									'frameId'   => $frame_id,
-									'frame'     => array( 'type' => 'object', 'properties' => $fields, 'additionalProperties' => false ),
-									'view'      => array( 'type' => 'object', 'properties' => $view, 'additionalProperties' => false ),
+									'frame'     => array(
+										'type'                 => 'object',
+										'properties'           => $fields,
+										'additionalProperties' => false,
+									),
+									'view'      => array(
+										'type'                 => 'object',
+										'properties'           => $view,
+										'additionalProperties' => false,
+									),
 								),
-								'required' => array( 'operation' ),
+								'required'             => array( 'operation' ),
 								'additionalProperties' => false,
 							),
 						),
 					),
-					'required' => array( 'draftId', 'expectedRevision', 'changes' ),
+					'required'             => array( 'draftId', 'expectedRevision', 'changes' ),
 					'additionalProperties' => false,
 				),
 				'execute_callback' => __NAMESPACE__ . '\\ability_update_canvas',
