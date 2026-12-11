@@ -145,7 +145,12 @@ export function DraftStatus( { dirty, saved } ) {
 		? __( 'Saved draft', 'wpigma' )
 		: __( 'New draft', 'wpigma' );
 	return (
-		<span className={ 'wpigma-draft-label' + ( dirty ? ' is-dirty' : '' ) }>
+		<span
+			className={
+				'wpigma-draft-label' +
+				( dirty ? ' is-dirty' : saved ? ' is-saved' : '' )
+			}
+		>
 			{ dirty ? __( 'Unsaved draft', 'wpigma' ) : savedLabel }
 		</span>
 	);
@@ -201,6 +206,7 @@ export function LayerRow( {
 	name,
 	icon = 'block',
 	kind = 'block',
+	activePreview = false,
 	containsSelection = false,
 } ) {
 	const isFrame = kind === 'frame';
@@ -215,7 +221,8 @@ export function LayerRow( {
 			className={
 				'wpigma-layer-row' +
 				( active ? ' is-active' : '' ) +
-				( containsSelection ? ' contains-selection' : '' )
+				( containsSelection ? ' contains-selection' : '' ) +
+				( activePreview ? ' is-active-preview' : '' )
 			}
 		>
 			{ onToggle ? (
@@ -241,6 +248,14 @@ export function LayerRow( {
 				<ChromeIcon name={ icon } />
 				<span className="wpigma-layer-label">{ name }</span>
 			</Button>
+			{ activePreview && (
+				<span
+					className="wpigma-active-preview-marker"
+					role="img"
+					aria-label={ __( 'Active preview', 'wpigma' ) }
+					title={ __( 'Active preview', 'wpigma' ) }
+				/>
+			) }
 		</div>
 	);
 }
@@ -260,12 +275,13 @@ export function FrameSection( { count, canAdd, onAdd, children } ) {
 				</h2>
 				<Button
 					className="wpigma-add-frame"
-					variant="tertiary"
+					variant="secondary"
 					label={ __( 'Add frame', 'wpigma' ) }
 					disabled={ ! canAdd }
 					onClick={ onAdd }
 				>
 					<ChromeIcon name="plus" />
+					{ __( 'Add frame', 'wpigma' ) }
 				</Button>
 			</div>
 			{ children }

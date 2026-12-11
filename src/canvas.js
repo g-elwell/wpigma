@@ -941,6 +941,7 @@ function BlockLayers( {
 }
 function FrameLayer( {
 	frame,
+	activePreview,
 	selection,
 	data,
 	home,
@@ -964,6 +965,7 @@ function FrameLayer( {
 				name={ frame.name }
 				icon="frame"
 				kind="frame"
+				activePreview={ activePreview }
 				active={ active }
 				containsSelection={ containsSelection }
 				expanded={ expanded }
@@ -1031,6 +1033,7 @@ export function FrameNavigator( {
 				<FrameLayer
 					key={ frame.id }
 					frame={ frame }
+					activePreview={ canvas.active === frame.id }
 					selection={ selection }
 					data={ data }
 					home={ bootstrap.home }

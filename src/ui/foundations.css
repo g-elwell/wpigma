@@ -3,6 +3,17 @@
  */
 #wpigma-root,
 body:has(#wpigma-root) {
+	/* Contextual chrome palette: navigation does not change theme styles. */
+	--wpigma-nav-surface: #0d1026;
+	--wpigma-nav-ink: #fff;
+	--wpigma-nav-muted: #b8bed2;
+	--wpigma-nav-divider: #35394f;
+	--wpigma-nav-control-edge: #79819b;
+	--wpigma-nav-hover: #252a40;
+	--wpigma-nav-pressed: #343a53;
+	--wpigma-nav-selected-hover: #4040ed;
+	--wpigma-nav-focus: #b9b9ff;
+	--wpigma-signal: #d4f94b;
 	--wpigma-ink: #101014;
 	--wpigma-muted: #5b5f6b;
 	--wpigma-border: #d8dbe3;
@@ -62,4 +73,26 @@ body.wpigma-fullscreen {
 	--wp-admin-theme-color-darker-20: var(--wpigma-accent-active);
 	--wp-admin-theme-color--rgb: 48, 48, 232;
 	--wp-components-color-accent: var(--wpigma-accent);
+}
+
+/* Reuse the same native component state rules on the midnight surface.
+ * These aliases stay inside navigation; portalled dialogs retain light tokens.
+ */
+#wpigma-root .wpigma-left {
+	--wpigma-surface: var(--wpigma-nav-surface);
+	--wpigma-ink: var(--wpigma-nav-ink);
+	--wpigma-muted: var(--wpigma-nav-muted);
+	--wpigma-border: var(--wpigma-nav-divider);
+	--wpigma-soft-border: var(--wpigma-nav-divider);
+	--wpigma-subtle: var(--wpigma-nav-hover);
+	--wpigma-hover: var(--wpigma-nav-hover);
+	--wpigma-pressed: var(--wpigma-nav-pressed);
+	--wpigma-control-border: var(--wpigma-nav-control-edge);
+	--wpigma-control-edge: var(--wpigma-nav-control-edge);
+	--wpigma-selected: var(--wpigma-accent);
+	--wpigma-selected-hover: var(--wpigma-nav-selected-hover);
+	--wpigma-accent-ink: var(--wpigma-on-accent);
+	--wpigma-disabled-ink: #9ca4bc;
+	--wpigma-disabled-surface: var(--wpigma-nav-hover);
+	--wpigma-focus-ring: 2px solid var(--wpigma-nav-focus);
 }
