@@ -1098,11 +1098,9 @@ function ValueSample( { definition, value } ) {
 	);
 }
 
-function ShadowBuilder( { text, onChange, initial } ) {
-	const [ shadow, setShadow ] = useState( initial );
+function ShadowBuilder( { text, onChange, initial: shadow } ) {
 	const update = ( key, value ) => {
 		const next = { ...shadow, [ key ]: value };
-		setShadow( next );
 		const lengths = [ next.x, next.y, next.blur ];
 		if ( ! text ) {
 			lengths.push( next.spread );
@@ -1171,7 +1169,7 @@ function splitShadowLayers( value ) {
 /* Recognise the simple px subset only; do not guess at CSS expressions. */
 function simpleShadowValue( value, text ) {
 	const parts = value.trim().match(
-		/^(inset\s+)?(-?\d*\.?\d+)px\s+(-?\d*\.?\d+)px(?:\s+(-?\d*\.?\d+)px)?(?:\s+(-?\d*\.?\d+)px)?\s+(.+?)(\s+inset)?$/
+		/^(inset\s+)?(-?\d*\.?\d+px|0)\s+(-?\d*\.?\d+px|0)(?:\s+(-?\d*\.?\d+px|0))?(?:\s+(-?\d*\.?\d+px|0))?\s+(.+?)(\s+inset)?$/
 	);
 	if ( ! parts ) {
 		return null;
@@ -1181,15 +1179,15 @@ function simpleShadowValue( value, text ) {
 	if (
 		( text && ( inset || spread !== undefined ) ) ||
 		! isLiteralColour( colour ) ||
-		Number( blur || 0 ) < 0
+		parseFloat( blur || '0' ) < 0
 	) {
 		return null;
 	}
 	return {
-		x: Number( x ),
-		y: Number( y ),
-		blur: Number( blur || 0 ),
-		spread: Number( spread || 0 ),
+		x: parseFloat( x ),
+		y: parseFloat( y ),
+		blur: parseFloat( blur || '0' ),
+		spread: parseFloat( spread || '0' ),
 		colour,
 		inset,
 	};
@@ -1262,19 +1260,17 @@ function ShadowLayers( { value, text, onChange } ) {
 						</Button>
 					</div>
 					{ editing === index && simpleShadowValue( layer, text ) && (
-							<>
-								<ShadowBuilder
-									text={ text }
-									initial={ simpleShadowValue( layer, text ) }
-								onChange={ ( next ) =>
-									update(
-										layers.map( ( previous, position ) =>
-											position === index ? next : previous
-										)
+						<ShadowBuilder
+							text={ text }
+							initial={ simpleShadowValue( layer, text ) }
+							onChange={ ( next ) =>
+								update(
+									layers.map( ( previous, position ) =>
+										position === index ? next : previous
 									)
-								}
-							/>
-						</>
+								)
+							}
+						/>
 					) }
 				</div>
 			) ) }
