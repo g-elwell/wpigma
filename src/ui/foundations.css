@@ -3,6 +3,7 @@
  */
 #wpigma-root,
 body:has(#wpigma-root) {
+
 	/* Contextual chrome palette: navigation does not change theme styles. */
 	--wpigma-nav-surface: #0d1026;
 	--wpigma-nav-ink: #fff;

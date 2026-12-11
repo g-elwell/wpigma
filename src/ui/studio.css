@@ -8,6 +8,7 @@
 }
 
 .wpigma-header {
+	background-color: var(--wpigma-surface);
 	min-height: var(--wpigma-header-height);
 	padding: var(--wpigma-space-2) var(--wpigma-section-space);
 	gap: var(--wpigma-space-3);

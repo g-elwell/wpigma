@@ -144,13 +144,14 @@ export function DraftStatus( { dirty, saved } ) {
 	const savedLabel = saved
 		? __( 'Saved draft', 'wpigma' )
 		: __( 'New draft', 'wpigma' );
+	let statusClass = '';
+	if ( dirty ) {
+		statusClass = ' is-dirty';
+	} else if ( saved ) {
+		statusClass = ' is-saved';
+	}
 	return (
-		<span
-			className={
-				'wpigma-draft-label' +
-				( dirty ? ' is-dirty' : saved ? ' is-saved' : '' )
-			}
-		>
+		<span className={ 'wpigma-draft-label' + statusClass }>
 			{ dirty ? __( 'Unsaved draft', 'wpigma' ) : savedLabel }
 		</span>
 	);

@@ -72,7 +72,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 	 * @return \WP_REST_Response|WP_Error Canvas response or an error.
 	 */
 	public function read_canvas( WP_REST_Request $request ) {
-		return read_canvas( (int) $request['id'] );
+		return $request->get_param( 'snapshot' ) ? rest_ensure_response( get_canvas_snapshot( (int) $request['id'] ) ) : read_canvas( (int) $request['id'] );
 	}
 
 	/**
@@ -82,7 +82,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 	 * @return \WP_REST_Response|WP_Error Saved canvas response or an error.
 	 */
 	public function save_canvas( WP_REST_Request $request ) {
-		return save_canvas( (int) $request['id'], $request['canvas'] );
+		return rest_ensure_response( save_canvas( (int) $request['id'], $request['canvas'], $request['expectedRevision'] ) );
 	}
 
 	/**

@@ -517,6 +517,7 @@ body.wpigma-fullscreen .components-modal__screen-overlay {
 
 .wpigma-stage {
 	background-color: var(--wpigma-canvas);
+
 	/* Background-only, oversized outlines from the approved fluid P mark. */
 	background-image:
 		radial-gradient(var(--wpigma-canvas-dot) 0.75px, transparent 0.75px),

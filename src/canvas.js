@@ -1439,7 +1439,7 @@ export default function Canvas( {
 				<Notice status="error" isDismissible={ false }>
 					{ status === 'load-error'
 						? __(
-								'Saved canvas could not be loaded. You can use a temporary canvas, but it will not be saved. Reloading discards temporary frame changes.',
+								'The saved canvas must be reloaded. Temporary changes will not be saved; reloading discards them.',
 								'wpigma'
 							)
 						: __(
