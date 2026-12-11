@@ -55,3 +55,10 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - Persistent canvas abilities and REST writes must share the same revision-checked service. Use explicit saved draft IDs and stable frame IDs, preserve unrelated frame properties, and never let a stale browser overwrite a newer agent change. Compositions currently use native serialized markup within frames; do not introduce a second format or prematurely duplicate the native pattern system. Browser-only selection belongs in the existing selection store.
 
 - Client abilities must use the native WordPress script-module registry and existing wpigma/design, wpigma/canvas and wpigma/selection stores. Contextual writes must be explicit, reject stale or busy editor context, and reuse existing undo; never implicitly save or publish. Keep persisted server operations separate.
+
+## CI and merge discipline
+
+- Never merge a pull request while required checks are pending, failed or cancelled, including when the user requests a merge. Validate the current PR head and check for changes since validation; do not bypass failures by publishing a preview or rerunning unrelated jobs.
+- Run `pnpm run lint:js`, `pnpm run lint:css`, `pnpm run test:unit`, `pnpm run build`, `php tests/php-smoke.php` and `composer lint` before requesting review where the environment supports them. Apply mechanical fixes with `pnpm run lint:js --fix`, `pnpm run lint:css --fix`, and `composer format`; review the diff and rerun checks. Do not add blanket lint suppressions or weaken tests to achieve a green run.
+- UI changes must pass the design review workflow (Chromium and WebKit); a no-design-input change reports a successful no-op review. Do not approve visual baseline changes implicitly.
+- Playground publishing requires successful validation and packaging. If local validation is blocked, use the PR checks and disclose the blocker; do not merge unverified changes.
