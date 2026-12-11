@@ -8,32 +8,45 @@ namespace WPigma;
 
 function register_admin_page(): void {
 	$hook = add_theme_page( __( 'Pigment', 'wpigma' ), __( 'Pigment', 'wpigma' ), 'edit_theme_options', 'wpigma', __NAMESPACE__ . '\\render_admin' );
-	add_action( 'load-' . $hook, static function () {
-		get_current_screen()->is_block_editor( true );
-	} );
-	add_action( 'admin_enqueue_scripts', static function ( $screen ) use ( $hook ) {
-		if ( $screen !== $hook || ! wp_is_block_theme() ) {
-			return;
+	add_action(
+		'load-' . $hook,
+		static function () {
+			get_current_screen()->is_block_editor( true );
 		}
-		$asset_path = dirname( WPIGMA_FILE ) . '/build/index.asset.php';
-		if ( ! is_readable( $asset_path ) ) {
-			return;
+	);
+	add_action(
+		'admin_enqueue_scripts',
+		static function ( $screen ) use ( $hook ) {
+			if ( $screen !== $hook || ! wp_is_block_theme() ) {
+				return;
+			}
+			$asset_path = dirname( WPIGMA_FILE ) . '/build/index.asset.php';
+			if ( ! is_readable( $asset_path ) ) {
+				return;
+			}
+			$asset = require $asset_path;
+			wp_enqueue_script( 'wpigma', plugins_url( 'build/index.js', WPIGMA_FILE ), $asset['dependencies'], $asset['version'], true );
+			wp_enqueue_style( 'wpigma', plugins_url( 'build/index.css', WPIGMA_FILE ), array( 'wp-components', 'wp-block-editor', 'wp-block-library', 'wp-format-library' ), $asset['version'] );
+			wp_set_script_translations( 'wpigma', 'wpigma' );
+			wp_enqueue_script( 'wp-format-library' );
+			wp_enqueue_media();
+			add_filter( 'admin_body_class', static fn( $classes ) => $classes . ' wpigma-fullscreen' );
+			$context  = new \WP_Block_Editor_Context( array( 'name' => 'core/edit-site' ) );
+			$settings = get_block_editor_settings(
+				array(
+					'templateLock'       => 'all',
+					'richEditingEnabled' => false,
+					'codeEditingEnabled' => false,
+				),
+				$context
+			);
+			// The preview supplies the candidate's stylesheet, not the live site's global CSS.
+			$settings['styles'] = get_block_editor_theme_styles();
+			wp_add_inline_script( 'wp-blocks', 'if (wp.blocks.unstable__bootstrapServerSideBlockDefinitions) wp.blocks.unstable__bootstrapServerSideBlockDefinitions(' . wp_json_encode( get_block_editor_server_block_settings(), JSON_HEX_TAG | JSON_HEX_AMP ) . ');', 'after' );
+			wp_add_inline_script( 'wpigma', 'window.wpigmaAdminUrl = ' . wp_json_encode( admin_url( 'themes.php' ) ) . '; window.wpigmaSettings = ' . wp_json_encode( $settings, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+			do_action( 'enqueue_block_editor_assets' );
 		}
-		$asset = require $asset_path;
-		wp_enqueue_script( 'wpigma', plugins_url( 'build/index.js', WPIGMA_FILE ), $asset['dependencies'], $asset['version'], true );
-		wp_enqueue_style( 'wpigma', plugins_url( 'build/index.css', WPIGMA_FILE ), array( 'wp-components', 'wp-block-editor', 'wp-block-library', 'wp-format-library' ), $asset['version'] );
-		wp_set_script_translations( 'wpigma', 'wpigma' );
-		wp_enqueue_script( 'wp-format-library' );
-		wp_enqueue_media();
-		add_filter( 'admin_body_class', static fn( $classes ) => $classes . ' wpigma-fullscreen' );
-		$context = new \WP_Block_Editor_Context( array( 'name' => 'core/edit-site' ) );
-		$settings = get_block_editor_settings( array( 'templateLock' => 'all', 'richEditingEnabled' => false, 'codeEditingEnabled' => false ), $context );
-		// The preview supplies the candidate's stylesheet, not the live site's global CSS.
-		$settings['styles'] = get_block_editor_theme_styles();
-		wp_add_inline_script( 'wp-blocks', 'if (wp.blocks.unstable__bootstrapServerSideBlockDefinitions) wp.blocks.unstable__bootstrapServerSideBlockDefinitions(' . wp_json_encode( get_block_editor_server_block_settings(), JSON_HEX_TAG | JSON_HEX_AMP ) . ');', 'after' );
-		wp_add_inline_script( 'wpigma', 'window.wpigmaAdminUrl = ' . wp_json_encode( admin_url( 'themes.php' ) ) . '; window.wpigmaSettings = ' . wp_json_encode( $settings, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
-		do_action( 'enqueue_block_editor_assets' );
-	} );
+	);
 }
 
 function render_admin(): void {

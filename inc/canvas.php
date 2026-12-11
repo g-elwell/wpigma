@@ -26,13 +26,19 @@ function validate_canvas( $canvas ) {
 			return new WP_Error( 'wpigma_frame_height_mode', __( 'Invalid frame height mode.', 'wpigma' ), array( 'status' => 400 ) );
 		}
 		$ids[ $frame['id'] ] = true;
-		foreach ( array( 'width' => array( 240, 1920 ), 'height' => array( 120, 2400 ), 'x' => array( 0, 30000 ), 'y' => array( 0, 30000 ) ) as $key => $range ) {
+		foreach ( array(
+			'width'  => array( 240, 1920 ),
+			'height' => array( 120, 2400 ),
+			'x'      => array( 0, 30000 ),
+			'y'      => array( 0, 30000 ),
+		) as $key => $range ) {
 			if ( ! is_int( $frame[ $key ] ?? null ) || $frame[ $key ] < $range[0] || $frame[ $key ] > $range[1] ) {
 				return new WP_Error( 'wpigma_frame_size', __( 'Invalid preview frame dimensions.', 'wpigma' ), array( 'status' => 400 ) );
 			}
 		}
 		foreach ( array( 'name', 'block', 'record', 'post', 'url', 'markup' ) as $key ) {
-			if ( ! is_string( $frame[ $key ] ?? null ) ) { return new WP_Error( 'wpigma_frame_data', __( 'Invalid frame content.', 'wpigma' ), array( 'status' => 400 ) ); }
+			if ( ! is_string( $frame[ $key ] ?? null ) ) {
+				return new WP_Error( 'wpigma_frame_data', __( 'Invalid frame content.', 'wpigma' ), array( 'status' => 400 ) ); }
 		}
 	}
 	if ( ( $ids && ! isset( $ids[ $canvas['active'] ] ) ) || ( ! $ids && '' !== $canvas['active'] ) ) {
@@ -42,23 +48,26 @@ function validate_canvas( $canvas ) {
 }
 
 function read_canvas( int $id ) {
-	if ( $id && is_wp_error( $design = get_design( $id ) ) ) { return $design; }
+	if ( $id && is_wp_error( $design = get_design( $id ) ) ) {
+		return $design; }
 	$value = get_user_meta( get_current_user_id(), canvas_key( $id ), true );
 	// WP REST sends an empty body for null; apiFetch requires JSON.
 	if ( '' === $value ) {
 		return rest_ensure_response( new \stdClass() );
 	}
-	$canvas = json_decode( $value, true );
+	$canvas    = json_decode( $value, true );
 	$validated = validate_canvas( $canvas );
 	return is_wp_error( $validated ) ? $validated : rest_ensure_response( $validated );
 }
 
 function save_canvas( int $id, $canvas ) {
-	if ( $id && is_wp_error( $design = get_design( $id ) ) ) { return $design; }
+	if ( $id && is_wp_error( $design = get_design( $id ) ) ) {
+		return $design; }
 	$value = validate_canvas( $canvas );
-	if ( is_wp_error( $value ) ) { return $value; }
+	if ( is_wp_error( $value ) ) {
+		return $value; }
 	$json = encode_document( $value );
-	$key = canvas_key( $id );
+	$key  = canvas_key( $id );
 	$user = get_current_user_id();
 	if ( get_user_meta( $user, $key, true ) !== $json && ! update_user_meta( $user, $key, wp_slash( $json ) ) ) {
 		return new WP_Error( 'wpigma_canvas_save', __( 'Canvas could not be saved.', 'wpigma' ), array( 'status' => 500 ) );

@@ -11,12 +11,12 @@ use WP_Theme_JSON_Data;
 
 /** Accept only URLs on the public site, not privileged or REST endpoints. */
 function preview_url( string $url ) {
-	$home = wp_parse_url( home_url( '/' ) );
+	$home  = wp_parse_url( home_url( '/' ) );
 	$parts = wp_parse_url( $url );
 	if ( ! is_array( $parts ) || empty( $parts['host'] ) || ( isset( $parts['user'] ) || isset( $parts['pass'] ) ) || strtolower( $parts['host'] ) !== strtolower( $home['host'] ) || ( $parts['scheme'] ?? '' ) !== $home['scheme'] || ( $parts['port'] ?? null ) !== ( $home['port'] ?? null ) ) {
 		return new WP_Error( 'wpigma_preview_url', __( 'Enter an absolute URL on this site.', 'wpigma' ), array( 'status' => 400 ) );
 	}
-	$path = rawurldecode( $parts['path'] ?? '/' );
+	$path  = rawurldecode( $parts['path'] ?? '/' );
 	$query = array();
 	parse_str( $parts['query'] ?? '', $query );
 	if ( ! str_starts_with( $path, $home['path'] ?? '/' ) || preg_match( '~(?:^|/)(?:wp-admin|wp-login\.php|wp-json|xmlrpc\.php|wp-cron\.php|wp-comments-post\.php)(?:/|$)~i', $path ) || preg_match( '~(?:^|/)\.\.(?:/|$)~', $path ) || isset( $query['rest_route'] ) || isset( $query['action'] ) || isset( $query['_wpnonce'] ) ) {
@@ -44,7 +44,16 @@ function create_preview( $document, string $url, $fragment = null, $template = n
 		$fragment = filter_block_content( wp_kses_post( $fragment ), 'post' );
 	}
 	$token = wp_generate_password( 40, false, false );
-	if ( ! set_transient( 'wpigma_' . $token, array( 'user' => get_current_user_id(), 'theme' => get_stylesheet(), 'document' => encode_document( $document ), 'fragment' => $fragment ), 10 * MINUTE_IN_SECONDS ) ) {
+	if ( ! set_transient(
+		'wpigma_' . $token,
+		array(
+			'user'     => get_current_user_id(),
+			'theme'    => get_stylesheet(),
+			'document' => encode_document( $document ),
+			'fragment' => $fragment,
+		),
+		10 * MINUTE_IN_SECONDS
+	) ) {
 		return new WP_Error( 'wpigma_preview_storage', __( 'Could not start the preview.', 'wpigma' ), array( 'status' => 500 ) );
 	}
 	return rest_ensure_response( array( 'url' => add_query_arg( 'wpigma_preview', $token, $url ) ) );
@@ -62,7 +71,7 @@ function enable_preview(): void {
 	nocache_headers();
 	header( 'Referrer-Policy: no-referrer' );
 	header( 'X-Robots-Tag: noindex, nofollow' );
-	$token = is_string( $_GET['wpigma_preview'] ) ? sanitize_text_field( wp_unslash( $_GET['wpigma_preview'] ) ) : '';
+	$token   = is_string( $_GET['wpigma_preview'] ) ? sanitize_text_field( wp_unslash( $_GET['wpigma_preview'] ) ) : '';
 	$preview = preg_match( '/^[a-zA-Z0-9]{40}$/D', $token ) ? get_transient( 'wpigma_' . $token ) : false;
 	if ( is_admin() || ! is_user_logged_in() || ! current_user_can( 'edit_theme_options' ) || ! is_array( $preview ) || get_current_user_id() !== $preview['user'] || get_stylesheet() !== $preview['theme'] ) {
 		wp_die( esc_html__( 'This design preview is unavailable or has expired.', 'wpigma' ), '', array( 'response' => 403 ) );
@@ -73,31 +82,50 @@ function enable_preview(): void {
 	}
 	wp_cache_add_non_persistent_groups( array( 'theme_json' ) );
 	wp_clean_theme_json_cache();
-	add_filter( 'wp_theme_json_data_user', static function () use ( $document ) {
-		return new WP_Theme_JSON_Data( native_preview_data( $document ), 'custom' );
-	}, PHP_INT_MAX );
+	add_filter(
+		'wp_theme_json_data_user',
+		static function () use ( $document ) {
+			return new WP_Theme_JSON_Data( native_preview_data( $document ), 'custom' );
+		},
+		PHP_INT_MAX
+	);
 	if ( isset( $preview['fragment'] ) ) {
-		add_filter( 'template_include', static function () use ( $preview ) {
-			// Use the native block template canvas with the current URL's query context.
-			$GLOBALS['_wp_current_template_content'] = $preview['fragment'];
-			$GLOBALS['_wp_current_template_id'] = null;
-			return ABSPATH . WPINC . '/template-canvas.php';
-		}, PHP_INT_MAX );
+		add_filter(
+			'template_include',
+			static function () use ( $preview ) {
+				// Use the native block template canvas with the current URL's query context.
+				$GLOBALS['_wp_current_template_content'] = $preview['fragment'];
+				$GLOBALS['_wp_current_template_id']      = null;
+				return ABSPATH . WPINC . '/template-canvas.php';
+			},
+			PHP_INT_MAX
+		);
 	}
-	add_filter( 'render_block', static function ( $html, $block ) {
-		if ( empty( $block['blockName'] ) || '' === $html ) { return $html; }
-		$processor = new \WP_HTML_Tag_Processor( $html );
-		if ( $processor->next_tag() ) {
-			if ( ! $processor->get_attribute( 'data-wpigma-block' ) ) { $processor->set_attribute( 'data-wpigma-block', $block['blockName'] ); }
-			return $processor->get_updated_html();
-		}
-		return $html;
-	}, 10, 2 );
+	add_filter(
+		'render_block',
+		static function ( $html, $block ) {
+			if ( empty( $block['blockName'] ) || '' === $html ) {
+				return $html; }
+			$processor = new \WP_HTML_Tag_Processor( $html );
+			if ( $processor->next_tag() ) {
+				if ( ! $processor->get_attribute( 'data-wpigma-block' ) ) {
+					$processor->set_attribute( 'data-wpigma-block', $block['blockName'] ); }
+				return $processor->get_updated_html();
+			}
+			return $html;
+		},
+		10,
+		2
+	);
 	add_filter( 'redirect_canonical', '__return_false' );
 	add_filter( 'show_admin_bar', '__return_false' );
 	add_action( 'send_headers', 'nocache_headers', PHP_INT_MAX );
 	// Preview is deliberately read-only; choose another page in the parent application.
-	add_action( 'wp_footer', static function () {
-		wp_print_inline_script_tag( "document.addEventListener('click',function(e){if(e.target.closest('a'))e.preventDefault();},true);document.addEventListener('submit',function(e){e.preventDefault();},true);" );
-	}, PHP_INT_MAX );
+	add_action(
+		'wp_footer',
+		static function () {
+			wp_print_inline_script_tag( "document.addEventListener('click',function(e){if(e.target.closest('a'))e.preventDefault();},true);document.addEventListener('submit',function(e){e.preventDefault();},true);" );
+		},
+		PHP_INT_MAX
+	);
 }
