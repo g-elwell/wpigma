@@ -519,7 +519,7 @@ body.wpigma-fullscreen .components-modal__screen-overlay {
 	background-color: var(--wpigma-canvas);
 
 	/* Background-only, repeatable solid and outline Pigment marks. */
-	background-image: url("./ui/canvas-pattern.svg");
+	background-image: url(./ui/canvas-pattern.svg);
 	background-repeat: repeat;
 	background-size: 240px 192px;
 }
