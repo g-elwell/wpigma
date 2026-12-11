@@ -59,6 +59,9 @@ require __DIR__ . '/../inc/site-preview.php';
 $cookie = WPigma\sign_site_preview( 42, 1600, 'session-a', 'secret' );
 check( WPigma\verify_site_preview( $cookie, 'session-a', 'secret', 1000 ) === 42, 'Preview signature accepted' );
 check( WPigma\verify_site_preview( $cookie, 'session-b', 'secret', 1000 ) === 0, 'Other browser login session rejected' );
+foreach ( array( ' ' . $cookie, $cookie . "\n", '<b>' . $cookie . '</b>', $cookie . '.', strtoupper( $cookie ) ) as $malformed_cookie ) {
+	check( WPigma\verify_site_preview( $malformed_cookie, 'session-a', 'secret', 1000 ) === 0, 'Malformed signed preview rejected without normalisation' );
+}
 check( WPigma\verify_site_preview( $cookie, 'session-a', 'secret', 1600 ) === 0, 'Expired preview rejected' );
 check( WPigma\verify_site_preview( str_replace( '42.', '43.', $cookie ), 'session-a', 'secret', 1000 ) === 0, 'Tampered draft ID rejected' );
 check( WPigma\verify_site_preview( WPigma\sign_site_preview( 42, 99999, 'session-a', 'secret' ), 'session-a', 'secret', 1000 ) === 0, 'Overlong preview lifetime rejected' );
