@@ -94,7 +94,7 @@
 }
 
 .wpigma-layer-tree {
-	list-style: none;
+	list-style: disc;
 	margin: 0 0 0 17px;
 	padding: 0 0 0 5px;
 	border-left: 1px solid var(--wpigma-border);

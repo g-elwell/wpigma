@@ -36,11 +36,7 @@ import {
 	frameHeight,
 } from './frames';
 import { stableJSON } from './document';
-import {
-	sameBlockPath,
-	isPathAncestor,
-	uniqueBlockPath,
-} from './selection';
+import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
 
 const createFrameId = () =>
@@ -810,7 +806,7 @@ export function FrameNavigator( {
 			onAdd={ () => onRequest( { type: 'add' } ) }
 		>
 			{ !! canvas?.frames.length && (
-				<ul className="wpigma-frame-list" role="list">
+				<ul className="wpigma-frame-list">
 					{ canvas?.frames.map( ( frame ) => (
 						<FrameLayer
 							key={ frame.id }

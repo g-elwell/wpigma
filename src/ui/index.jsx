@@ -598,16 +598,32 @@ export function LayerRow( {
 	const listId = id + '-layers';
 	const descriptionId = id + '-selection';
 	const isFrame = kind === 'frame';
-	const collapseLabel = isFrame
-		? /* translators: %s: frame name. */
-		  __( 'Collapse frame: %s', 'wpigma' )
-		: /* translators: %s: block name. */
-		  __( 'Collapse block: %s', 'wpigma' );
-	const expandLabel = isFrame
-		? /* translators: %s: frame name. */
-		  __( 'Expand frame: %s', 'wpigma' )
-		: /* translators: %s: block name. */
-		  __( 'Expand block: %s', 'wpigma' );
+	let disclosureLabel;
+	if ( isFrame && expanded ) {
+		disclosureLabel = sprintf(
+			/* translators: %s: frame name. */
+			__( 'Collapse frame: %s', 'wpigma' ),
+			name
+		);
+	} else if ( isFrame ) {
+		disclosureLabel = sprintf(
+			/* translators: %s: frame name. */
+			__( 'Expand frame: %s', 'wpigma' ),
+			name
+		);
+	} else if ( expanded ) {
+		disclosureLabel = sprintf(
+			/* translators: %s: block name. */
+			__( 'Collapse block: %s', 'wpigma' ),
+			name
+		);
+	} else {
+		disclosureLabel = sprintf(
+			/* translators: %s: block name. */
+			__( 'Expand block: %s', 'wpigma' ),
+			name
+		);
+	}
 	return (
 		<li className={ isFrame ? 'wpigma-frame-layer' : undefined }>
 			<div
@@ -620,10 +636,7 @@ export function LayerRow( {
 				{ onToggle ? (
 					<Button
 						className="wpigma-layer-toggle"
-						label={ sprintf(
-							expanded ? collapseLabel : expandLabel,
-							name
-						) }
+						label={ disclosureLabel }
 						aria-expanded={ !! expanded }
 						aria-controls={ listId }
 						onClick={ onToggle }
@@ -657,7 +670,6 @@ export function LayerRow( {
 				<ul
 					id={ listId }
 					className="wpigma-layer-tree"
-					role="list"
 					hidden={ ! expanded }
 				>
 					{ expanded && children }

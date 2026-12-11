@@ -477,9 +477,16 @@ body:has(#wpigma-root) .components-modal__header-heading {
 }
 
 .wpigma-frame-list {
-	list-style: none;
+	list-style: disc;
 	margin: 0;
 	padding: 0;
+}
+
+/* Hide visual bullets without removing native list semantics in WebKit. */
+.wpigma-frame-list > li::marker,
+.wpigma-layer-tree > li::marker {
+	color: transparent;
+	font-size: 0;
 }
 
 .wpigma-layer-toggle.components-button {
