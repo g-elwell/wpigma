@@ -177,7 +177,7 @@ function canvas_snapshot( int $id ) {
 		return new WP_Error( 'wpigma_canvas_target', __( 'A valid personal canvas is required.', 'wpigma' ), array( 'status' => 400 ) );
 	}
 	if ( $id ) {
-		$draft = get_design( $id );
+		$draft = get_design_record( $id );
 		if ( is_wp_error( $draft ) ) {
 			return $draft;
 		}

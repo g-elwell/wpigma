@@ -11,8 +11,6 @@ use WP_Error;
 use WP_REST_Controller;
 use WP_REST_Request;
 use WP_REST_Server;
-use WP_Theme_JSON;
-use WP_Theme_JSON_Resolver;
 
 /**
  * Expose permission-checked REST endpoints for style drafts and canvas state.
@@ -97,6 +95,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 				array(
 					'sitePreviewAvailable' => site_preview_available(),
 					'sitePreviewStart'     => site_preview_available() ? site_preview_action_url( 'start' ) : '',
+					'sitePreviewStop'      => site_preview_action_url( 'stop' ),
 				)
 			)
 		);
@@ -118,7 +117,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 	 * @return \WP_REST_Response|WP_Error Saved draft response or an error.
 	 */
 	public function save_design( WP_REST_Request $request ) {
-		return rest_ensure_response( save_style_draft( $request->get_params() ) );
+		return rest_ensure_response( 'live' === $request['status'] ? save_live_design( $request->get_params() ) : save_style_draft( $request->get_params() ) );
 	}
 
 	/**
@@ -172,43 +171,72 @@ class REST_Design_Controller extends WP_REST_Controller {
 	 * @return \WP_REST_Response|WP_Error Publication response or an error.
 	 */
 	public function publish_design( WP_REST_Request $request ) {
-		$design = get_design( (int) $request['id'] );
-		if ( is_wp_error( $design ) ) {
-			return $design;
-		}
-		$live = live_design();
-		if ( $design['revision'] !== $request['revision'] || $design['baseRevision'] !== $live['revision'] ) {
-			return new WP_Error( 'wpigma_conflict', __( 'The live design or workspace has changed. Publishing has been blocked to protect newer changes.', 'wpigma' ), array( 'status' => 409 ) );
-		}
-		$doc = parse_document( $design['document'] );
-		if ( is_wp_error( $doc ) ) {
-			return $doc;
-		}
-		if ( ! $live['id'] ) {
-			return new WP_Error( 'wpigma_no_global_styles', __( 'WordPress could not locate the native Global Styles record.', 'wpigma' ), array( 'status' => 409 ) );
-		}
-		// Use the native REST controller, including its permissions, CSS validation and post filters.
-		$native = new WP_REST_Request( 'POST', '/wp/v2/global-styles/' . $live['id'] );
-		$native->set_header( 'Content-Type', 'application/json' );
-		$native->set_body(
-			encode_document(
-				(object) array(
-					'styles'   => $doc->styles,
-					'settings' => $doc->settings,
-				)
-			)
-		);
-		$result = rest_do_request( $native );
-		if ( $result->is_error() ) {
-			return $result;
-		}
-		wp_clean_theme_json_cache();
-		$updated = live_design();
-		update_post_meta( $design['id'], '_wpigma_base', $updated['revision'] );
 		return rest_ensure_response(
-			array(
-				'live'   => $updated,
-				'design' => get_design( $design['id'] ),
+			with_design_lock(
+				static function () use ( $request ) {
+					$design = get_design( (int) $request['id'] );
+					if ( is_wp_error( $design ) ) {
+						return $design;
+					}
+					$live = live_design();
+					if ( ! $live['id'] || $design['revision'] !== $request['revision'] || $live['revision'] !== $request['liveRevision'] ) {
+						return new WP_Error( 'wpigma_conflict', __( 'The draft or live design changed. Review the latest designs before publishing.', 'wpigma' ), array( 'status' => 409 ) );
+					}
+					// Legacy drafts are migrated only on explicit write; keep the original ID.
+					if ( DESIGN_TYPE === get_post_type( $design['id'] ) ) {
+						$design = save_style_draft_unlocked( $design );
+						if ( is_wp_error( $design ) ) {
+							return $design;
+						}
+					}
+					$doc = parse_document( $design['document'] );
+					if ( is_wp_error( $doc ) ) {
+						return $doc;
+					}
+					$result = write_native_styles( $design['id'], $doc, $design['name'] );
+					if ( is_wp_error( $result ) ) {
+						return $result;
+					}
+					// Publishing first avoids a window with no live styles. Revert the
+					// transition on failure; do not demote other themes' records.
+					$previous = native_design_posts( 'publish' );
+					$promoted = wp_update_post(
+						array(
+							'ID'            => $design['id'],
+							'post_status'   => 'publish',
+							'post_date'     => current_time( 'mysql' ),
+							'post_date_gmt' => current_time( 'mysql', true ),
+						),
+						true
+					);
+					if ( is_wp_error( $promoted ) || ! $promoted ) {
+						return new WP_Error( 'wpigma_publish_failed', __( 'Could not promote the design. Existing live styles were retained.', 'wpigma' ), array( 'status' => 500 ) );
+					}
+					$demoted = array();
+					foreach ( $previous as $post ) {
+						$changed = wp_update_post( array( 'ID' => $post->ID, 'post_status' => 'draft' ), true );
+						if ( is_wp_error( $changed ) || ! $changed ) {
+							foreach ( $demoted as $old ) {
+								wp_update_post( array( 'ID' => $old, 'post_status' => 'publish' ), true );
+							}
+							wp_update_post( array( 'ID' => $design['id'], 'post_status' => 'draft' ), true );
+							wp_clean_theme_json_cache();
+							return new WP_Error( 'wpigma_publish_failed', __( 'Could not complete publication. Reload and verify the live design.', 'wpigma' ), array( 'status' => 500 ) );
+						}
+						$demoted[] = $post->ID;
+					}
+					wp_clean_theme_json_cache();
+					$updated = live_design();
+					$published = native_design_posts( 'publish' );
+					if ( $updated['id'] !== $design['id'] || 1 !== count( $published ) ) {
+						return new WP_Error( 'wpigma_publish_conflict', __( 'Could not verify the live design. Reload before making further changes.', 'wpigma' ), array( 'status' => 409 ) );
+					}
+					return array(
+						'live'    => $updated,
+						'design'  => $updated,
+						'designs' => list_style_drafts(),
+					);
+				}
 			)
 		);
 	}

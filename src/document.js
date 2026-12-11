@@ -104,6 +104,7 @@ export function fromRecord( record, name ) {
 	const document = JSON.parse( record.document );
 	return {
 		id: name ? 0 : record.id,
+		status: name ? 'draft' : record.status || 'draft',
 		name: name || record.name,
 		document,
 		savedDocument: document,

@@ -56,12 +56,16 @@ const actions = {
 					method: 'POST',
 					data: {
 						name: editor.name,
+						status: editor.status,
 						document: JSON.stringify( editor.document ),
 						revision: editor.revision,
 						baseRevision: editor.baseRevision,
 					},
 				} );
 				dispatch.receiveSaved( record );
+				if ( record.status === 'live' ) {
+					dispatch.receiveBootstrap( { ...select.getBootstrap(), live: record } );
+				}
 				return record;
 			} catch ( error ) {
 				dispatch.setError( error.message );
@@ -73,7 +77,7 @@ const actions = {
 		() =>
 		async ( { select, dispatch } ) => {
 			const editor = select.getEditor();
-			if ( ! editor.id || select.isBusy() ) {
+			if ( ! editor.id || editor.status === 'live' || select.isBusy() ) {
 				return;
 			}
 			dispatch.setBusy( true );
@@ -82,9 +86,10 @@ const actions = {
 				const result = await apiFetch( {
 					path: route + '/designs/' + editor.id + '/publish',
 					method: 'POST',
-					data: { revision: editor.revision },
+					data: { revision: editor.revision, liveRevision: select.getBootstrap().live.revision },
 				} );
 				dispatch.receiveSaved( result.design );
+				dispatch.receiveDesigns( result.designs );
 				dispatch.receiveBootstrap( {
 					...select.getBootstrap(),
 					live: result.live,
@@ -148,8 +153,7 @@ const actions = {
 						.filter( ( item ) => item.id !== record.id )
 				);
 				dispatch.openDesign(
-					select.getBootstrap().live,
-					'Untitled design'
+					select.getBootstrap().live
 				);
 			} catch ( error ) {
 				dispatch.setError( error.message );
@@ -214,7 +218,7 @@ export const store = createReduxStore( 'wpigma/design', {
 					bootstrap: action.bootstrap,
 					editor:
 						state.editor ||
-						fromRecord( action.bootstrap.live, 'Untitled design' ),
+						fromRecord( action.bootstrap.live ),
 				};
 			case 'DESIGNS':
 				return { ...state, designs: action.designs };
@@ -274,7 +278,7 @@ export const store = createReduxStore( 'wpigma/design', {
 				return {
 					...state,
 					designs: [
-						action.record,
+						...( saved.status === 'live' ? [] : [ action.record ] ),
 						...state.designs.filter(
 							( item ) => item.id !== saved.id
 						),
@@ -282,6 +286,8 @@ export const store = createReduxStore( 'wpigma/design', {
 					editor: {
 						...state.editor,
 						id: saved.id,
+						status: saved.status,
+						document: saved.document,
 						revision: saved.revision,
 						baseRevision: saved.baseRevision,
 						savedDocument: saved.document,
