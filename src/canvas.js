@@ -12,8 +12,8 @@ import {
 import { useSelect, useDispatch } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
 import { parse, serialize } from '@wordpress/blocks';
-// The WordPress package is resolved by dependency extraction in the production build.
-
+// The declared WordPress package is externalised by dependency extraction.
+// The legacy import resolver does not understand its package exports.
 import {
 	BlockPreview,
 	BlockEditorProvider,
@@ -21,7 +21,7 @@ import {
 	BlockContextProvider,
 	BlockTools,
 	Inserter,
-} from '@wordpress/block-editor';
+} from '@wordpress/block-editor'; // eslint-disable-line import/no-unresolved
 import { __ } from '@wordpress/i18n';
 import { store } from './store';
 import { canvasStore } from './canvas-store';
