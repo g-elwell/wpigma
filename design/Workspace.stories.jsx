@@ -19,20 +19,20 @@ const fixtureLayers = [
 	{ name: 'Home · mobile', children: [ { name: 'Header', icon: 'group' }, { name: 'Hero', icon: 'group' } ] },
 ];
 
-function FixtureLayer( { item, selection, onSelect, parent = '', frame = false, depth = 0 } ) {
+function FixtureLayer( { item, selection, onSelect, parent = '', frame = false, depth = 0, activeFrame } ) {
 	const id = parent ? parent + '/' + item.name : item.name;
 	const [ expanded, setExpanded ] = useState( depth < 2 );
 	const hasChildren = !! item.children?.length;
-	return <div className={ frame ? 'wpigma-frame-layer' : undefined }><LayerRow kind={ frame ? 'frame' : 'block' } icon={ frame ? 'frame' : item.icon } name={ item.name } active={ selection.type === id } containsSelection={ selection.type.startsWith( id + '/' ) } expanded={ expanded } onToggle={ hasChildren ? () => setExpanded( ! expanded ) : undefined } onSelect={ () => onSelect( { type: id } ) } />{ hasChildren && expanded && <ul className="wpigma-layer-tree">{ item.children.map( ( child ) => <li key={ child.name }><FixtureLayer item={ child } parent={ id } depth={ depth + 1 } selection={ selection } onSelect={ onSelect } /></li> ) }</ul> }</div>;
+	return <div className={ frame ? 'wpigma-frame-layer' : undefined }><LayerRow kind={ frame ? 'frame' : 'block' } icon={ frame ? 'frame' : item.icon } name={ item.name } active={ selection.type === id } activePreview={ frame && id === activeFrame } containsSelection={ selection.type.startsWith( id + '/' ) } expanded={ expanded } onToggle={ hasChildren ? () => setExpanded( ! expanded ) : undefined } onSelect={ () => onSelect( { type: id } ) } />{ hasChildren && expanded && <ul className="wpigma-layer-tree">{ item.children.map( ( child ) => <li key={ child.name }><FixtureLayer item={ child } parent={ id } depth={ depth + 1 } selection={ selection } onSelect={ onSelect } /></li> ) }</ul> }</div>;
 }
 
-function Navigation( { selection, onSelect } ) {
-	return <><DesignSystemNavigation selection={ selection } onSelect={ onSelect } /><FrameSection count={ fixtureLayers.length } canAdd={ false }>{ fixtureLayers.map( ( item ) => <FixtureLayer key={ item.name } item={ item } frame selection={ selection } onSelect={ onSelect } /> ) }</FrameSection></>;
+function Navigation( { selection, onSelect, activeFrame = fixtureLayers[ 0 ].name } ) {
+	return <><DesignSystemNavigation selection={ selection } onSelect={ onSelect } /><FrameSection count={ fixtureLayers.length } canAdd={ false }>{ fixtureLayers.map( ( item ) => <FixtureLayer key={ item.name } item={ item } frame activeFrame={ activeFrame } selection={ selection } onSelect={ onSelect } /> ) }</FrameSection></>;
 }
 
 export const NavigationPanel = { render: function Render() {
 	const [ selection, setSelection ] = useState( { type: 'tokens' } );
-	return <div className="wpigma-story-demo"><div className="wpigma-story-panel"><Navigation selection={ selection } onSelect={ setSelection } /></div></div>;
+	return <div className="wpigma-story-demo"><div className="wpigma-story-panel wpigma-left"><Navigation selection={ selection } onSelect={ setSelection } /></div></div>;
 } };
 export const DesignTokens = { render: () => <div className="wpigma-story-demo"><div className="wpigma-story-panel wpigma-inspector"><TokenInspector /></div></div> };
 export const Properties = { render: () => <div className="wpigma-story-demo"><div className="wpigma-story-panel wpigma-inspector"><TokenInspector mode="styles" /></div></div> };
@@ -79,11 +79,12 @@ export const CanvasTools = { render: function Render() {
 
 function WorkspaceDemo( { initialSelection = 'tokens', initialZoom = 80 } ) {
 	const [ selection, setSelection ] = useState( { type: initialSelection } );
+	const [ activeFrame, setActiveFrame ] = useState( fixtureLayers[ 0 ].name );
 	const [ leftCollapsed, setLeft ] = useState( false );
 	const [ rightCollapsed, setRight ] = useState( false );
 	const [ mobile, setMobile ] = useState( 'canvas' );
-	const choose = ( next ) => { setSelection( next ); setRight( false ); setMobile( 'inspector' ); };
-	return <div className="wpigma-app wpigma-story-layout"><header className="wpigma-header"><Brand themeName="Twenty Twenty-Five" /><SidebarToggles leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } onToggleLeft={ () => setLeft( ! leftCollapsed ) } onToggleRight={ () => setRight( ! rightCollapsed ) } /><strong>Editorial refresh</strong><DraftStatus saved /><div className="wpigma-header-actions"><Button disabled>Undo</Button><Button variant="secondary" disabled>Save draft</Button><Button variant="secondary" disabled>Preview site</Button><Button variant="primary" disabled>Publish styles</Button></div></header><MobileTabs active={ mobile } onChange={ setMobile } /><WorkspaceLayout leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } mobilePanel={ mobile } left={ <Navigation selection={ selection } onSelect={ choose } /> } canvas={ <CanvasFixture selection={ selection } onSelect={ choose } initialZoom={ initialZoom } /> } inspector={ selection.type === 'tokens' || selection.type === 'global-styles' || selection.type.includes( '/' ) ? <TokenInspector key={ selection.type } mode={ selection.type === 'tokens' ? 'tokens' : 'styles' } selectionTitle={ selection.type.includes( '/' ) ? selection.type.split( '/' ).at( -1 ) : undefined } target={ selection.type.includes( '/' ) ? [ 'blocks', selection.type.endsWith( '/Heading' ) ? 'core/heading' : 'core/group' ] : [] } /> : <InspectorHeading title={ selection.type === 'global-settings' ? 'Global settings' : selection.type } description="Preview fixture" /> } /></div>;
+	const choose = ( next ) => { const frame = fixtureLayers.find( ( item ) => next.type === item.name || next.type.startsWith( item.name + '/' ) ); if ( frame ) { setActiveFrame( frame.name ); } setSelection( next ); setRight( false ); setMobile( 'inspector' ); };
+	return <div className="wpigma-app wpigma-story-layout"><header className="wpigma-header"><Brand themeName="Twenty Twenty-Five" /><SidebarToggles leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } onToggleLeft={ () => setLeft( ! leftCollapsed ) } onToggleRight={ () => setRight( ! rightCollapsed ) } /><strong>Editorial refresh</strong><DraftStatus saved /><div className="wpigma-header-actions"><Button disabled>Undo</Button><Button variant="secondary" disabled>Save draft</Button><Button variant="secondary" disabled>Preview site</Button><Button variant="primary" disabled>Publish styles</Button></div></header><MobileTabs active={ mobile } onChange={ setMobile } /><WorkspaceLayout leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } mobilePanel={ mobile } left={ <Navigation selection={ selection } onSelect={ choose } activeFrame={ activeFrame } /> } canvas={ <CanvasFixture selection={ selection } onSelect={ choose } initialZoom={ initialZoom } /> } inspector={ selection.type === 'tokens' || selection.type === 'global-styles' || selection.type.includes( '/' ) ? <TokenInspector key={ selection.type } mode={ selection.type === 'tokens' ? 'tokens' : 'styles' } selectionTitle={ selection.type.includes( '/' ) ? selection.type.split( '/' ).at( -1 ) : undefined } target={ selection.type.includes( '/' ) ? [ 'blocks', selection.type.endsWith( '/Heading' ) ? 'core/heading' : 'core/group' ] : [] } /> : <InspectorHeading title={ selection.type === 'global-settings' ? 'Global settings' : selection.type } description="Preview fixture" /> } /></div>;
 }
 export const Desktop = { render: () => <WorkspaceDemo /> };
 export const Mobile = { render: () => <WorkspaceDemo /> };

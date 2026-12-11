@@ -126,6 +126,36 @@ test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } 
 	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
 } );
 
+
+test( 'midnight navigation has independent colours and meaningful state indicators', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	const nav = page.locator( '.wpigma-left' );
+	const selected = nav.getByRole( 'button', { name: 'Global styles', exact: true } );
+	const tokens = nav.getByRole( 'button', { name: 'Design tokens', exact: true } );
+	await expect( nav ).toHaveCSS( 'background-color', 'rgb(13, 16, 38)' );
+	await expect( selected ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
+	await expect( selected ).toHaveCSS( 'color', 'rgb(255, 255, 255)' );
+	await expect( selected ).toHaveCSS( 'border-left-width', '0px' );
+	await tokens.hover();
+	await expect( tokens ).toHaveCSS( 'background-color', 'rgb(37, 42, 64)' );
+	await expect( tokens ).toHaveCSS( 'color', 'rgb(255, 255, 255)' );
+	await tokens.focus();
+	await expect( tokens ).toBeFocused();
+	await expect( nav.getByRole( 'region', { name: 'Frames' } ).getByRole( 'button', { name: 'Add frame', exact: true } ) ).toBeVisible();
+	const marker = nav.getByRole( 'img', { name: 'Active preview' } );
+	await expect( marker ).toHaveCount( 1 );
+	await expect( marker ).toBeVisible();
+	await expect( page.locator( '.wpigma-header' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
+	await expect( page.locator( '.wpigma-inspector' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
+	await expect( page.locator( '.wpigma-stage' ) ).toHaveCSS( 'background-image', /radial-gradient.*data:image\/svg\+xml/ );
+	await expect( page.locator( '.wpigma-story-page' ).first() ).toHaveCSS( 'background-color', 'rgb(250, 248, 241)' );
+	await nav.getByRole( 'button', { name: 'Home · mobile', exact: true } ).click();
+	await expect( nav.locator( '.wpigma-frame-layer' ).last().getByRole( 'img', { name: 'Active preview' } ) ).toBeVisible();
+	await tokens.click();
+	await expect( nav.locator( '.wpigma-frame-layer' ).last().getByRole( 'img', { name: 'Active preview' } ) ).toBeVisible();
+} );
+
 test( 'Pigment mobile navigation preserves touch targets', async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );

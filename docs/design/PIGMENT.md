@@ -33,9 +33,9 @@ Extend src/ui/foundations.css semantic tokens; use existing production styling a
 
 ## Application and patterns
 
-- Flat white navigation and inspector with subtle separators, cool neutral canvas, restrained surface changes, no decorative cards or blobs. Preserve adjustable sidebars, collapse behaviour and mobile tabs.
+- Midnight navy (#0D1026) navigation with white text, solid ultramarine selection and no highlighted left border; light inspector and header. Keep a subtle dot grid and faint oversized fluid-mark outlines on the canvas only. Lime (#D4F94B) is a small state indicator, not decoration. Preserve adjustable sidebars, collapse behaviour and mobile tabs.
 - Header: clear named draft/published state, save state, preview site and explicit publish styles action, using real workflow and permissions. Keep draft management and compact sidebar visibility controls in the single main header. Do not add a separate collapse toolbar. Do not invent automatic saves or other capabilities not present.
-- Left navigation: design system above frames, shared LayerRow/FrameSection, real labels and hierarchy. Distinguish active frame from selected object, pressed state and keyboard focus.
+- Left navigation: design system above frames, shared LayerRow/FrameSection, real labels and hierarchy. Distinguish active frame from selected object, pressed state and keyboard focus. Keep the labelled Add frame control next to the Frames heading. Preserve the existing hierarchy rather than inventing mockup-only navigation or token usage counts.
 - Frame headers: existing editor/frontend two-option sliding segmented control; no invented third renderer. Retain focus/free canvas modes, pan, zoom and native frame rendering semantics.
 - Inspector: selection-derived context, shared PropertyRow, inherited/not set/override provenance, progressive disclosure and explicit reset. Do not invent token-scale generation or usage tracking based on illustrative mockups.
 - Components: neutral hover, clear active/selected and disabled states, visible independent focus, explicit foreground/background pairs in native WordPress controls and portals. Use existing icons and primitives. Preserve native keyboard behaviour.
