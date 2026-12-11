@@ -185,3 +185,73 @@ export function fieldValue( own, effective, inherited ) {
 	}
 	return own;
 }
+
+/**
+ * Apply an agent's batch to the current unsaved user layer using the editor's
+ * immutable operations. Reject ambiguous paths instead of replacing parents.
+ *
+ * @param {Object} document Current draft document.
+ * @param {Array}  changes  Ordered set/reset operations.
+ * @return {Object} The complete candidate document.
+ */
+export function applyLocalStyleChanges( document, changes ) {
+	if ( ! Array.isArray( changes ) || ! changes.length || changes.length > 100 ) {
+		throw new Error( 'Provide between one and 100 style changes.' );
+	}
+	let next = document;
+	for ( const change of changes ) {
+		const { path, operation, valueJson } = change;
+		if (
+			! Array.isArray( path ) ||
+			path.length < 2 ||
+			path.length > 16 ||
+			! [ 'settings', 'styles' ].includes( path[ 0 ] ) ||
+			path.some(
+				( key ) =>
+					typeof key !== 'string' ||
+					! key.length ||
+					key.length > 200 ||
+					forbidden.has( key )
+			) ||
+			! [ 'set', 'reset' ].includes( operation )
+		) {
+			throw new Error( 'Invalid style operation or path.' );
+		}
+		let parent = next;
+		let missing = false;
+		for ( const key of path.slice( 0, -1 ) ) {
+			if ( ! Object.hasOwn( parent, key ) ) {
+				missing = true;
+				break;
+			}
+			parent = parent[ key ];
+			if ( ! isObject( parent ) ) {
+				throw new Error( 'Replace arrays or scalar values as a whole.' );
+			}
+		}
+		if ( operation === 'reset' ) {
+			if ( ! missing && Object.hasOwn( parent, path.at( -1 ) ) ) {
+				next = editDocument( next, path, undefined );
+			}
+			continue;
+		}
+		if ( typeof valueJson !== 'string' || valueJson.length > 1048576 ) {
+			throw new Error( 'Set requires a JSON-encoded value under 1 MB.' );
+		}
+		const value = JSON.parse( valueJson, ( key, item ) => {
+			if ( forbidden.has( key ) ) {
+				throw new Error( 'Invalid object key.' );
+			}
+			return item;
+		} );
+		next = editDocument( next, path, value );
+	}
+	const json = JSON.stringify( next );
+	if (
+		new TextEncoder().encode( json ).length > 1048576 ||
+		/<\/?(?:style|script)(?:[\s>/]|$)/i.test( json )
+	) {
+		throw new Error( 'Draft exceeds the size limit or contains unsafe HTML.' );
+	}
+	return parseDocument( json, document.version );
+}

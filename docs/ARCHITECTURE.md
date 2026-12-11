@@ -86,3 +86,16 @@ Validation: deterministic frame operations, preservation, invalid frame rejectio
 An initial canvas read is non-persistent. Draft canvas copying checks that the destination is still unsaved rather than replacing a concurrently created canvas. A stale read from before a copy cannot replace the copy's revision. Reload waits for queued writes to settle.
 
 Browser persistence tests exercise the real save queue and reducer against a substituted REST transport: queued revision chaining, agent conflict blocking and explicit reload, and destination protection on copy. They do not replace live WordPress tests.
+
+## Contextual browser abilities
+
+The native WordPress 7.0+ JavaScript Abilities API is loaded as a core script module on the Pigment page. The existing WordPress Scripts bundle dynamically imports the registered module, without bundling a separate abilities registry or introducing a dependency lockfile change.
+
+- `wpigma/get-editor-context`: current draft ID (zero for an unsaved draft), dirty state, explicit native document JSON, current selection, canvas status and frame summaries.
+- `wpigma/select-editor-target`: select a loaded frame or design-system section through the existing selection store. Does not change active preview or pan the canvas.
+- `wpigma/edit-local-styles`: apply an explicit set/reset batch to unsaved user-layer styles with the existing immutable editor operations; one undo entry, no save or publish.
+- `wpigma/undo-editor-change`: use the editor's existing undo history.
+
+Mutations require the draft ID and page-local `expectedContext` returned by the latest context read. They reject busy, changed or switched editor state. Tokens are not server revisions, authentication credentials or cross-page identifiers. Browser abilities do not directly invoke persistent server tools or synchronize externally modified drafts; server-side revision checks remain authoritative. Use the server abilities for saved canvas and composition operations. Current block selection is readable, but direct block-instance mutation, canvas scrolling and arbitrary block selection require a separate validated integration. No proprietary assistant or browser-to-server execution bridge is introduced.
+
+Source: https://make.wordpress.org/core/2026/03/24/client-side-abilities-api-in-wordpress-7-0/

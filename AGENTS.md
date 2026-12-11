@@ -50,3 +50,5 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - Do not invent preset options: actual theme tokens only. Use constrained numeric, visual keyword and native media controls where possible, with explicit advanced CSS entry for values not representable by the simple editor.
 
 - Persistent canvas abilities and REST writes must share the same revision-checked service. Use explicit saved draft IDs and stable frame IDs, preserve unrelated frame properties, and never let a stale browser overwrite a newer agent change. Compositions currently use native serialized markup within frames; do not introduce a second format or prematurely duplicate the native pattern system. Browser-only selection belongs in the existing selection store.
+
+- Client abilities must use the native WordPress script-module registry and existing wpigma/design, wpigma/canvas and wpigma/selection stores. Contextual writes must be explicit, reject stale or busy editor context, and reuse existing undo; never implicitly save or publish. Keep persisted server operations separate.

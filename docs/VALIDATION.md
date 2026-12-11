@@ -32,3 +32,7 @@ PHP smoke and Node unit tests run before dependency installation. The ability pa
 ## Frontend preview increment
 
 Smoke tests cover signing, expiry, session isolation, tampering and provenance presence semantics. Live tests must verify start/stop/switch, navigation, two separate sessions, anonymous access, logout, theme switching, deleted drafts, saved changes, REST/admin requests, no published write, caching with warm and cold caches, and no preview leakage. Configure page-cache bypass for authenticated users and preview cookies before using this feature. Persistent object caching remains disabled for full-site preview by default. Test native theme JSON resolver behaviour and ability registration on the supported runtime; standalone smoke success is not a release gate pass.
+
+## Browser abilities
+
+Node tests exercise the local controller using injected store readers and writers, including selection, stale context, explicit draft identity, undo grouping, preservation of saved styles, rejection of invalid paths and unsafe document input. These do not exercise the native registry. Verify on real WordPress 7.1+ that the module resolves using the core import map, the four abilities appear in the native registry, schemas validate, and invoking the tools changes the actual editor state without saving or publishing. Test a saved and unsaved draft, switching drafts, an open editor with queued canvas writes, and a failed or unavailable script module. Test with an actual AI integration separately.

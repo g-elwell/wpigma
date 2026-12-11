@@ -34,6 +34,7 @@ function register_admin_page(): void {
 			wp_set_script_translations( 'wpigma', 'wpigma' );
 			wp_enqueue_script( 'wp-format-library' );
 			wp_enqueue_media();
+			wp_enqueue_script_module( '@wordpress/abilities' );
 			add_filter( 'admin_body_class', static fn( $classes ) => $classes . ' wpigma-fullscreen' );
 			$context  = new \WP_Block_Editor_Context( array( 'name' => 'core/edit-site' ) );
 			$settings = get_block_editor_settings(
