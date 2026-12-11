@@ -70,8 +70,20 @@ function initial_canvas(): array {
 		'version' => 1,
 		'mode'    => 'focus',
 		'zoom'    => 50,
-		'active'  => 'style-book',
-		'frames'  => array( canvas_frame( 'style-book' ) ),
+		'active'  => 'homepage',
+		'frames'  => array(
+			array_replace(
+				canvas_frame( 'homepage' ),
+				array(
+					'name'       => 'Homepage',
+					'source'     => 'url',
+					'renderer'   => 'frontend',
+					'heightMode' => 'fixed',
+					'width'      => 1280,
+					'height'     => 900,
+				)
+			),
+		),
 	);
 }
 
