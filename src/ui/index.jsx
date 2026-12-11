@@ -1354,6 +1354,7 @@ function CustomValue( {
 			{ canSlide && definition.css === 'border-radius' && (
 				<RangeControl
 					label={ __( 'Corner radius (px)', 'wpigma' ) }
+					withInputField={ false }
 					value={ match ? Number( match[ 1 ] ) : 0 }
 					min={ 0 }
 					max={ Math.max( 64, Number( match?.[ 1 ] || 0 ) ) }

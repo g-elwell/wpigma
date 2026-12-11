@@ -266,8 +266,8 @@ test( 'shared fields select native presets and edit corners and dimensions delib
 	await radius.getByRole( 'combobox', { name: 'Radius', exact: true } ).selectOption( 'var:preset|border-radius|rounded' );
 	await expect( page.getByTestId( 'radius-value' ) ).toHaveText( '"var:preset|border-radius|rounded"' );
 	await radius.getByRole( 'button', { name: 'Custom value…' } ).click();
-	await expect( radius.getByRole( 'spinbutton', { name: 'Radius' } ) ).toHaveValue( '24' );
-	await radius.getByRole( 'spinbutton', { name: 'Radius' } ).fill( '12' );
+	await expect( radius.getByRole( 'spinbutton', { name: 'Radius', exact: true } ) ).toHaveValue( '24' );
+	await radius.getByRole( 'spinbutton', { name: 'Radius', exact: true } ).fill( '12' );
 	await radius.getByRole( 'button', { name: 'Apply value' } ).click();
 	await expect( page.getByTestId( 'radius-value' ) ).toHaveText( '"12px"' );
 	await radius.getByRole( 'button', { name: 'Corners' } ).click();
