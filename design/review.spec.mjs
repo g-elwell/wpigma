@@ -381,3 +381,29 @@ test( 'property search opens matching groups without writing values', async ( { 
 	await search.fill( '' );
 	await expect( inspector.getByText( 'Font Size', { exact: true } ).first() ).toBeVisible();
 } );
+
+test( 'catalogue groups and filters stories without losing legacy routes', async ( { page } ) => {
+	await page.goto( '/review/' );
+	for ( const name of [ 'Foundations', 'Primitives', 'Property fields', 'Compositions', 'Workspace' ] ) {
+		await expect( page.getByRole( 'heading', { name, exact: true } ) ).toBeVisible();
+	}
+	await page.getByRole( 'searchbox', { name: 'Find a component' } ).fill( 'native border' );
+	await expect( page.getByRole( 'heading', { name: 'Borders · Native Border' } ) ).toBeVisible();
+	await expect( page.getByRole( 'heading', { name: 'Desktop workspace' } ) ).toBeHidden();
+	await page.getByRole( 'searchbox', { name: 'Find a component' } ).fill( 'not-a-component' );
+	await expect( page.getByText( 'No matching stories.' ) ).toBeVisible();
+} );
+
+test( 'actual frame dialog selects synthetic content and applies the viewport', async ( { page } ) => {
+	await page.setViewportSize( { width: 840, height: 900 } );
+	await page.goto( '/iframe.html?id=compositions-inspector-and-frames--frame-dialog&viewMode=story' );
+	const dialog = page.getByRole( 'dialog', { name: 'Add frame' } );
+	await expect( dialog ).toBeVisible();
+	await dialog.getByRole( 'combobox', { name: 'Content' } ).fill( 'Field notes' );
+	await dialog.getByRole( 'option', { name: 'Field notes' } ).click();
+	await dialog.getByRole( 'button', { name: 'Mobile', exact: true } ).click();
+	await dialog.getByRole( 'button', { name: 'Add frame', exact: true } ).click();
+	await expect( dialog ).toBeHidden();
+	await expect( page.getByTestId( 'frame-fixture-value' ) ).toContainText( '"record": "post:2"' );
+	await expect( page.getByTestId( 'frame-fixture-value' ) ).toContainText( '"width": 390' );
+} );

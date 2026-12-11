@@ -1,84 +1,523 @@
 [
   {
-    "id": "patterns-workspace--studio-properties",
-    "title": "Pigment — properties workspace",
-    "description": "Candidate Pigment design language, with the global styles inspector.",
-    "width": 1440,
+    "id": "foundations-interface--design-tokens",
+    "title": "Interface · Design Tokens",
+    "category": "Foundations",
+    "width": 720,
+    "height": 620
+  },
+  {
+    "id": "foundations-interface--identity",
+    "title": "Interface · Identity",
+    "category": "Foundations",
+    "width": 720,
+    "height": 620
+  },
+  {
+    "id": "foundations-interface--icons",
+    "title": "Interface · Icons",
+    "category": "Foundations",
+    "width": 720,
+    "height": 620
+  },
+  {
+    "id": "primitives-controls--buttons",
+    "title": "Controls · Buttons",
+    "category": "Primitives",
+    "width": 720,
+    "height": 620
+  },
+  {
+    "id": "primitives-controls--inputs",
+    "title": "Controls · Inputs",
+    "category": "Primitives",
+    "width": 720,
+    "height": 620
+  },
+  {
+    "id": "primitives-controls--search",
+    "title": "Controls · Search",
+    "category": "Primitives",
+    "width": 720,
+    "height": 620
+  },
+  {
+    "id": "primitives-controls--numeric",
+    "title": "Controls · Numeric",
+    "category": "Primitives",
+    "width": 720,
+    "height": 620
+  },
+  {
+    "id": "primitives-controls--feedback",
+    "title": "Controls · Feedback",
+    "category": "Primitives",
+    "width": 720,
+    "height": 620
+  },
+  {
+    "id": "property-fields-colour--linked-token",
+    "title": "Colour · Linked Token",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-colour--custom",
+    "title": "Colour · Custom",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-colour--no-presets",
+    "title": "Colour · No Presets",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-colour--missing-token",
+    "title": "Colour · Missing Token",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-colour--unset",
+    "title": "Colour · Unset",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-colour--disabled",
+    "title": "Colour · Disabled",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-colour--definition",
+    "title": "Colour · Definition",
+    "category": "Property fields",
+    "width": 560,
+    "height": 950
+  },
+  {
+    "id": "property-fields-spacing--linked",
+    "title": "Spacing · Linked",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-spacing--mixed-sides",
+    "title": "Spacing · Mixed Sides",
+    "category": "Property fields",
+    "width": 560,
+    "height": 950
+  },
+  {
+    "id": "property-fields-spacing--gap",
+    "title": "Spacing · Gap",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-spacing--advanced",
+    "title": "Spacing · Advanced",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-border-radius--native",
+    "title": "Border radius · Native",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-border-radius--corners",
+    "title": "Border radius · Corners",
+    "category": "Property fields",
+    "width": 560,
+    "height": 950
+  },
+  {
+    "id": "property-fields-border-radius--preset",
+    "title": "Border radius · Preset",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-border-radius--expression",
+    "title": "Border radius · Expression",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-typography--font-size",
+    "title": "Typography · Font Size",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-typography--font-family",
+    "title": "Typography · Font Family",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-typography--weight",
+    "title": "Typography · Weight",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-typography--line-height",
+    "title": "Typography · Line Height",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-typography--letter-spacing",
+    "title": "Typography · Letter Spacing",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-typography--alignment",
+    "title": "Typography · Alignment",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-typography--columns",
+    "title": "Typography · Columns",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-dimensions--width",
+    "title": "Dimensions · Width",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-dimensions--height",
+    "title": "Dimensions · Height",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-dimensions--aspect-ratio",
+    "title": "Dimensions · Aspect Ratio",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-dimensions--custom-expression",
+    "title": "Dimensions · Custom Expression",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-background-and-effects--gradient",
+    "title": "Background and effects · Gradient",
+    "category": "Property fields",
+    "width": 560,
+    "height": 950
+  },
+  {
+    "id": "property-fields-background-and-effects--gradient-preset",
+    "title": "Background and effects · Gradient Preset",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-background-and-effects--shadow",
+    "title": "Background and effects · Shadow",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-background-and-effects--text-shadow",
+    "title": "Background and effects · Text Shadow",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-background-and-effects--position",
+    "title": "Background and effects · Position",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-background-and-effects--size",
+    "title": "Background and effects · Size",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-background-and-effects--repeat",
+    "title": "Background and effects · Repeat",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-borders--width",
+    "title": "Borders · Width",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-borders--style",
+    "title": "Borders · Style",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-borders--native-border",
+    "title": "Borders · Native Border",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-images-and-filters--background-image",
+    "title": "Images and filters · Background Image",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-images-and-filters--duotone",
+    "title": "Images and filters · Duotone",
+    "category": "Property fields",
+    "width": 560,
+    "height": 950
+  },
+  {
+    "id": "property-fields-settings--fluid-typography",
+    "title": "Settings · Fluid Typography",
+    "category": "Property fields",
+    "width": 560,
+    "height": 950
+  },
+  {
+    "id": "property-fields-settings--spacing-scale",
+    "title": "Settings · Spacing Scale",
+    "category": "Property fields",
+    "width": 560,
+    "height": 950
+  },
+  {
+    "id": "property-fields-settings--text-indent",
+    "title": "Settings · Text Indent",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-settings--allowed-units",
+    "title": "Settings · Allowed Units",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "property-fields-settings--capability-toggle",
+    "title": "Settings · Capability Toggle",
+    "category": "Property fields",
+    "width": 560,
+    "height": 650
+  },
+  {
+    "id": "compositions-inspector-and-frames--navigation",
+    "title": "Inspector and frames · Navigation",
+    "category": "Compositions",
+    "width": 840,
+    "height": 850
+  },
+  {
+    "id": "compositions-inspector-and-frames--token-editor",
+    "title": "Inspector and frames · Token Editor",
+    "category": "Compositions",
+    "width": 840,
+    "height": 850
+  },
+  {
+    "id": "compositions-inspector-and-frames--inspector",
+    "title": "Inspector and frames · Inspector",
+    "category": "Compositions",
+    "width": 840,
+    "height": 850
+  },
+  {
+    "id": "compositions-inspector-and-frames--canvas",
+    "title": "Inspector and frames · Canvas",
+    "category": "Compositions",
+    "width": 840,
+    "height": 850
+  },
+  {
+    "id": "compositions-inspector-and-frames--dialogs",
+    "title": "Inspector and frames · Dialogs",
+    "category": "Compositions",
+    "width": 840,
+    "height": 850
+  },
+  {
+    "id": "compositions-inspector-and-frames--property-states",
+    "title": "Inspector and frames · Property States",
+    "category": "Compositions",
+    "width": 840,
+    "height": 850
+  },
+  {
+    "id": "compositions-inspector-and-frames--frame-dialog",
+    "title": "Inspector and frames · Frame Dialog",
+    "category": "Compositions",
+    "width": 840,
     "height": 900
   },
   {
     "id": "foundations-interface-tokens--tokens",
     "title": "Interface foundations",
     "width": 800,
-    "height": 680
+    "height": 680,
+    "category": "Compositions",
+    "reference": true
   },
   {
     "id": "foundations-interface-tokens--controls",
     "title": "Native controls",
     "width": 720,
-    "height": 620
+    "height": 620,
+    "category": "Compositions",
+    "reference": true
   },
   {
     "id": "foundations-interface-tokens--colour-fields",
     "title": "Colour picker",
     "description": "Select a linked token or a custom colour in a single field.",
     "width": 1000,
-    "height": 1100
+    "height": 1100,
+    "category": "Compositions",
+    "reference": true
   },
   {
     "id": "foundations-interface-tokens--value-fields",
     "title": "Shared value fields",
     "description": "Radii, spacing, typography, shadow and choice controls.",
     "width": 720,
-    "height": 1400
+    "height": 1400,
+    "category": "Compositions",
+    "reference": true
   },
   {
     "id": "foundations-interface-tokens--native-suite",
     "title": "Native component adapters",
     "description": "WordPress box, radius, duotone, font and searchable content controls.",
     "width": 720,
-    "height": 1200
-  },
-  {
-    "id": "patterns-workspace--navigation-panel",
-    "title": "Navigation",
-    "width": 380,
-    "height": 440
-  },
-  {
-    "id": "patterns-workspace--design-tokens",
-    "title": "Design tokens",
-    "width": 380,
-    "height": 850
-  },
-  {
-    "id": "patterns-workspace--properties",
-    "title": "Properties",
-    "width": 380,
-    "height": 850
-  },
-  {
-    "id": "patterns-workspace--canvas-tools",
-    "title": "Canvas controls and frames",
-    "width": 1000,
-    "height": 620
-  },
-  {
-    "id": "patterns-workspace--desktop",
-    "title": "Desktop workspace",
-    "width": 1440,
-    "height": 900
-  },
-  {
-    "id": "patterns-workspace--mobile",
-    "title": "Mobile workspace",
-    "width": 390,
-    "height": 844
+    "height": 1200,
+    "category": "Compositions",
+    "reference": true
   },
   {
     "id": "foundations-interface-tokens--overlays",
     "title": "Dialogs and feedback",
     "width": 720,
-    "height": 620
+    "height": 620,
+    "category": "Compositions",
+    "reference": true
+  },
+  {
+    "id": "patterns-workspace--global-settings",
+    "title": "Global settings workspace",
+    "category": "Workspace",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "id": "patterns-workspace--studio-properties",
+    "title": "Pigment — properties workspace",
+    "description": "Candidate Pigment design language, with the global styles inspector.",
+    "width": 1440,
+    "height": 900,
+    "category": "Workspace",
+    "reference": true
+  },
+  {
+    "id": "patterns-workspace--navigation-panel",
+    "title": "Navigation",
+    "width": 380,
+    "height": 440,
+    "category": "Workspace",
+    "reference": true
+  },
+  {
+    "id": "patterns-workspace--design-tokens",
+    "title": "Design tokens",
+    "width": 380,
+    "height": 850,
+    "category": "Workspace",
+    "reference": true
+  },
+  {
+    "id": "patterns-workspace--properties",
+    "title": "Properties",
+    "width": 380,
+    "height": 850,
+    "category": "Workspace",
+    "reference": true
+  },
+  {
+    "id": "patterns-workspace--canvas-tools",
+    "title": "Canvas controls and frames",
+    "width": 1000,
+    "height": 620,
+    "category": "Workspace",
+    "reference": true
+  },
+  {
+    "id": "patterns-workspace--desktop",
+    "title": "Desktop workspace",
+    "width": 1440,
+    "height": 900,
+    "category": "Workspace",
+    "reference": true
+  },
+  {
+    "id": "patterns-workspace--mobile",
+    "title": "Mobile workspace",
+    "width": 390,
+    "height": 844,
+    "category": "Workspace",
+    "reference": true
   }
 ]

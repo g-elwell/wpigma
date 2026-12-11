@@ -2,7 +2,7 @@ import { Button, TextControl, SelectControl, ToggleControl, Modal, Notice } from
 import { useState } from '@wordpress/element';
 import { Brand, DraftStatus, NavigationRow, InspectorHeading, ColourField, ValueField, BoxField, UnitsField, ImageValueField, DuotoneField, SearchSelect, fieldDefinition } from '../src/ui';
 
-export default { title: 'Foundations/Interface tokens' };
+export default { title: 'Compositions/Reference suites', id: 'foundations-interface-tokens' };
 
 const colours = [ 'surface', 'subtle', 'canvas', 'border', 'ink', 'muted', 'accent', 'selected', 'warning-surface', 'hover', 'control-edge', 'danger' ];
 export const Tokens = {

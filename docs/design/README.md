@@ -19,3 +19,7 @@ Pigment is the approved modernist interface direction, building on the earlier S
 Impeccable's upstream Operate, polish and craft-floor references informed this pass. The skill launcher and detector were not available in the remote editing environment, so this is a source-led refinement with Playwright evidence, not a completed Impeccable CLI audit. See PRODUCT.md and DESIGN.md for the committed visual direction.
 
 The navigation and property refinement uses the same LayerRow, FrameSection, PropertyRow and Inspector in production and Storybook. The nested fixture tree uses synthetic block names; it is not a real WordPress data source. Browser checks cover disclosure versus selection and property override/reset. Continue to verify real site integration separately.
+
+## Component catalogue
+
+Storybook is organised into Foundations, Primitives, Property fields, Compositions and Workspace. Each field has independent interactive examples using production components; use the Controls panel to adjust fixture values, source and panel width. Reference suites keep their existing story IDs for links and regression tests. The gallery groups stories using the manifest and supports search. Every indexed story must have a manifest entry and Chromium/WebKit screenshot coverage. The frame dialog is shared with the application; its content records and apply callback are synthetic. No public story writes to a real WordPress site.
