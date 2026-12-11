@@ -6,8 +6,9 @@ import '../src/shell.css';
 import '../src/tokens.css';
 import '../src/ui/studio.css';
 import './preview.css';
+import '../design/catalogue.css';
 
 export default {
-	parameters: { layout: 'fullscreen', controls: { expanded: true } },
+	parameters: { layout: 'fullscreen', controls: { expanded: true }, options: { storySort: { order: [ 'Foundations', 'Primitives', 'Property fields', 'Compositions', 'Workspace' ] } } },
 	decorators: [ ( Story ) => <SlotFillProvider><div id="wpigma-root" className="wpigma-ui-scope"><Story /><Popover.Slot /></div></SlotFillProvider> ],
 };

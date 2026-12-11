@@ -74,3 +74,26 @@ jobs:
             storybook-static/
             design-results/
           if-no-files-found: warn
+      - name: Upload validated Storybook for Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: storybook-static/
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: review
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: storybook-pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy validated Storybook
+        id: deployment
+        uses: actions/deploy-pages@v4
