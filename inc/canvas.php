@@ -68,19 +68,73 @@ function validate_canvas( $canvas ) {
 function initial_canvas(): array {
 	return array(
 		'version' => 1,
-		'mode'    => 'focus',
-		'zoom'    => 50,
+		'mode'    => 'canvas',
+		'zoom'    => 35,
 		'active'  => 'homepage',
 		'frames'  => array(
 			array_replace(
 				canvas_frame( 'homepage' ),
 				array(
-					'name'       => 'Homepage',
+					'name'       => 'Homepage – Desktop',
 					'source'     => 'url',
 					'renderer'   => 'frontend',
-					'heightMode' => 'fixed',
 					'width'      => 1280,
 					'height'     => 900,
+					'x'          => 32,
+					'y'          => 32,
+					'heightMode' => 'fixed',
+				)
+			),
+			array_replace(
+				canvas_frame( 'homepage-tablet' ),
+				array(
+					'name'       => 'Homepage – Tablet',
+					'source'     => 'url',
+					'renderer'   => 'frontend',
+					'width'      => 768,
+					'height'     => 1024,
+					'x'          => 1376,
+					'y'          => 32,
+					'heightMode' => 'fixed',
+				)
+			),
+			array_replace(
+				canvas_frame( 'homepage-mobile' ),
+				array(
+					'name'       => 'Homepage – Mobile',
+					'source'     => 'url',
+					'renderer'   => 'frontend',
+					'width'      => 390,
+					'height'     => 844,
+					'x'          => 2208,
+					'y'          => 32,
+					'heightMode' => 'fixed',
+				)
+			),
+			array_replace(
+				canvas_frame( 'style-guide-editor' ),
+				array(
+					'name'       => 'Style guide – Editor',
+					'source'     => 'style-book',
+					'renderer'   => 'editor',
+					'width'      => 960,
+					'height'     => 1500,
+					'x'          => 32,
+					'y'          => 1152,
+					'heightMode' => 'fixed',
+				)
+			),
+			array_replace(
+				canvas_frame( 'style-guide-frontend' ),
+				array(
+					'name'       => 'Style guide – Front end',
+					'source'     => 'style-book',
+					'renderer'   => 'frontend',
+					'width'      => 960,
+					'height'     => 1500,
+					'x'          => 1056,
+					'y'          => 1152,
+					'heightMode' => 'fixed',
 				)
 			),
 		),

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test( 'Playground homepage frame contains the native page template', async ( { page }, testInfo ) => {
+test( 'Playground default board compares native homepages and style guides', async ( { page }, testInfo ) => {
 	const ref = process.env.PLAYGROUND_BUILD_REF;
 	const candidate = process.env.PLAYGROUND_CANDIDATE_BUNDLE;
 	let bundle;
@@ -39,10 +39,15 @@ test( 'Playground homepage frame contains the native page template', async ( { p
 		return false;
 	}, { timeout: 180000, message: 'Pigment must open with a preview frame' } ).toBe( true );
 
-	const card = admin.locator( '.wpigma-preview-card' ).filter( {
-		has: admin.locator( '.wpigma-frame-name', { hasText: /^Homepage$/ } ),
+	const cardNamed = ( name ) => admin.locator( '.wpigma-preview-card' ).filter( {
+		has: admin.locator( '.wpigma-frame-name', { hasText: name } ),
 	} );
-	console.log( 'Loaded frames:', await admin.locator( '.wpigma-frame-name' ).allTextContents() );
+	const card = cardNamed( /^Homepage – Desktop$/ );
+	await expect( admin.locator( '.wpigma-frame-name' ) ).toHaveText( [
+		'Homepage – Desktop', 'Homepage – Tablet', 'Homepage – Mobile',
+		'Style guide – Editor', 'Style guide – Front end',
+	] );
+	await card.scrollIntoViewIfNeeded();
 	await expect( card ).toHaveCount( 1 );
 	const iframe = card.locator( 'iframe[title="Front-end preview"]' );
 	await expect( iframe ).toBeVisible();
@@ -66,4 +71,40 @@ test( 'Playground homepage frame contains the native page template', async ( { p
 	await expect( footer, 'Native theme footer is missing' ).toBeVisible();
 	await footer.scrollIntoViewIfNeeded();
 	await page.screenshot( { path: testInfo.outputPath( 'homepage-footer.png' ) } );
+
+	for ( const [ name, width ] of [ [ /^Homepage – Tablet$/, 768 ], [ /^Homepage – Mobile$/, 390 ] ] ) {
+		const responsive = cardNamed( name );
+		await responsive.scrollIntoViewIfNeeded();
+		const responsiveFrame = responsive.locator( 'iframe[title="Front-end preview"]' );
+		await expect( responsiveFrame ).toBeVisible();
+		expect( await responsiveFrame.evaluate( ( node ) => node.clientWidth ) ).toBe( width );
+		const native = responsive.frameLocator( 'iframe[title="Front-end preview"]' );
+		await expect( native.getByRole( 'heading', { name: 'Design with intention.' } ) ).toBeVisible();
+		await expect( native.locator( '.wp-site-blocks header' ).first() ).toBeVisible();
+		await expect( native.locator( '.wp-site-blocks footer' ).last() ).toBeVisible();
+	}
+
+	const frontGuide = cardNamed( /^Style guide – Front end$/ );
+	await frontGuide.scrollIntoViewIfNeeded();
+	const guide = frontGuide.frameLocator( 'iframe[title="Front-end preview"]' );
+	for ( let level = 1; level <= 6; level++ ) {
+		await expect( guide.locator( 'h' + level ) ).toHaveText( 'Heading ' + level );
+	}
+	await expect( guide.getByText( 'an example link', { exact: true } ) ).toBeVisible();
+	await expect( guide.getByText( 'Primary action', { exact: true } ) ).toBeVisible();
+	await expect( guide.getByText( 'Secondary action', { exact: true } ) ).toBeVisible();
+
+	const editorGuide = cardNamed( /^Style guide – Editor$/ );
+	await editorGuide.scrollIntoViewIfNeeded();
+	const preview = editorGuide.locator( '.wpigma-measured-preview' );
+	await expect( preview ).toBeVisible();
+	await expect( preview.locator( 'iframe' ) ).toBeAttached();
+	const editor = preview.frameLocator( 'iframe' );
+	for ( let level = 1; level <= 6; level++ ) {
+		await expect( editor.locator( 'h' + level ) ).toHaveText( 'Heading ' + level );
+	}
+	await expect( editor.getByText( 'an example link', { exact: true } ) ).toBeVisible();
+	await expect( editor.getByText( 'Primary action', { exact: true } ) ).toBeVisible();
+	await expect( editor.getByText( 'Secondary action', { exact: true } ) ).toBeVisible();
+	await page.screenshot( { path: testInfo.outputPath( 'style-guide.png' ) } );
 } );

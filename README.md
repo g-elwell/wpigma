@@ -58,7 +58,7 @@ For a clean local installation, `wp-env` provides the WordPress runtime. Use an 
 - Installed-runtime style/settings definitions, registered blocks, elements, supported interaction states and responsive selectors.
 - Colour, gradient, typography, spacing and shadow preset editing, with stable slugs and native origin handling.
 - Persistent preview frames for a style book, individual blocks, custom compositions, registered and saved patterns, posts/pages, templates, template parts and public same-site URLs.
-- New canvases start with a desktop front-end preview of the site homepage, using WordPress's actual front-page template. Existing saved canvases are preserved. Scroll within the frame to view content beyond the viewport.
+- New canvases open in board mode with three native homepage viewports (desktop 1280 × 900, tablet 768 × 1024, mobile 390 × 844) and paired 960 × 1500 editor/front-end style-guide frames using the same sample blocks. Homepage frames use WordPress's actual front-page template. Existing saved canvases are preserved. Scroll within a frame to view content beyond its viewport.
 - Focus and free-position canvas modes; independent frame dimensions, duplicate/remove, drag, pan, zoom and fit. Canvas zoom scales the display without changing the preview viewport.
 - Editor and front-end modes per frame (URL-only sources have no editor representation). Post/page editor mode shows content; front-end mode shows the complete site page. Templates may use a selected post/page context.
 - One shared read-only editor settings provider with native `BlockPreview` instances for visible frames. Off-screen frames are unmounted. A separate `BlockEditorProvider`/`BlockCanvas` edits a private composition, never the source post or template.

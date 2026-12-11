@@ -15,48 +15,75 @@ export function getDefaultPreview() {
 	return [
 		createBlock( 'core/group', { layout: { type: 'constrained' } }, [
 			createBlock( 'core/heading', {
-				content: __( 'Design with intention.', 'wpigma' ),
+				content: __( 'Heading 1', 'wpigma' ),
 				level: 1,
+			} ),
+			createBlock( 'core/heading', {
+				content: __( 'Heading 2', 'wpigma' ),
+				level: 2,
+			} ),
+			createBlock( 'core/heading', {
+				content: __( 'Heading 3', 'wpigma' ),
+				level: 3,
+			} ),
+			createBlock( 'core/heading', {
+				content: __( 'Heading 4', 'wpigma' ),
+				level: 4,
+			} ),
+			createBlock( 'core/heading', {
+				content: __( 'Heading 5', 'wpigma' ),
+				level: 5,
+			} ),
+			createBlock( 'core/heading', {
+				content: __( 'Heading 6', 'wpigma' ),
+				level: 6,
 			} ),
 			createBlock( 'core/paragraph', {
 				content: __(
-					'Preview your design system across a collection of familiar WordPress blocks.',
+					'A paragraph of body text with <strong>bold text</strong>, <em>emphasis</em> and <a href="#">an example link</a>. The quick brown fox jumps over the lazy dog.',
 					'wpigma'
 				),
 			} ),
 			createBlock( 'core/buttons', {}, [
 				createBlock( 'core/button', {
 					text: __( 'Primary action', 'wpigma' ),
+					url: '#',
 				} ),
 				createBlock( 'core/button', {
 					text: __( 'Secondary action', 'wpigma' ),
+					url: '#',
 					className: 'is-style-outline',
 				} ),
 			] ),
-			createBlock( 'core/separator' ),
-			createBlock( 'core/heading', {
-				content: __( 'Typography', 'wpigma' ),
-				level: 2,
-			} ),
-			createBlock( 'core/paragraph', {
-				content: __(
-					'The quick brown fox jumps over the lazy dog. <a href="#">An example link</a>.',
-					'wpigma'
-				),
-			} ),
 			createBlock( 'core/list', {}, [
 				createBlock( 'core/list-item', {
-					content: __( 'First item', 'wpigma' ),
+					content: __( 'First unordered item', 'wpigma' ),
 				} ),
 				createBlock( 'core/list-item', {
-					content: __( 'Second item', 'wpigma' ),
+					content: __( 'Second unordered item', 'wpigma' ),
 				} ),
 			] ),
-			createBlock( 'core/quote', {}, [
-				createBlock( 'core/paragraph', {
-					content: __( 'Design is a way to communicate.', 'wpigma' ),
+			createBlock( 'core/list', { ordered: true }, [
+				createBlock( 'core/list-item', {
+					content: __( 'First ordered item', 'wpigma' ),
+				} ),
+				createBlock( 'core/list-item', {
+					content: __( 'Second ordered item', 'wpigma' ),
 				} ),
 			] ),
+			createBlock(
+				'core/quote',
+				{ citation: __( 'Example citation', 'wpigma' ) },
+				[
+					createBlock( 'core/paragraph', {
+						content: __(
+							'Design is a way to communicate.',
+							'wpigma'
+						),
+					} ),
+				]
+			),
+			createBlock( 'core/separator' ),
 		] ),
 	];
 }

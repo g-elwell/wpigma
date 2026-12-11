@@ -71,8 +71,15 @@ check( WPigma\declared_value( $source, array( 'styles', 'color', 'background' ) 
 check( WPigma\declared_value( $source, array( 'styles', 'color', 'missing' ) ) === array( 'present' => false, 'valueJson' => 'null' ), 'Missing declaration distinguished' );
 
 $initial = WPigma\initial_canvas();
-check( $initial['active'] === 'homepage' && count( $initial['frames'] ) === 1, 'Server initial canvas selects the homepage' );
-check( $initial['frames'][0] === array_replace( WPigma\canvas_frame( 'homepage' ), array( 'name' => 'Homepage', 'source' => 'url', 'renderer' => 'frontend', 'heightMode' => 'fixed', 'width' => 1280, 'height' => 900 ) ), 'Homepage uses the full native frontend URL and matches browser viewport defaults' );
+check( $initial['active'] === 'homepage' && $initial['mode'] === 'canvas' && $initial['zoom'] === 35 && count( $initial['frames'] ) === 5, 'Server initial canvas selects the responsive board' );
+$expected_frames = array(
+	array_replace( WPigma\canvas_frame( 'homepage' ), array( 'name' => 'Homepage – Desktop', 'source' => 'url', 'renderer' => 'frontend', 'width' => 1280, 'height' => 900, 'x' => 32, 'y' => 32, 'heightMode' => 'fixed' ) ),
+	array_replace( WPigma\canvas_frame( 'homepage-tablet' ), array( 'name' => 'Homepage – Tablet', 'source' => 'url', 'renderer' => 'frontend', 'width' => 768, 'height' => 1024, 'x' => 1376, 'y' => 32, 'heightMode' => 'fixed' ) ),
+	array_replace( WPigma\canvas_frame( 'homepage-mobile' ), array( 'name' => 'Homepage – Mobile', 'source' => 'url', 'renderer' => 'frontend', 'width' => 390, 'height' => 844, 'x' => 2208, 'y' => 32, 'heightMode' => 'fixed' ) ),
+	array_replace( WPigma\canvas_frame( 'style-guide-editor' ), array( 'name' => 'Style guide – Editor', 'source' => 'style-book', 'renderer' => 'editor', 'width' => 960, 'height' => 1500, 'x' => 32, 'y' => 1152, 'heightMode' => 'fixed' ) ),
+	array_replace( WPigma\canvas_frame( 'style-guide-frontend' ), array( 'name' => 'Style guide – Front end', 'source' => 'style-book', 'renderer' => 'frontend', 'width' => 960, 'height' => 1500, 'x' => 1056, 'y' => 1152, 'heightMode' => 'fixed' ) ),
+);
+check( $initial['frames'] === $expected_frames, 'Server default matches browser responsive viewports and paired style guides' );
 check( WPigma\validate_canvas( $initial ) === $initial, 'Server default canvas is valid' );
 $changes = array(
 	array( 'operation' => 'add-frame', 'frameId' => 'desktop', 'frame' => array( 'source' => 'composition', 'name' => 'Card', 'width' => 1200, 'markup' => '<!-- wp:paragraph /-->' ) ),
@@ -80,12 +87,12 @@ $changes = array(
 	array( 'operation' => 'set-view', 'view' => array( 'active' => 'mobile', 'mode' => 'canvas' ) ),
 );
 $board = WPigma\apply_canvas_changes( $initial, $changes );
-check( count( $board['frames'] ) === 3 && $board['frames'][2]['width'] === 390 && $board['active'] === 'mobile', 'Agent creates responsive composition frames' );
-check( $board['frames'][1]['markup'] === $board['frames'][2]['markup'] && count( $initial['frames'] ) === 1, 'Composition markup preserved; original canvas unchanged' );
+check( count( $board['frames'] ) === 7 && $board['frames'][6]['width'] === 390 && $board['active'] === 'mobile', 'Agent creates responsive composition frames' );
+check( $board['frames'][5]['markup'] === $board['frames'][6]['markup'] && count( $initial['frames'] ) === 5, 'Composition markup preserved; original canvas unchanged' );
 $moved = WPigma\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'x' => 1300 ) ) ) );
-check( $moved['frames'][1] === $board['frames'][1] && $moved['frames'][2]['markup'] === $board['frames'][2]['markup'] && $moved['frames'][2]['x'] === 1300, 'Frame patch preserves unrelated content' );
+check( $moved['frames'][5] === $board['frames'][5] && $moved['frames'][6]['markup'] === $board['frames'][6]['markup'] && $moved['frames'][6]['x'] === 1300, 'Frame patch preserves unrelated content' );
 $removed = WPigma\apply_canvas_changes( $moved, array( array( 'operation' => 'remove-frame', 'frameId' => 'mobile' ) ) );
-check( count( $removed['frames'] ) === 2 && $removed['active'] === $initial['active'], 'Removing active frame chooses a valid fallback' );
+check( count( $removed['frames'] ) === 6 && $removed['active'] === $initial['active'], 'Removing active frame chooses a valid fallback' );
 check( WPigma\apply_canvas_changes( $board, $changes ) instanceof WP_Error, 'Duplicate frame rejected' );
 check( WPigma\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'id' => 'different' ) ) ) ) instanceof WP_Error, 'Frame identity is immutable' );
 check( WPigma\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'missing', 'frame' => array( 'width' => 400 ) ) ) ) instanceof WP_Error, 'Unknown frame rejected' );

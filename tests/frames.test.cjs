@@ -10,9 +10,9 @@ test( 'frame source and renderer are independent and dimensions survive zoom', a
  let canvas = changeCanvas( start, { type: 'add', frame } );
  canvas = changeCanvas( canvas, { type: 'zoom', zoom: 20 } );
  canvas = changeCanvas( canvas, { type: 'mode', mode: 'canvas' } );
- assert.deepEqual( canvas.frames[1], frame );
+ assert.deepEqual( canvas.frames.at( -1 ), frame );
  assert.equal( canvas.zoom, 20 );
- assert.equal( start.frames.length, 1 );
+ assert.equal( start.frames.length, 5 );
 } );
 test( 'duplicate content and renderer changes do not affect the original', async () => {
  const { initialCanvas, makeFrame, changeCanvas } = await modulePromise;
@@ -26,7 +26,7 @@ test( 'duplicate content and renderer changes do not affect the original', async
 test( 'empty canvas remains empty and active selection is repaired on deletion', async () => {
  const { initialCanvas, changeCanvas, normalizeCanvas } = await modulePromise;
  const start = initialCanvas();
- const empty = changeCanvas( start, { type: 'remove', id: start.active } );
+ const empty = start.frames.reduce( ( current, frame ) => changeCanvas( current, { type: 'remove', id: frame.id } ), start );
  assert.equal( empty.active, '' );
  assert.deepEqual( normalizeCanvas( JSON.parse( JSON.stringify( empty ) ) ).frames, [] );
 } );
@@ -67,18 +67,19 @@ test( 'auto height follows the native preview measurement only at its current vi
 	assert.equal( normalizeFrame( { ...frame, heightMode: 'invalid' } ).heightMode, 'auto' );
 } );
 
-test( 'a missing canvas defaults to the complete site homepage', async () => {
+test( 'a missing canvas defaults to responsive homepages and paired style guides', async () => {
 	const { initialCanvas, normalizeCanvas } = await modulePromise;
 	const canvas = initialCanvas();
 	assert.equal( canvas.active, 'homepage' );
-	assert.equal( canvas.frames.length, 1 );
-	assert.equal( canvas.frames[0].name, 'Homepage' );
-	assert.equal( canvas.frames[0].source, 'url' );
-	assert.equal( canvas.frames[0].renderer, 'frontend' );
-	assert.equal( canvas.frames[0].url, '' );
-	assert.equal( canvas.frames[0].heightMode, 'fixed' );
-	assert.equal( canvas.frames[0].width, 1280 );
-	assert.equal( canvas.frames[0].height, 900 );
+	assert.equal( canvas.mode, 'canvas' );
+	assert.equal( canvas.zoom, 35 );
+	assert.deepEqual( canvas.frames.map( ( { id, name, source, renderer, width, height, x, y } ) => ( { id, name, source, renderer, width, height, x, y } ) ), [{"id":"homepage","name":"Homepage – Desktop","source":"url","renderer":"frontend","width":1280,"height":900,"x":32,"y":32},{"id":"homepage-tablet","name":"Homepage – Tablet","source":"url","renderer":"frontend","width":768,"height":1024,"x":1376,"y":32},{"id":"homepage-mobile","name":"Homepage – Mobile","source":"url","renderer":"frontend","width":390,"height":844,"x":2208,"y":32},{"id":"style-guide-editor","name":"Style guide – Editor","source":"style-book","renderer":"editor","width":960,"height":1500,"x":32,"y":1152},{"id":"style-guide-frontend","name":"Style guide – Front end","source":"style-book","renderer":"frontend","width":960,"height":1500,"x":1056,"y":1152}] );
+	assert.ok( canvas.frames.every( ( frame ) => frame.heightMode === 'fixed' && frame.url === '' ) );
+	for ( const [ index, a ] of canvas.frames.entries() ) {
+		for ( const b of canvas.frames.slice( index + 1 ) ) {
+			assert.ok( a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y );
+		}
+	}
 	assert.deepEqual( normalizeCanvas( {} ), canvas );
 	assert.deepEqual( normalizeCanvas( JSON.parse( JSON.stringify( canvas ) ) ), canvas );
 } );
