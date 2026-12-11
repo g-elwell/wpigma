@@ -602,9 +602,7 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 	const selected = tokens.find( ( token ) => token.slug === slug );
 	const hasTokens = allowTokens && tokens.length > 0;
 	const [ mode, setMode ] = useState(
-		hasTokens && ( slug || ! value )
-			? 'tokens'
-			: 'custom'
+		hasTokens && ( slug || ! value ) ? 'tokens' : 'custom'
 	);
 	const [ query, setQuery ] = useState( '' );
 	const choose = ( next ) => {
@@ -1288,7 +1286,10 @@ export function ValueField( {
 					value: 'var:preset|' + definition.preset + '|' + item.slug,
 				} ) )
 			: [];
-	const options = [ ...presetOptions, ...choices( definition.options || [] ) ];
+	const options = [
+		...presetOptions,
+		...choices( definition.options || [] ),
+	];
 	const hasChoices = options.length > 0;
 	const showCustom = ! hasChoices || custom;
 	let selected = String( value ?? '' );
