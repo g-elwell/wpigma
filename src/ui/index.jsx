@@ -26,7 +26,9 @@ import {
 export { SearchSelect } from './native';
 
 const paths = {
-	tokens: <path d="m12 3 4 4-4 4-4-4zM3 12l4-4 4 4-4 4zm10 0 4-4 4 4-4 4zm-5 5 4-4 4 4-4 4z" />,
+	tokens: (
+		<path d="m12 3 4 4-4 4-4-4zM3 12l4-4 4 4-4 4zm10 0 4-4 4 4-4 4zm-5 5 4-4 4 4-4 4z" />
+	),
 	global: (
 		<>
 			<circle cx="12" cy="12" r="9" />
