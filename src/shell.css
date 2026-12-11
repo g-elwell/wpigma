@@ -1,4 +1,4 @@
-/* Canvas-first shell. Native controls and preview viewports remain unchanged. */
+/* Canvas-first shell. Native controls and preview viewports stay unchanged. */
 .wpigma-app {
 	min-width: 0;
 }
