@@ -1,0 +1,45 @@
+name: Published Playground smoke
+on:
+  workflow_dispatch:
+    inputs:
+      build_ref:
+        description: 'Published playground-build commit SHA (empty uses latest)'
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - 'playground/homepage.spec.mjs'
+      - 'playground/playwright.config.mjs'
+      - '.github/workflows/playground-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  homepage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Select immutable published bundle
+        env:
+          REQUESTED_REF: ${{ inputs.build_ref }}
+        run: |
+          ref="$REQUESTED_REF"
+          if [ -z "$ref" ]; then
+            ref="$(git ls-remote origin refs/heads/playground-build | cut -f1)"
+          fi
+          [[ "$ref" =~ ^[a-f0-9]{40}$ ]]
+          echo "PLAYGROUND_BUILD_REF=$ref" >> "$GITHUB_ENV"
+      - run: pnpm exec playwright test --config playground/playwright.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playground-homepage-evidence
+          path: playground-results
+          if-no-files-found: warn
