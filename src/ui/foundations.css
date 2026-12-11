@@ -12,7 +12,6 @@ body:has(#wpigma-root) {
 	--wpigma-nav-control-edge: #79819b;
 	--wpigma-nav-hover: #252a40;
 	--wpigma-nav-pressed: #343a53;
-	--wpigma-nav-selected-hover: #4040ed;
 	--wpigma-nav-focus: #b9b9ff;
 	--wpigma-signal: #d4f94b;
 	--wpigma-ink: #101014;
@@ -90,8 +89,8 @@ body.wpigma-fullscreen {
 	--wpigma-pressed: var(--wpigma-nav-pressed);
 	--wpigma-control-border: var(--wpigma-nav-control-edge);
 	--wpigma-control-edge: var(--wpigma-nav-control-edge);
-	--wpigma-selected: var(--wpigma-accent);
-	--wpigma-selected-hover: var(--wpigma-nav-selected-hover);
+	--wpigma-selected: var(--wpigma-nav-pressed);
+	--wpigma-selected-hover: var(--wpigma-nav-pressed);
 	--wpigma-accent-ink: var(--wpigma-on-accent);
 	--wpigma-disabled-ink: #9ca4bc;
 	--wpigma-disabled-surface: var(--wpigma-nav-hover);

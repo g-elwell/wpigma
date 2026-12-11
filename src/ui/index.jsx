@@ -26,6 +26,16 @@ import {
 export { SearchSelect } from './native';
 
 const paths = {
+	tokens: (
+		<path d="m12 3 4 4-4 4-4-4zM3 12l4-4 4 4-4 4zm10 0 4-4 4 4-4 4zm-5 5 4-4 4 4-4 4z" />
+	),
+	global: (
+		<>
+			<circle cx="12" cy="12" r="9" />
+			<ellipse cx="12" cy="12" rx="4" ry="9" />
+			<path d="M3 12h18" />
+		</>
+	),
 	palette: (
 		<>
 			<rect x="4" y="4" width="7" height="7" rx="1.2" />
@@ -63,31 +73,19 @@ const paths = {
 	swap: <path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4" />,
 	chevronDown: <path d="m6 9 6 6 6-6" />,
 	chevronRight: <path d="m9 6 6 6-6 6" />,
-	frame: (
-		<>
-			<rect x="3" y="5" width="18" height="14" rx="2" />
-			<path d="M3 9h18" />
-		</>
-	),
-	block: <rect x="6" y="6" width="12" height="12" rx="2" />,
-	text: <path d="M5 5h14M12 5v14M8 19h8" />,
+	frame: <path d="M8 3v18M16 3v18M3 8h18M3 16h18" />,
+	block: <rect x="4" y="4" width="16" height="16" rx="1.5" />,
+	text: <path d="M5 5h14M5 5v3M19 5v3M12 5v14M9 19h6" />,
 	image: (
 		<>
-			<rect x="3" y="4" width="18" height="16" rx="2" />
-			<circle cx="8" cy="9" r="2" />
-			<path d="m3 17 5-5 4 4 4-6 5 7" />
+			<rect x="3" y="3" width="18" height="18" rx="1.5" />
+			<circle cx="8.5" cy="8.5" r="1.5" />
+			<path d="m3 17 5-5 4 4 4-5 5 6" />
 		</>
 	),
 	group: (
 		<>
-			<rect
-				x="3"
-				y="3"
-				width="18"
-				height="18"
-				rx="2"
-				strokeDasharray="3 3"
-			/>
+			<path d="M9 3H4a1 1 0 0 0-1 1v5m12-6h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m12-6v5a1 1 0 0 1-1 1h-5" />
 			<rect x="8" y="8" width="8" height="8" rx="1" />
 		</>
 	),
@@ -564,17 +562,14 @@ export function NavigationRow( { active, onClick, children } ) {
 
 export function DesignSystemNavigation( { selection, onSelect } ) {
 	const items = [
-		[ 'tokens', __( 'Tokens', 'wpigma' ), 'palette' ],
-		[ 'global-styles', __( 'Global', 'wpigma' ), 'styles' ],
+		[ 'tokens', __( 'Tokens', 'wpigma' ), 'tokens' ],
+		[ 'global-styles', __( 'Global', 'wpigma' ), 'global' ],
 	];
 	return (
 		<nav
 			className="wpigma-design-system"
 			aria-label={ __( 'Design system', 'wpigma' ) }
 		>
-			<h2 className="wpigma-navigation-heading">
-				{ __( 'Design system', 'wpigma' ) }
-			</h2>
 			{ items.map( ( [ type, label, icon ] ) => (
 				<NavigationRow
 					key={ type }
@@ -699,7 +694,7 @@ export function LayerRow( {
 	);
 }
 
-export function FrameSection( { count, canAdd, onAdd, children } ) {
+export function FrameSection( { canAdd, onAdd, children } ) {
 	return (
 		<section
 			className="wpigma-frame-navigator"
@@ -707,20 +702,15 @@ export function FrameSection( { count, canAdd, onAdd, children } ) {
 		>
 			<div className="wpigma-section-row">
 				<h2 className="wpigma-navigation-heading">
-					{ __( 'Frames', 'wpigma' ) }{ ' ' }
-					{ Number.isInteger( count ) && (
-						<span className="wpigma-section-count">{ count }</span>
-					) }
+					{ __( 'Frames', 'wpigma' ) }
 				</h2>
 				<Button
 					className="wpigma-add-frame"
-					variant="secondary"
 					label={ __( 'Add frame', 'wpigma' ) }
 					disabled={ ! canAdd }
 					onClick={ onAdd }
 				>
 					<ChromeIcon name="plus" />
-					{ __( 'Add frame', 'wpigma' ) }
 				</Button>
 			</div>
 			{ children }
