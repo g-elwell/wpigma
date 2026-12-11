@@ -228,7 +228,6 @@ export function boxOverride( own, value, next, keys, forceObject = false ) {
 	return Object.keys( result ).length ? result : undefined;
 }
 
-
 /**
  * Apply an agent's batch to the current unsaved user layer using the editor's
  * immutable operations. Reject ambiguous paths instead of replacing parents.
@@ -238,7 +237,11 @@ export function boxOverride( own, value, next, keys, forceObject = false ) {
  * @return {Object} The complete candidate document.
  */
 export function applyLocalStyleChanges( document, changes ) {
-	if ( ! Array.isArray( changes ) || ! changes.length || changes.length > 100 ) {
+	if (
+		! Array.isArray( changes ) ||
+		! changes.length ||
+		changes.length > 100
+	) {
 		throw new Error( 'Provide between one and 100 style changes.' );
 	}
 	let next = document;
@@ -269,7 +272,9 @@ export function applyLocalStyleChanges( document, changes ) {
 			}
 			parent = parent[ key ];
 			if ( ! isObject( parent ) ) {
-				throw new Error( 'Replace arrays or scalar values as a whole.' );
+				throw new Error(
+					'Replace arrays or scalar values as a whole.'
+				);
 			}
 		}
 		if ( operation === 'reset' ) {
@@ -294,7 +299,9 @@ export function applyLocalStyleChanges( document, changes ) {
 		new TextEncoder().encode( json ).length > 1048576 ||
 		/<\/?(?:style|script)(?:[\s>/]|$)/i.test( json )
 	) {
-		throw new Error( 'Draft exceeds the size limit or contains unsafe HTML.' );
+		throw new Error(
+			'Draft exceeds the size limit or contains unsafe HTML.'
+		);
 	}
 	return parseDocument( json, document.version );
 }

@@ -1,12 +1,6 @@
-import {
-	FrameHeader,
-	CanvasToolbar,
-	LayerRow,
-	FrameSection,
-} from './ui';
+import { FrameHeader, CanvasToolbar, LayerRow, FrameSection } from './ui';
 import {
 	FrameSettings,
-	title,
 	sourceRecords,
 	sourceOptions,
 } from './ui/frame-settings';

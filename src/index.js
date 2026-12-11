@@ -500,8 +500,8 @@ function PanelResizer( { side, width, onResize } ) {
 	);
 }
 function App() {
-	const data = useSelect( ( select ) => {
-		const s = select( store );
+	const data = useSelect( ( selectData ) => {
+		const s = selectData( store );
 		return {
 			bootstrap: s.getBootstrap(),
 			designs: s.getDesigns(),
@@ -509,21 +509,21 @@ function App() {
 			error: s.getError(),
 			busy: s.isBusy(),
 			resolved: s.getResolved(),
-			registered: select( blocksStore ).getBlockTypes(),
+			registered: selectData( blocksStore ).getBlockTypes(),
 		};
 	}, [] );
 	const actions = useDispatch( store );
 	const { copy: copyCanvas } = useDispatch( canvasStore );
 	const draftId = data.editor?.id ?? 0;
 	const selection = useSelect(
-		( select ) => select( selectionStore ).getSelection( draftId ),
+		( selectData ) => selectData( selectionStore ).getSelection( draftId ),
 		[ draftId ]
 	);
 	const { selectItem } = useDispatch( selectionStore );
 	const currentCanvas = useSelect(
-		( select ) =>
+		( selectData ) =>
 			data.editor
-				? select( canvasStore ).getCanvas( draftId )
+				? selectData( canvasStore ).getCanvas( draftId )
 				: undefined,
 		[ draftId, !! data.editor ]
 	);
@@ -579,7 +579,7 @@ function App() {
 	const [ message, setMessage ] = useState( '' );
 	const isDirty = dirty( data.editor );
 	const canvasPending = useSelect(
-		( select ) => select( canvasStore ).hasPending(),
+		( selectData ) => selectData( canvasStore ).hasPending(),
 		[]
 	);
 	useEffect( () => {
@@ -1114,6 +1114,7 @@ domReady( () => {
 		}
 		createRoot( root ).render( <App /> );
 		// The core Abilities API is an ES module, not a bundled second registry.
+		// eslint-disable-next-line import/no-unresolved -- WordPress supplies this module through its runtime import map.
 		import( /* webpackIgnore: true */ '@wordpress/abilities' )
 			.then( ( api ) =>
 				registerEditorAbilities( api, { select, dispatch }, __ )

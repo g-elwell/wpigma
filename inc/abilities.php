@@ -459,8 +459,8 @@ function ability_update_canvas( array $input ) {
 
 /** Register canvas abilities using the same persistent frame representation as the editor. */
 function register_canvas_abilities(): void {
-	$string = array( 'type' => 'string' );
-	$id     = array(
+	$string   = array( 'type' => 'string' );
+	$id       = array(
 		'type'    => 'integer',
 		'minimum' => 1,
 	);
@@ -472,7 +472,7 @@ function register_canvas_abilities(): void {
 		'type'    => 'string',
 		'pattern' => '^[a-zA-Z0-9_-]{1,64}$',
 	);
-	$fields = array(
+	$fields   = array(
 		'name'       => array(
 			'type'      => 'string',
 			'maxLength' => 100,
@@ -525,7 +525,7 @@ function register_canvas_abilities(): void {
 			'description' => 'Native serialized WordPress block markup for a private composition.',
 		),
 	);
-	$view = array(
+	$view     = array(
 		'mode'   => array(
 			'type' => 'string',
 			'enum' => array( 'focus', 'canvas' ),
@@ -537,7 +537,7 @@ function register_canvas_abilities(): void {
 		),
 		'active' => $string,
 	);
-	$output = array(
+	$output   = array(
 		'type'       => 'object',
 		'properties' => array(
 			'revision' => $revision,
@@ -564,7 +564,7 @@ function register_canvas_abilities(): void {
 		),
 		'required'   => array( 'canvas', 'revision', 'stored' ),
 	);
-	$common = array(
+	$common   = array(
 		'category'            => 'wpigma-design',
 		'permission_callback' => __NAMESPACE__ . '\\design_ability_permissions',
 		'output_schema'       => $output,
@@ -616,13 +616,13 @@ function register_canvas_abilities(): void {
 									),
 									'frameId'   => $frame_id,
 									'frame'     => array(
-										'type'                 => 'object',
-										'properties'           => $fields,
+										'type'       => 'object',
+										'properties' => $fields,
 										'additionalProperties' => false,
 									),
 									'view'      => array(
-										'type'                 => 'object',
-										'properties'           => $view,
+										'type'       => 'object',
+										'properties' => $view,
 										'additionalProperties' => false,
 									),
 								),
