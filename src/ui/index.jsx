@@ -1107,17 +1107,9 @@ function ValueSample( { definition, value } ) {
 	);
 }
 
-function ShadowBuilder( { text, onChange } ) {
-	const [ shadow, setShadow ] = useState( {
-		x: 0,
-		y: 4,
-		blur: 12,
-		spread: 0,
-		colour: '#00000033',
-	} );
+function ShadowBuilder( { text, onChange, initial: shadow } ) {
 	const update = ( key, value ) => {
 		const next = { ...shadow, [ key ]: value };
-		setShadow( next );
 		const lengths = [ next.x, next.y, next.blur ];
 		if ( ! text ) {
 			lengths.push( next.spread );
@@ -1125,7 +1117,8 @@ function ShadowBuilder( { text, onChange } ) {
 		onChange(
 			lengths.map( ( length ) => length + 'px' ).join( ' ' ) +
 				' ' +
-				next.colour
+				next.colour +
+				( next.inset ? ' inset' : '' )
 		);
 	};
 	return (
@@ -1142,8 +1135,8 @@ function ShadowBuilder( { text, onChange } ) {
 								spread: __( 'Spread', 'wpigma' ),
 							}[ key ]
 						}
-						min={ key === 'blur' ? 0 : -40 }
-						max={ 80 }
+						min={ key === 'blur' ? 0 : Math.min( -40, shadow[ key ] ) }
+						max={ Math.max( 80, shadow[ key ] ) }
 						value={ shadow[ key ] }
 						onChange={ ( next ) => update( key, next ) }
 					/>
@@ -1182,6 +1175,33 @@ function splitShadowLayers( value ) {
 	return layers;
 }
 
+/* Recognise the simple px subset only; do not guess at CSS expressions. */
+function simpleShadowValue( value, text ) {
+	const parts = value.trim().match(
+		/^(inset\s+)?(-?\d*\.?\d+px|0)\s+(-?\d*\.?\d+px|0)(?:\s+(-?\d*\.?\d+px|0))?(?:\s+(-?\d*\.?\d+px|0))?\s+(.+?)(\s+inset)?$/
+	);
+	if ( ! parts ) {
+		return null;
+	}
+	const [ , leadingInset, x, y, blur, spread, colour, trailingInset ] = parts;
+	const inset = !! ( leadingInset || trailingInset );
+	if (
+		( text && ( inset || spread !== undefined ) ) ||
+		! isLiteralColour( colour ) ||
+		parseFloat( blur || '0' ) < 0
+	) {
+		return null;
+	}
+	return {
+		x: parseFloat( x ),
+		y: parseFloat( y ),
+		blur: parseFloat( blur || '0' ),
+		spread: parseFloat( spread || '0' ),
+		colour,
+		inset,
+	};
+}
+
 function ShadowLayers( { value, text, onChange } ) {
 	const [ layers, setLayers ] = useState( () => splitShadowLayers( value ) );
 	const [ editing, setEditing ] = useState( -1 );
@@ -1210,6 +1230,7 @@ function ShadowLayers( { value, text, onChange } ) {
 						<Button
 							variant="tertiary"
 							aria-expanded={ editing === index }
+								disabled={ ! simpleShadowValue( layer, text ) }
 							onClick={ () =>
 								setEditing( editing === index ? -1 : index )
 							}
@@ -1247,25 +1268,18 @@ function ShadowLayers( { value, text, onChange } ) {
 							{ __( 'Remove', 'wpigma' ) }
 						</Button>
 					</div>
-					{ editing === index && (
-						<>
-							<small>
-								{ __(
-									'Adjusting the visual editor replaces this layer with a simple shadow.',
-									'wpigma'
-								) }
-							</small>
-							<ShadowBuilder
-								text={ text }
-								onChange={ ( next ) =>
-									update(
-										layers.map( ( previous, position ) =>
-											position === index ? next : previous
-										)
+					{ editing === index && simpleShadowValue( layer, text ) && (
+						<ShadowBuilder
+							text={ text }
+							initial={ simpleShadowValue( layer, text ) }
+							onChange={ ( next ) =>
+								update(
+									layers.map( ( previous, position ) =>
+										position === index ? next : previous
 									)
-								}
-							/>
-						</>
+								)
+							}
+						/>
 					) }
 				</div>
 			) ) }
@@ -1674,7 +1688,13 @@ export function BoxField( {
 	} else if ( definition.axes ) {
 		keys = [ 'top', 'left' ];
 	}
-	const uniform = object ? undefined : value;
+	let uniform = value;
+	if ( object ) {
+		const values = keys.map( ( key ) => value[ key ] );
+		uniform = values.every( ( item ) => item === values[ 0 ] )
+			? values[ 0 ]
+			: undefined;
+	}
 	const update = ( key, next ) => {
 		let current = {};
 		if ( own && typeof own === 'object' && ! Array.isArray( own ) ) {

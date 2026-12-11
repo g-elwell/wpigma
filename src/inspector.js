@@ -27,6 +27,7 @@ import {
 import {
 	isObject,
 	readPath,
+	fieldValue,
 	updatePreset,
 	removePreset,
 	tokenRows,
@@ -191,14 +192,21 @@ function Field( {
 } ) {
 	const own = readPath( document, path );
 	const inherited = readPath( base, path );
-	const value =
-		own === undefined ? ( readPath( effective, path ) ?? inherited ) : own;
 	const group =
 		path[ path.length - 2 ] === path[ 0 ] ||
 		[ 'blocks', 'elements' ].includes( path[ path.length - 3 ] )
 			? ''
 			: path[ path.length - 2 ];
 	const definition = fieldDefinition( path[ 0 ], group, name );
+	const resolved = readPath( effective, path ) ?? inherited;
+	const structured =
+		[ 'box', 'radius', 'fluid', 'scale' ].includes( definition?.kind ) ||
+		( path[ 0 ] === 'styles' &&
+			group === 'border' &&
+			[ 'top', 'right', 'bottom', 'left' ].includes( name ) );
+	const value = structured
+		? fieldValue( own, resolved, inherited )
+		: own ?? resolved;
 	const isColor = definition?.kind === 'colour';
 	const selectedTokens = presets[ definition?.preset ] || [];
 	const units =
