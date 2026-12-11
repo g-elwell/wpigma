@@ -24,10 +24,11 @@ for ( const item of manifest ) {
 test( 'navigation and real token inspector', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
-	await page.getByRole( 'button', { name: 'Global styles', exact: true } ).click();
-	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Global styles', exact: true } ) ).toBeVisible();
-	await page.getByRole( 'button', { name: 'Design tokens', exact: true } ).click();
-	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Design tokens', exact: true } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Global', exact: true } ).click();
+	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
+	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
+	await page.locator( '.wpigma-inspector' ).getByRole( 'button', { name: 'Colours', exact: true } ).click();
 	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
 	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
 } );
@@ -121,7 +122,8 @@ test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } 
 	await page.keyboard.press( 'Enter' );
 	await expect( inspector ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( right ).toBeVisible();
-	await page.getByRole( 'button', { name: 'Design tokens', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
+	await page.locator( '.wpigma-inspector' ).getByRole( 'button', { name: 'Colours', exact: true } ).click();
 	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
 	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
 } );
@@ -131,8 +133,8 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const nav = page.locator( '.wpigma-left' );
-	const selected = nav.getByRole( 'button', { name: 'Global styles', exact: true } );
-	const tokens = nav.getByRole( 'button', { name: 'Design tokens', exact: true } );
+	const selected = nav.getByRole( 'button', { name: 'Global', exact: true } );
+	const tokens = nav.getByRole( 'button', { name: 'Tokens', exact: true } );
 	await expect( nav ).toHaveCSS( 'background-color', 'rgb(13, 16, 38)' );
 	await expect( selected ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
 	await expect( selected ).toHaveCSS( 'color', 'rgb(255, 255, 255)' );
@@ -182,11 +184,11 @@ test( 'Pigment mobile navigation preserves touch targets', async ( { page } ) =>
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	await expect( page.locator( '.wpigma-sidebar-toggles' ) ).toBeHidden();
 	await page.locator( '.wpigma-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
-	const row = page.getByRole( 'button', { name: 'Global styles', exact: true } );
+	const row = page.getByRole( 'button', { name: 'Global', exact: true } );
 	await expect( row ).toBeVisible();
 	expect( ( await row.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
 	await row.click();
-	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Global styles', exact: true } ) ).toBeVisible();
+	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
 } );
 
 test( 'native dialog retains focus and can be dismissed', async ( { page } ) => {
@@ -205,19 +207,51 @@ test( 'shared layer disclosure preserves selection and nested block opens inspec
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const nav = page.locator( '.wpigma-left' );
 	const frame = nav.locator( '.wpigma-frame-layer' ).first();
-	await frame.getByRole( 'button', { name: 'Collapse frame' } ).click();
+	await expect( frame.getByRole( 'button', { name: 'Expand frame' } ) ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( frame.getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
-	await expect( nav.getByRole( 'button', { name: 'Global styles', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( nav.getByRole( 'button', { name: 'Global', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
 	await frame.getByRole( 'button', { name: 'Expand frame' } ).click();
+	await expect( frame.getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
+	await frame.locator( '.wpigma-layer-tree li' ).filter( { has: page.getByRole( 'button', { name: 'Hero', exact: true } ) } ).getByRole( 'button', { name: 'Expand block' } ).click();
 	const heading = frame.getByRole( 'button', { name: 'Heading', exact: true } );
 	await heading.click();
 	await expect( heading ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Heading', exact: true } ) ).toBeVisible();
 } );
+test( 'global tabs and inspector disclosures retain session state', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	const inspector = page.locator( '.wpigma-inspector' );
+	const nav = page.locator( '.wpigma-design-system' );
+	const styles = inspector.getByRole( 'button', { name: 'Styles', exact: true } );
+	const settings = inspector.getByRole( 'button', { name: 'Settings', exact: true } );
+	const typography = inspector.getByRole( 'button', { name: 'Typography', exact: true } );
+	await expect( styles ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( typography ).toHaveAttribute( 'aria-expanded', 'false' );
+	await typography.click();
+	await settings.click();
+	await expect( nav.getByRole( 'button', { name: 'Global', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( settings ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( typography ).toHaveAttribute( 'aria-expanded', 'false' );
+	await styles.click();
+	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
+	await nav.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
+	await expect( inspector.getByRole( 'button', { name: 'Colours', exact: true } ) ).toHaveAttribute( 'aria-expanded', 'false' );
+	await nav.getByRole( 'button', { name: 'Global', exact: true } ).click();
+	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
+	await page.locator( '.wpigma-story-page h2' ).first().click();
+	await expect( page.locator( '.wpigma-left' ).getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( styles ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
+	await settings.click();
+	await expect( settings ).toHaveAttribute( 'aria-pressed', 'true' );
+} );
+
 test( 'property source distinguishes unset, inherited and override and can reset', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const inspector = page.locator( '.wpigma-inspector' );
+	await inspector.getByRole( 'button', { name: 'Typography', exact: true } ).click();
 	const size = inspector.locator( '.wpigma-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
 	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Inherited' );
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
@@ -299,6 +333,7 @@ test( 'global styles inspector uses the shared colour picker and native reset', 
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const inspector = page.locator( '.wpigma-inspector' );
+	await inspector.getByRole( 'button', { name: 'Color', exact: true } ).click();
 	const field = inspector.locator( '.wpigma-field' ).filter( { has: page.getByRole( 'button', { name: 'Text', exact: true } ) } );
 	await field.getByRole( 'button', { name: 'Text', exact: true } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Text' } );

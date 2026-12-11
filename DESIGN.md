@@ -75,3 +75,7 @@ See [component-suite audit](docs/design/component-suite-audit.md). Use native Wo
 ## Design lifecycle header (proposed iteration)
 
 The active theme and named design form a breadcrumb. Live and Draft are explicit lifecycle states, independent of selection. Save is the primary action for either target; saving Live writes native Global Styles. Publish design belongs in the design switcher and shows the old and new live status before confirmation. View site and Preview site are distinct external actions. History and advanced actions belong in overflow. The exact brand mark is retained and optically sized; mobile hides the brand and stacks the breadcrumb without wrapping the application header. Sidebar toggles remain in the desktop header for this iteration until contextual panel controls are reviewed.
+
+### Inspector navigation and disclosure
+
+The Design system section contains Tokens and Global. Global and selected blocks use the same Styles/Settings controls; elements without settings expose styles only. Preserve native scope and preset semantics. Frame and nested layer trees, token groups and property accordions start collapsed. Keep disclosure state in the editor session; revealing a block from the canvas opens its ancestors, and searching properties temporarily reveals matching groups. Keep token management as a separate inspector, not a third global tab.

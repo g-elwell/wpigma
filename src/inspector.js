@@ -563,7 +563,7 @@ function TokenPreview( { type, item } ) {
 	);
 }
 
-function Tokens( { type, document, base, onChange } ) {
+function Tokens( { type, document, base, onChange, panel } ) {
 	const path = [ 'settings', ...type.path ];
 	const current = readPath( document, path );
 	const custom = Array.isArray( current?.custom ) ? current.custom : [];
@@ -596,7 +596,7 @@ function Tokens( { type, document, base, onChange } ) {
 	const change = ( changes ) =>
 		save( updatePreset( list, item.slug, { ...item, ...changes } ) );
 	return (
-		<PanelBody title={ type.name } initialOpen={ type.field === 'color' }>
+		<PanelBody title={ type.name } { ...panel }>
 			<div className="wpigma-token-section-meta">
 				<span>
 					{ rows.length } { __( 'tokens', 'wpigma' ) }
@@ -823,9 +823,28 @@ export default function Inspector( {
 	effective,
 	onChange,
 	schema,
+	panelExpansion,
+	setPanelExpansion,
 } ) {
+	const [ localExpansion, setLocalExpansion ] = useState( {} );
+	const expanded = panelExpansion ?? localExpansion;
+	const setExpanded = setPanelExpansion ?? setLocalExpansion;
 	const [ search, setSearch ] = useState( '' );
 	const query = search.trim().toLowerCase();
+	const panel = ( name, reveal = false ) => {
+		const key = mode + ':' + name;
+		return {
+			opened: reveal || !! expanded[ key ],
+			onToggle: ( opened ) => {
+				if ( ! reveal ) {
+					setExpanded( ( current ) => ( {
+						...current,
+						[ key ]: opened,
+					} ) );
+				}
+			},
+		};
+	};
 	const matches = ( group, name ) =>
 		! query ||
 		( label( group ) + ' ' + label( name ) )
@@ -878,6 +897,7 @@ export default function Inspector( {
 						<Tokens
 							key={ type.name }
 							type={ type }
+							panel={ panel( type.path.join( '/' ) ) }
 							document={ document }
 							base={ base }
 							effective={ effective }
@@ -886,7 +906,7 @@ export default function Inspector( {
 					) ) }
 				<PanelBody
 					title={ __( 'Custom variables', 'wpigma' ) }
-					initialOpen={ false }
+					{ ...panel( 'custom' ) }
 				>
 					<Field
 						name="custom"
@@ -945,12 +965,11 @@ export default function Inspector( {
 					{ __( 'No matching properties.', 'wpigma' ) }
 				</p>
 			) }
-			{ groups.map( ( [ group, fields ], index ) => (
+			{ groups.map( ( [ group, fields ] ) => (
 				<PanelBody
 					title={ label( group ) }
 					key={ group }
-					opened={ query ? true : undefined }
-					initialOpen={ index < 2 }
+					{ ...panel( group, !! query ) }
 				>
 					{ Object.entries( fields )
 						.filter(
@@ -976,8 +995,7 @@ export default function Inspector( {
 			{ leaves.length > 0 && (
 				<PanelBody
 					title={ __( 'Additional properties', 'wpigma' ) }
-					opened={ query ? true : undefined }
-					initialOpen={ false }
+					{ ...panel( 'additional', !! query ) }
 				>
 					{ leaves
 						.filter(
@@ -1006,7 +1024,7 @@ export default function Inspector( {
 			) }
 			<PanelBody
 				title={ __( 'Advanced target JSON', 'wpigma' ) }
-				initialOpen={ false }
+				{ ...panel( 'advanced' ) }
 			>
 				<JSONField
 					key={ JSON.stringify( readPath( document, prefix ) ) }

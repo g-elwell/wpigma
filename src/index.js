@@ -27,6 +27,7 @@ import {
 	PublicationDialog,
 	DesignSystemNavigation,
 	InspectorHeading,
+	InspectorTabs,
 	SidebarToggles,
 	MobileTabs,
 	WorkspaceLayout,
@@ -301,6 +302,9 @@ function ContextInspector( {
 	requestFrame,
 	clearSelection,
 	selectFrame,
+	chooseSelection,
+	panelExpansion,
+	setPanelExpansion,
 } ) {
 	const [ blockTab, setBlockTab ] = useState( 'styles' );
 	const context = inspectorContext( selection, blockTab );
@@ -344,9 +348,9 @@ function ContextInspector( {
 		selection.blockName ||
 		selection.element;
 	const titles = {
-		tokens: __( 'Design tokens', 'wpigma' ),
-		'global-styles': __( 'Global styles', 'wpigma' ),
-		'global-settings': __( 'Global settings', 'wpigma' ),
+		tokens: __( 'Tokens', 'wpigma' ),
+		'global-styles': __( 'Global', 'wpigma' ),
+		'global-settings': __( 'Global', 'wpigma' ),
 	};
 	return (
 		<>
@@ -366,25 +370,28 @@ function ContextInspector( {
 				}
 			/>
 			{ context.tabs.length > 0 && (
-				<div className="wpigma-sidebar-tabs">
-					{ [
-						[ 'styles', __( 'Design', 'wpigma' ) ],
-						[ 'settings', __( 'Settings', 'wpigma' ) ],
-					].map( ( [ value, label ] ) => (
-						<Button
-							key={ value }
-							aria-pressed={ blockTab === value }
-							className={ blockTab === value ? 'is-active' : '' }
-							onClick={ () => setBlockTab( value ) }
-						>
-							{ label }
-						</Button>
-					) ) }
-				</div>
+				<InspectorTabs
+					mode={ mode }
+					onChange={ ( next ) =>
+						selection.type === 'block'
+							? setBlockTab( next )
+							: chooseSelection( { type: 'global-' + next } )
+					}
+				/>
 			) }
 			<fieldset disabled={ busy }>
 				{ mode === 'styles' && (
-					<details className="wpigma-inspector-scope">
+					<details
+						className="wpigma-inspector-scope"
+						open={ !! panelExpansion[ 'styles:scope' ] }
+						onToggle={ ( event ) => {
+							const opened = event.currentTarget.open;
+							setPanelExpansion( ( current ) => ( {
+								...current,
+								'styles:scope': opened,
+							} ) );
+						} }
+					>
 						<summary>{ __( 'Style scope', 'wpigma' ) }</summary>
 						<ScopeOptions
 							mode={ mode }
@@ -406,6 +413,8 @@ function ContextInspector( {
 					effective={ resolved?.config || bootstrap.base }
 					onChange={ actions.edit }
 					schema={ bootstrap.schema }
+					panelExpansion={ panelExpansion }
+					setPanelExpansion={ setPanelExpansion }
 				/>
 			</fieldset>
 		</>
@@ -541,6 +550,7 @@ function App() {
 	const [ frameRequest, setFrameRequest ] = useState( null );
 	const [ leftCollapsed, setLeftCollapsed ] = useState( false );
 	const [ rightCollapsed, setRightCollapsed ] = useState( false );
+	const [ panelExpansion, setPanelExpansion ] = useState( {} );
 	const [ panelWidths, setPanelWidths ] = useState( readPanelWidths );
 	useEffect( () => {
 		try {
@@ -841,6 +851,9 @@ function App() {
 					<ContextInspector
 						key={ selectionKey( selection ) }
 						selection={ selection }
+						chooseSelection={ chooseSelection }
+						panelExpansion={ panelExpansion }
+						setPanelExpansion={ setPanelExpansion }
 						editor={ editor }
 						bootstrap={ bootstrap }
 						resolved={ data.resolved }

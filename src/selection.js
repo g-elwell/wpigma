@@ -45,9 +45,9 @@ export function inspectorContext( selection, blockTab = 'styles' ) {
 		case 'tokens':
 			return { mode: 'tokens', target: [], tabs: [] };
 		case 'global-styles':
-			return { mode: 'styles', target: [], tabs: [] };
+			return { mode: 'styles', target: [], tabs: [ 'styles', 'settings' ] };
 		case 'global-settings':
-			return { mode: 'settings', target: [], tabs: [] };
+			return { mode: 'settings', target: [], tabs: [ 'styles', 'settings' ] };
 		case 'block': {
 			const mode =
 				selection.blockName && blockTab === 'settings'
@@ -65,6 +65,24 @@ export function inspectorContext( selection, blockTab = 'styles' ) {
 		default:
 			return { mode: 'canvas', target: [], tabs: [] };
 	}
+}
+// Keep disclosure state separate from selection and preserve manually opened branches.
+export function revealFrameAncestors( expanded, selection, frameId ) {
+	if ( selection.type !== 'block' || selection.frameId !== frameId ) {
+		return expanded;
+	}
+	const path = selection.blockPath || [];
+	const ancestors = [ '' ];
+	for ( let depth = 1; depth < path.length; depth++ ) {
+		ancestors.push( path.slice( 0, depth ).join( '/' ) );
+	}
+	if ( ancestors.every( ( key ) => expanded[ key ] ) ) {
+		return expanded;
+	}
+	return {
+		...expanded,
+		...Object.fromEntries( ancestors.map( ( key ) => [ key, true ] ) ),
+	};
 }
 export function sameBlockPath( a, b ) {
 	return (
