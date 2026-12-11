@@ -190,11 +190,22 @@ test( 'Playground default board compares native homepages and style guides', asy
 
 	// Reload and exercise the production switcher and confirmation without
 	// committing another publication. Browser screenshots are review evidence.
-	await admin.evaluate( () => window.location.reload() );
+	// Wait for the actual new document, not the pre-reload switcher.
+	await Promise.all( [
+		admin.waitForNavigation( { waitUntil: 'domcontentloaded' } ),
+		admin.evaluate( () => window.location.reload() ),
+	] );
 	const switcher = admin.locator( '.wpigma-design-switcher-toggle' );
 	await expect( switcher ).toContainText( 'Live' );
+	await expect.poll( async () => {
+		const result = await api( '/designs' );
+		return result.ok && result.data.some( ( item ) => item.id === draft.id && item.name === 'Lifecycle candidate' && item.status === 'draft' );
+	}, { message: 'Saved draft must survive reload', timeout: 20000 } ).toBe( true );
 	await switcher.click();
-	await admin.getByRole( 'button', { name: 'Lifecycle candidate Draft' } ).click();
+	await expect( switcher ).toHaveAttribute( 'aria-expanded', 'true' );
+	const choice = admin.getByRole( 'button', { name: 'Lifecycle candidate Draft', exact: true } );
+	await expect( choice ).toBeVisible( { timeout: 20000 } );
+	await choice.click();
 	await expect( switcher ).toContainText( 'Draft' );
 	await switcher.click();
 	await admin.getByRole( 'button', { name: 'Publish design…' } ).click();

@@ -251,6 +251,13 @@ export function DesignHeader( {
 								<Button
 									key={ record.id }
 									className="wpigma-design-choice"
+									aria-label={
+										record.name +
+										' ' +
+										( record.status === 'live'
+											? __( 'Live', 'wpigma' )
+											: __( 'Draft', 'wpigma' ) )
+									}
 									aria-pressed={ design.id === record.id }
 									disabled={ busy }
 									onClick={ () => {
