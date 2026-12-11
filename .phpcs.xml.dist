@@ -5,6 +5,8 @@
 	<exclude-pattern>vendor/*</exclude-pattern>
 	<exclude-pattern>node_modules/*</exclude-pattern>
 	<exclude-pattern>tests/*</exclude-pattern>
+	<file>plugin.php</file>
+	<file>inc</file>
 	<rule ref="WordPress" />
 	<arg name="extensions" value="php"/>
 </ruleset>
