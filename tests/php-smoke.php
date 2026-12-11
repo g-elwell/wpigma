@@ -71,6 +71,9 @@ check( WPigma\declared_value( $source, array( 'styles', 'color', 'background' ) 
 check( WPigma\declared_value( $source, array( 'styles', 'color', 'missing' ) ) === array( 'present' => false, 'valueJson' => 'null' ), 'Missing declaration distinguished' );
 
 $initial = WPigma\initial_canvas();
+check( $initial['active'] === 'homepage' && count( $initial['frames'] ) === 1, 'Server initial canvas selects the homepage' );
+check( $initial['frames'][0] === array_replace( WPigma\canvas_frame( 'homepage' ), array( 'name' => 'Homepage', 'source' => 'url', 'renderer' => 'frontend', 'heightMode' => 'fixed', 'width' => 1280, 'height' => 900 ) ), 'Homepage uses the full native frontend URL and matches browser viewport defaults' );
+check( WPigma\validate_canvas( $initial ) === $initial, 'Server default canvas is valid' );
 $changes = array(
 	array( 'operation' => 'add-frame', 'frameId' => 'desktop', 'frame' => array( 'source' => 'composition', 'name' => 'Card', 'width' => 1200, 'markup' => '<!-- wp:paragraph /-->' ) ),
 	array( 'operation' => 'add-frame', 'frameId' => 'mobile', 'frame' => array( 'source' => 'composition', 'name' => 'Card mobile', 'width' => 390, 'markup' => '<!-- wp:paragraph /-->' ) ),
@@ -82,7 +85,7 @@ check( $board['frames'][1]['markup'] === $board['frames'][2]['markup'] && count(
 $moved = WPigma\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'x' => 1300 ) ) ) );
 check( $moved['frames'][1] === $board['frames'][1] && $moved['frames'][2]['markup'] === $board['frames'][2]['markup'] && $moved['frames'][2]['x'] === 1300, 'Frame patch preserves unrelated content' );
 $removed = WPigma\apply_canvas_changes( $moved, array( array( 'operation' => 'remove-frame', 'frameId' => 'mobile' ) ) );
-check( count( $removed['frames'] ) === 2 && $removed['active'] === 'style-book', 'Removing active frame chooses a valid fallback' );
+check( count( $removed['frames'] ) === 2 && $removed['active'] === $initial['active'], 'Removing active frame chooses a valid fallback' );
 check( WPigma\apply_canvas_changes( $board, $changes ) instanceof WP_Error, 'Duplicate frame rejected' );
 check( WPigma\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'id' => 'different' ) ) ) ) instanceof WP_Error, 'Frame identity is immutable' );
 check( WPigma\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'missing', 'frame' => array( 'width' => 400 ) ) ) ) instanceof WP_Error, 'Unknown frame rejected' );
