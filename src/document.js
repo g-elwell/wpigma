@@ -167,3 +167,21 @@ export function writeTokenList( current, next ) {
 	}
 	return Object.keys( result ).length ? result : undefined;
 }
+
+/* Display effective structured values without copying inherited entries
+ * into the editable document. Arrays and native references are atomic. */
+export function fieldValue( own, effective, inherited ) {
+	const resolved = effective ?? inherited;
+	if ( own === undefined ) {
+		return resolved;
+	}
+	if (
+		isObject( own ) &&
+		isObject( resolved ) &&
+		! own.ref &&
+		! resolved.ref
+	) {
+		return { ...resolved, ...own };
+	}
+	return own;
+}

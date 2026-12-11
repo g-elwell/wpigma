@@ -27,6 +27,7 @@ import {
 import {
 	isObject,
 	readPath,
+	fieldValue,
 	updatePreset,
 	removePreset,
 	tokenRows,
@@ -191,8 +192,7 @@ function Field( {
 } ) {
 	const own = readPath( document, path );
 	const inherited = readPath( base, path );
-	const value =
-		own === undefined ? ( readPath( effective, path ) ?? inherited ) : own;
+	const value = fieldValue( own, readPath( effective, path ), inherited );
 	const group =
 		path[ path.length - 2 ] === path[ 0 ] ||
 		[ 'blocks', 'elements' ].includes( path[ path.length - 3 ] )

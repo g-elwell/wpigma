@@ -316,3 +316,17 @@ test( 'shadow layers retain commas inside CSS functions and apply together', asy
 	await shadow.getByRole( 'button', { name: 'Apply value' } ).click();
 	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( '0 2px 4px rgba(0, 0, 0, 0.2), 0 4px 12px #0003' );
 } );
+
+test( 'reopening a simple shadow preserves its existing dimensions and colour', async ( { page } ) => {
+	await page.setViewportSize( { width: 1000, height: 1200 } );
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );
+	const shadow = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Shadow', exact: true } ) } );
+	await shadow.getByRole( 'button', { name: 'Custom value…' } ).click();
+	await shadow.getByRole( 'textbox', { name: 'Shadow', exact: true } ).fill( '3px 7px 20px #123456' );
+	await shadow.getByRole( 'button', { name: 'Edit shadow layers…' } ).click();
+	await shadow.getByRole( 'button', { name: 'Visual editor' } ).click();
+	await expect( shadow.getByRole( 'slider', { name: 'Horizontal offset' } ) ).toHaveValue( '3' );
+	await expect( shadow.getByRole( 'slider', { name: 'Vertical offset' } ) ).toHaveValue( '7' );
+	await expect( shadow.getByRole( 'slider', { name: 'Blur' } ) ).toHaveValue( '20' );
+	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( 'none' );
+} );
