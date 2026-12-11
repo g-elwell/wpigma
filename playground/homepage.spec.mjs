@@ -1,14 +1,29 @@
 import { test, expect } from '@playwright/test';
 
-test( 'published Playground homepage frame contains the native page template', async ( { page }, testInfo ) => {
+test( 'Playground homepage frame contains the native page template', async ( { page }, testInfo ) => {
 	const ref = process.env.PLAYGROUND_BUILD_REF;
-	if ( ! /^[a-f0-9]{40}$/.test( ref || '' ) ) {
-		throw new Error( 'Set PLAYGROUND_BUILD_REF to the published playground-build commit SHA.' );
+	const candidate = process.env.PLAYGROUND_CANDIDATE_BUNDLE;
+	let bundle;
+	if ( candidate ) {
+		// Serve the exact CI-built bundle to Playground without publishing an
+		// unmerged branch or relying on a mutable public preview URL.
+		bundle = 'https://wpigma-candidate.invalid/playground.zip';
+		await page.context().route( bundle, ( route ) =>
+			route.fulfill( {
+				path: candidate,
+				contentType: 'application/zip',
+				headers: { 'access-control-allow-origin': '*' },
+			} )
+		);
+	} else {
+		if ( ! /^[a-f0-9]{40}$/.test( ref || '' ) ) {
+			throw new Error( 'Set PLAYGROUND_BUILD_REF or PLAYGROUND_CANDIDATE_BUNDLE.' );
+		}
+		bundle = `https://raw.githubusercontent.com/g-elwell/wpigma/${ ref }/playground.zip`;
 	}
-	const bundle = `https://raw.githubusercontent.com/g-elwell/wpigma/${ ref }/playground.zip`;
 	const url = `https://playground.wordpress.net/?blueprint-url=${ encodeURIComponent( bundle ) }`;
 	page.on( 'pageerror', ( error ) => console.log( 'Browser error:', error.message ) );
-	console.log( 'Testing published bundle:', bundle );
+	console.log( 'Testing bundle:', candidate || bundle );
 	await page.goto( url, { waitUntil: 'domcontentloaded' } );
 
 	// Playground serves WordPress inside a separate, service-worker-backed frame.
@@ -27,6 +42,7 @@ test( 'published Playground homepage frame contains the native page template', a
 	const card = admin.locator( '.wpigma-preview-card' ).filter( {
 		has: admin.locator( '.wpigma-frame-name', { hasText: /^Homepage$/ } ),
 	} );
+	console.log( 'Loaded frames:', await admin.locator( '.wpigma-frame-name' ).allTextContents() );
 	await expect( card ).toHaveCount( 1 );
 	const iframe = card.locator( 'iframe[title="Front-end preview"]' );
 	await expect( iframe ).toBeVisible();
