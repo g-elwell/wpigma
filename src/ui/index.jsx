@@ -13,8 +13,8 @@ import {
 	ColorIndicator,
 	CustomSelectControl,
 } from '@wordpress/components';
-import { useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { useId, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	NativeNumber,
 	PositionField,
@@ -581,8 +581,8 @@ export function DesignSystemNavigation( { selection, onSelect } ) {
 	);
 }
 
-/* Shared two-action hierarchy row. The disclosure and selection are separate
- * native buttons: expanding a frame never changes the selected style target. */
+/* A disclosure list, not an ARIA tree: selection and expansion are separate
+ * native buttons. Each disclosure controls its own nested list. */
 export function LayerRow( {
 	active,
 	expanded,
@@ -591,57 +591,79 @@ export function LayerRow( {
 	name,
 	icon = 'block',
 	kind = 'block',
-	activePreview = false,
 	containsSelection = false,
+	children,
 } ) {
+	const id = useId();
+	const listId = id + '-layers';
+	const descriptionId = id + '-selection';
 	const isFrame = kind === 'frame';
 	const collapseLabel = isFrame
-		? __( 'Collapse frame', 'wpigma' )
-		: __( 'Collapse block', 'wpigma' );
+		? /* translators: %s: frame name. */
+		  __( 'Collapse frame: %s', 'wpigma' )
+		: /* translators: %s: block name. */
+		  __( 'Collapse block: %s', 'wpigma' );
 	const expandLabel = isFrame
-		? __( 'Expand frame', 'wpigma' )
-		: __( 'Expand block', 'wpigma' );
+		? /* translators: %s: frame name. */
+		  __( 'Expand frame: %s', 'wpigma' )
+		: /* translators: %s: block name. */
+		  __( 'Expand block: %s', 'wpigma' );
 	return (
-		<div
-			className={
-				'wpigma-layer-row' +
-				( active ? ' is-active' : '' ) +
-				( containsSelection ? ' contains-selection' : '' ) +
-				( activePreview ? ' is-active-preview' : '' )
-			}
-		>
-			{ onToggle ? (
-				<Button
-					className="wpigma-layer-toggle"
-					label={ expanded ? collapseLabel : expandLabel }
-					aria-expanded={ expanded }
-					onClick={ onToggle }
-				>
-					<ChromeIcon
-						name={ expanded ? 'chevronDown' : 'chevronRight' }
-					/>
-				</Button>
-			) : (
-				<span className="wpigma-layer-indent" aria-hidden="true" />
-			) }
-			<Button
-				className="wpigma-layer-name"
-				aria-pressed={ !! active }
-				onClick={ onSelect }
-				title={ name }
+		<li className={ isFrame ? 'wpigma-frame-layer' : undefined }>
+			<div
+				className={
+					'wpigma-layer-row' +
+					( active ? ' is-active' : '' ) +
+					( containsSelection ? ' contains-selection' : '' )
+				}
 			>
-				<ChromeIcon name={ icon } />
-				<span className="wpigma-layer-label">{ name }</span>
-			</Button>
-			{ activePreview && (
-				<span
-					className="wpigma-active-preview-marker"
-					role="img"
-					aria-label={ __( 'Active preview', 'wpigma' ) }
-					title={ __( 'Active preview', 'wpigma' ) }
-				/>
+				{ onToggle ? (
+					<Button
+						className="wpigma-layer-toggle"
+						label={ sprintf(
+							expanded ? collapseLabel : expandLabel,
+							name
+						) }
+						aria-expanded={ !! expanded }
+						aria-controls={ listId }
+						onClick={ onToggle }
+					>
+						<ChromeIcon
+							name={ expanded ? 'chevronDown' : 'chevronRight' }
+						/>
+					</Button>
+				) : (
+					<span className="wpigma-layer-indent" aria-hidden="true" />
+				) }
+				<Button
+					className="wpigma-layer-name"
+					aria-pressed={ !! active }
+					aria-describedby={
+						containsSelection ? descriptionId : undefined
+					}
+					onClick={ onSelect }
+					title={ name }
+				>
+					<ChromeIcon name={ icon } />
+					<span className="wpigma-layer-label">{ name }</span>
+				</Button>
+				{ containsSelection && (
+					<span id={ descriptionId } hidden>
+						{ __( 'Contains the selected element', 'wpigma' ) }
+					</span>
+				) }
+			</div>
+			{ onToggle && (
+				<ul
+					id={ listId }
+					className="wpigma-layer-tree"
+					role="list"
+					hidden={ ! expanded }
+				>
+					{ expanded && children }
+				</ul>
 			) }
-		</div>
+		</li>
 	);
 }
 
