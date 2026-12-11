@@ -12,16 +12,16 @@ Pigment exposes and extends native WordPress design capabilities without replaci
 
 The demo installs Pigment on WordPress 7.1 with PHP 8.3 and Twenty Twenty-Five, creates sample pages and posts, signs you in and opens Appearance → Pigment. Changes are made to a disposable site, not your live WordPress installation.
 
-The `playground-build` branch initially contains the offline v0.2 development preview. The `Publish Playground preview` workflow rebuilds it using WordPress Scripts after successful smoke tests on pushes to `main`. A failed build leaves the last available preview intact. Check `BUILD.txt` in that branch for its provenance. The source repository must be public for this unauthenticated launch link; private repositories can use the local Playground CLI instead. The separate CI workflow performs additional standards checks.
+The `playground-build` branch initially contains the offline v0.2 development preview. The `Validate and build` workflow builds the plugin once after successful smoke tests on pushes to `main`, then publishes the Playground bundle from the same ZIP artifact. A failed build leaves the last available preview intact. Check `BUILD.txt` in that branch for its provenance. The source repository must be public for this unauthenticated launch link; private repositories can use the local Playground CLI instead. The workflow also performs additional standards checks; those checks do not block the existing preview publication gate.
 
 To run the same bundle locally (including for private development):
 
 ```sh
-npm install
-npm run build
-npm run plugin-zip
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm run plugin-zip
 python3 playground/build-bundle.py wpigma.zip /tmp/wpigma-playground.zip
-npx @wp-playground/cli --blueprint=/tmp/wpigma-playground.zip server
+pnpm dlx @wp-playground/cli --blueprint=/tmp/wpigma-playground.zip server
 ```
 
 The Playground setup has not yet been run against WordPress; see `docs/VALIDATION.md` for the release gate.
@@ -33,20 +33,20 @@ On a disposable WordPress 7.1+ installation with PHP 8.0+ and an active block th
 ## Development
 
 ```sh
-npm install
-npm run build
-npm run env:start
+pnpm install --frozen-lockfile
+pnpm run build
+pnpm run env:start
 ```
 
-WordPress Scripts is the canonical JavaScript build system; its default dependency extraction and generated asset manifest are used. Node 22+ is required. No Composer runtime autoloader is needed. `composer install` installs PHP coding-standard tooling. No dependency lockfile could be generated in the offline build environment; commit one after the first successful network-enabled dependency installation.
+WordPress Scripts is the canonical JavaScript build system; its default dependency extraction and generated asset manifest are used. Node 22+ is required. No Composer runtime autoloader is needed. `composer install` installs PHP coding-standard tooling. Use the pinned pnpm version declared in package.json (enable Corepack with `corepack enable` or install that version of pnpm). Commit lockfile changes whenever dependencies change.
 
 ```sh
-npm run test:unit
+pnpm run test:unit
 php tests/php-smoke.php
-npm run lint:js
-npm run lint:css
+pnpm run lint:js
+pnpm run lint:css
 composer lint
-npm run plugin-zip
+pnpm run plugin-zip
 ```
 
 For a clean local installation, `wp-env` provides the WordPress runtime. Use an active block theme; the plugin does not manage classic themes. See `docs/VALIDATION.md` for the integration gate.
@@ -78,4 +78,4 @@ GPL v2 or later; see LICENSE.txt. Derived from the source snapshot supplied by i
 
 ## Interface design system
 
-See [DESIGN.md](DESIGN.md) and [design review tooling](docs/design/README.md). Run `npm run design:dev` to inspect production components, theme-token inspector fixtures and representative layouts. The mobile review gallery is at /review/. CI builds the static Storybook and captures browser screenshots; Vercel configuration supports branch preview deployments. Storybook is development-only and is not part of the WordPress plugin ZIP.
+See [DESIGN.md](DESIGN.md) and [design review tooling](docs/design/README.md). Run `pnpm run design:dev` to inspect production components, theme-token inspector fixtures and representative layouts. The mobile review gallery is at /review/. CI builds the static Storybook and captures browser screenshots; Vercel configuration supports branch preview deployments. Storybook is development-only and is not part of the WordPress plugin ZIP.

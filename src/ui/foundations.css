@@ -1,7 +1,8 @@
-/* Pigment: application chrome only. Never derive these values from the edited theme.
-   The body scope also serves native WordPress dialog/popover portals. */
+/* Pigment application chrome, independent of the edited theme.
+ * The body scope also serves native WordPress dialog and popover portals.
+ */
 #wpigma-root,
- body:has(#wpigma-root) {
+body:has(#wpigma-root) {
 	--wpigma-ink: #101014;
 	--wpigma-muted: #5b5f6b;
 	--wpigma-border: #d8dbe3;
@@ -28,7 +29,7 @@
 	--wpigma-warning: #6a5a29;
 	--wpigma-warning-surface: #fbf5df;
 	--wpigma-danger: #a4262c;
-	--wpigma-font: Switzer, -apple-system, blinkmacsystemfont, "Segoe UI", sans-serif;
+	--wpigma-font: switzer, -apple-system, blinkmacsystemfont, "Segoe UI", sans-serif;
 	--wpigma-text-small: 12px;
 	--wpigma-text: 13px;
 	--wpigma-text-heading: 14px;
@@ -55,7 +56,7 @@
 }
 
 #wpigma-root,
- body.wpigma-fullscreen {
+body.wpigma-fullscreen {
 	--wp-admin-theme-color: var(--wpigma-accent);
 	--wp-admin-theme-color-darker-10: var(--wpigma-accent-hover);
 	--wp-admin-theme-color-darker-20: var(--wpigma-accent-active);

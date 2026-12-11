@@ -2,22 +2,70 @@ name: Design system review
 on:
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'design/**'
+      - '.storybook/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - 'vercel.json'
+      - '.github/workflows/design.yml'
   pull_request:
+    paths:
+      - 'src/**'
+      - 'design/**'
+      - '.storybook/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - 'vercel.json'
+      - '.github/workflows/design.yml'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: design-review-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   review:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
-      - run: npm run design:build
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run design:test
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "dir=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: pnpm-cache
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: ${{ runner.os }}-${{ runner.arch }}-pnpm10-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-pnpm10-
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache/save@v4
+        if: steps.pnpm-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: ${{ steps.pnpm-cache.outputs.cache-primary-key }}
+      - run: pnpm run design:build
+      - uses: actions/cache/restore@v4
+        id: browser-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - uses: actions/cache/save@v4
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.browser-cache.outputs.cache-primary-key }}
+      - run: pnpm run design:test
       - uses: actions/upload-artifact@v4
         if: always()
         with:

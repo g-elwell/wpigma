@@ -340,7 +340,9 @@
 	}
 }
 
-/* The design surface is a DOM board: viewport dimensions stay independent of zoom. */
+/* The design surface is a DOM board: viewport dimensions stay independent
+ * of zoom.
+ */
 body.wpigma-fullscreen #adminmenumain,
 body.wpigma-fullscreen #wpadminbar,
 body.wpigma-fullscreen #wpfooter {

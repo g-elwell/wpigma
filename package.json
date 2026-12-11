@@ -12,7 +12,7 @@
     "build": "wp-scripts build",
     "format": "wp-scripts format",
     "lint:js": "wp-scripts lint-js src",
-    "lint:css": "wp-scripts lint-style src",
+    "lint:css": "wp-scripts lint-style \"src/**/*.css\"",
     "test:unit": "node --test tests/*.test.cjs",
     "plugin-zip": "wp-scripts plugin-zip",
     "env:start": "wp-env start",
@@ -52,5 +52,6 @@
     "build",
     "LICENSE.txt",
     "readme.txt"
-  ]
+  ],
+  "packageManager": "pnpm@10.28.2"
 }

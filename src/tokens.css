@@ -1,4 +1,6 @@
-/* Visual token browser: the same selectable tile pattern for every preset family. */
+/* Visual token browser: the same selectable tile pattern for every preset
+ * family.
+ */
 .wpigma-token-grid {
 	grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
 }

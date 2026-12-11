@@ -8,3 +8,5 @@ build/
 storybook-static/
 design-results/
 playwright-report/
+
+/wpigma.zip

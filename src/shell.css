@@ -1,4 +1,4 @@
-/* Canvas-first shell. Native controls and preview viewports remain unchanged. */
+/* Canvas-first shell. Native controls and preview viewports stay unchanged. */
 .wpigma-app {
 	min-width: 0;
 }
@@ -485,7 +485,9 @@
 	}
 }
 
-/* Design system precedes the preview hierarchy. Frame controls live on the canvas. */
+/* Design system precedes the preview hierarchy. Frame controls live on the
+ * canvas.
+ */
 .wpigma-design-system {
 	border-bottom: 1px solid var(--wpigma-border);
 }
