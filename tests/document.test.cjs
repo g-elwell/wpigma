@@ -81,6 +81,18 @@ test( 'structured field display retains inherited siblings without writing them'
 	assert.equal( fieldValue( '0px', effective ), '0px' );
 } );
 
+test( 'native box control writes only changed sides and preserves scalar siblings', async () => {
+	const { boxOverride, boxValues } = await modulePromise;
+	const sides = [ 'top', 'right', 'bottom', 'left' ];
+	const effective = { top: '8px', right: '16px', bottom: '8px', left: '16px' };
+	assert.deepEqual( boxOverride( undefined, effective, { ...effective, top: '12px' }, sides ), { top: '12px' } );
+	assert.deepEqual( boxOverride( undefined, '8px', { ...boxValues( '8px', sides ), top: '12px' }, sides ), { top: '12px', right: '8px', bottom: '8px', left: '8px' } );
+	assert.deepEqual( boxOverride( { top: '8px' }, effective, { ...effective, top: undefined }, sides ), undefined );
+	assert.equal( boxOverride( undefined, '8px', boxValues( '16px', sides ), sides ), '16px' );
+	assert.equal( boxOverride( undefined, effective, effective, sides ), undefined );
+} );
+
+
 test( 'local agent changes use the existing document operations and reject ambiguous paths', async () => {
 	const { applyLocalStyleChanges } = await modulePromise;
 	const original = doc();

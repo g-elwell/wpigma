@@ -186,6 +186,49 @@ export function fieldValue( own, effective, inherited ) {
 	return own;
 }
 
+/* Normalize a native scalar or side map for display only. */
+export function boxValues( value, keys ) {
+	return Object.fromEntries(
+		keys.map( ( key ) => [ key, isObject( value ) ? value[ key ] : value ] )
+	);
+}
+
+/* Native controls emit all displayed sides. Write only changed sides,
+ * retaining inherited siblings unless expanding an existing scalar. */
+export function boxOverride( own, value, next, keys, forceObject = false ) {
+	const initial = boxValues( value, keys );
+	const changed = keys.filter( ( key ) => next[ key ] !== initial[ key ] );
+	if ( ! changed.length ) {
+		return own;
+	}
+	if (
+		! forceObject &&
+		! isObject( own ) &&
+		! isObject( value ) &&
+		keys.every( ( key ) => next[ key ] === next[ keys[ 0 ] ] )
+	) {
+		return next[ keys[ 0 ] ];
+	}
+	let result = {};
+	if ( isObject( own ) ) {
+		result = { ...own };
+	} else if (
+		own !== undefined ||
+		( value !== undefined && ! isObject( value ) )
+	) {
+		result = boxValues( own ?? value, keys );
+	}
+	for ( const key of changed ) {
+		if ( next[ key ] === undefined ) {
+			delete result[ key ];
+		} else {
+			result[ key ] = next[ key ];
+		}
+	}
+	return Object.keys( result ).length ? result : undefined;
+}
+
+
 /**
  * Apply an agent's batch to the current unsaved user layer using the editor's
  * immutable operations. Reject ambiguous paths instead of replacing parents.

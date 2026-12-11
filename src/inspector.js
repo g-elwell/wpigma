@@ -7,10 +7,12 @@ import {
 	Notice,
 	Popover,
 	Modal,
+	SearchControl,
 } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import './tokens.css';
+import { NativeBorderField, supportsNativeBorder } from './ui/native';
 import {
 	PropertyRow,
 	ChromeIcon,
@@ -206,7 +208,7 @@ function Field( {
 			[ 'top', 'right', 'bottom', 'left' ].includes( name ) );
 	const value = structured
 		? fieldValue( own, resolved, inherited )
-		: own ?? resolved;
+		: ( own ?? resolved );
 	const isColor = definition?.kind === 'colour';
 	const selectedTokens = presets[ definition?.preset ] || [];
 	const units =
@@ -238,43 +240,55 @@ function Field( {
 		! value?.ref &&
 		( value === undefined || isObject( value ) )
 	) {
-		control = (
-			<div className="wpigma-value-field">
-				<ColourField
-					label={ __( 'Colour', 'wpigma' ) }
-					value={ value?.color }
-					tokens={ presets.color || [] }
-					onChange={ ( next ) =>
-						setValue( { ...( own || {} ), color: next } )
-					}
+		if ( supportsNativeBorder( value, presets.color ) ) {
+			control = (
+				<NativeBorderField
+					key={ JSON.stringify( value ) }
+					label={ nameLabel }
+					value={ value }
+					own={ own }
+					onChange={ setValue }
 				/>
-				<ValueField
-					label={ __( 'Width', 'wpigma' ) }
-					definition={ fieldDefinition(
-						'styles',
-						'border',
-						'width'
-					) }
-					value={ value?.width }
-					units={ units }
-					onChange={ ( next ) =>
-						setValue( { ...( own || {} ), width: next } )
-					}
-				/>
-				<ValueField
-					label={ __( 'Style', 'wpigma' ) }
-					definition={ fieldDefinition(
-						'styles',
-						'border',
-						'style'
-					) }
-					value={ value?.style }
-					onChange={ ( next ) =>
-						setValue( { ...( own || {} ), style: next } )
-					}
-				/>
-			</div>
-		);
+			);
+		} else {
+			control = (
+				<div className="wpigma-value-field">
+					<ColourField
+						label={ __( 'Colour', 'wpigma' ) }
+						value={ value?.color }
+						tokens={ presets.color || [] }
+						onChange={ ( next ) =>
+							setValue( { ...( own || {} ), color: next } )
+						}
+					/>
+					<ValueField
+						label={ __( 'Width', 'wpigma' ) }
+						definition={ fieldDefinition(
+							'styles',
+							'border',
+							'width'
+						) }
+						value={ value?.width }
+						units={ units }
+						onChange={ ( next ) =>
+							setValue( { ...( own || {} ), width: next } )
+						}
+					/>
+					<ValueField
+						label={ __( 'Style', 'wpigma' ) }
+						definition={ fieldDefinition(
+							'styles',
+							'border',
+							'style'
+						) }
+						value={ value?.style }
+						onChange={ ( next ) =>
+							setValue( { ...( own || {} ), style: next } )
+						}
+					/>
+				</div>
+			);
+		}
 	} else if (
 		[ 'fluid', 'scale', 'setting-choice' ].includes( definition?.kind )
 	) {
@@ -317,9 +331,13 @@ function Field( {
 		);
 	} else if ( definition?.kind === 'units' ) {
 		control = <UnitsField value={ value } onChange={ setValue } />;
-	} else if ( definition?.kind === 'duotone' ) {
+	} else if (
+		definition?.kind === 'duotone' &&
+		( value === undefined || Array.isArray( value ) )
+	) {
 		control = (
 			<DuotoneField
+				colours={ presets.color || [] }
 				label={ nameLabel }
 				value={ value }
 				tokens={ selectedTokens }
@@ -806,6 +824,13 @@ export default function Inspector( {
 	onChange,
 	schema,
 } ) {
+	const [ search, setSearch ] = useState( '' );
+	const query = search.trim().toLowerCase();
+	const matches = ( group, name ) =>
+		! query ||
+		( label( group ) + ' ' + label( name ) )
+			.toLowerCase()
+			.includes( query );
 	const presets = Object.fromEntries(
 		Object.entries( PRESET_FIELDS ).map( ( [ type, metadata ] ) => {
 			const root = [ 'settings', ...metadata.path ];
@@ -892,25 +917,46 @@ export default function Inspector( {
 	const groups = Object.entries( definitions ).filter(
 		( [ group, fields ] ) =>
 			isObject( fields ) &&
-			! [ 'blocks', 'elements', 'variations' ].includes( group )
+			! [ 'blocks', 'elements', 'variations' ].includes( group ) &&
+			Object.entries( fields ).some(
+				( [ name, marker ] ) =>
+					( ! target.length || marker !== 'top' ) &&
+					matches( group, name )
+			)
 	);
 	const leaves = Object.entries( definitions ).filter(
 		( [ group, fields ] ) =>
 			! isObject( fields ) &&
-			! [ 'blocks', 'elements', 'variations' ].includes( group )
+			! [ 'blocks', 'elements', 'variations' ].includes( group ) &&
+			matches( '', group )
 	);
 	return (
 		<>
+			<div className="wpigma-property-search">
+				<SearchControl
+					label={ __( 'Search properties', 'wpigma' ) }
+					value={ search }
+					onChange={ setSearch }
+					__nextHasNoMarginBottom
+				/>
+			</div>
+			{ query && ! groups.length && ! leaves.length && (
+				<p className="wpigma-muted wpigma-property-search">
+					{ __( 'No matching properties.', 'wpigma' ) }
+				</p>
+			) }
 			{ groups.map( ( [ group, fields ], index ) => (
 				<PanelBody
 					title={ label( group ) }
 					key={ group }
+					opened={ query ? true : undefined }
 					initialOpen={ index < 2 }
 				>
 					{ Object.entries( fields )
 						.filter(
-							( [ , marker ] ) =>
-								! target.length || marker !== 'top'
+							( [ name, marker ] ) =>
+								( ! target.length || marker !== 'top' ) &&
+								matches( group, name )
 						)
 						.map( ( [ name, marker ] ) => (
 							<Field
@@ -930,6 +976,7 @@ export default function Inspector( {
 			{ leaves.length > 0 && (
 				<PanelBody
 					title={ __( 'Additional properties', 'wpigma' ) }
+					opened={ query ? true : undefined }
 					initialOpen={ false }
 				>
 					{ leaves

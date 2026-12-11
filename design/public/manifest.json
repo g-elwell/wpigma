@@ -33,6 +33,13 @@
     "height": 1400
   },
   {
+    "id": "foundations-interface-tokens--native-suite",
+    "title": "Native component adapters",
+    "description": "WordPress box, radius, duotone, font and searchable content controls.",
+    "width": 720,
+    "height": 1200
+  },
+  {
     "id": "patterns-workspace--navigation-panel",
     "title": "Navigation",
     "width": 380,
