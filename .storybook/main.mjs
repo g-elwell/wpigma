@@ -6,6 +6,7 @@ export default {
 	framework: { name: '@storybook/react-vite', options: { reactDocgen: false } },
 	staticDirs: [ { from: '../design/public', to: '/review' } ],
 	async viteFinal( config ) {
+		config.base = './';
 		// WordPress Scripts handles JSX in production, including .js files.
 		// Apply one automatic React runtime to every first-party preview module,
 		// including the shared decorator and stories, before Vite's JSX transform.

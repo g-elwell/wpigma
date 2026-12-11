@@ -56,6 +56,10 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 
 - Client abilities must use the native WordPress script-module registry and existing wpigma/design, wpigma/canvas and wpigma/selection stores. Contextual writes must be explicit, reject stale or busy editor context, and reuse existing undo; never implicitly save or publish. Keep persisted server operations separate.
 
+- Every shared UI component and meaningful supported variant must be independently inspectable in Storybook, under Foundations, Primitives, Property fields, Compositions or Workspace. Provide controlled args where meaningful, representative narrow inspector widths, native and fallback cases, preset and custom values, and source/reset states. Keep production components shared; register every story in the review manifest and maintain interaction coverage. Do not mark new shared UI complete without catalogue coverage.
+
+- Publish Storybook from the existing successful main-branch design review build using GitHub Pages. Do not introduce duplicate build/install jobs, external deployment credentials or publishing permissions on pull requests. Keep static assets and review links relative for the repository subpath.
+
 ## CI and merge discipline
 
 - Never merge a pull request while required checks are pending, failed or cancelled, including when the user requests a merge. Validate the current PR head and check for changes since validation; do not bypass failures by publishing a preview or rerunning unrelated jobs.
