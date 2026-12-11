@@ -18,7 +18,15 @@ import { boxOverride, boxValues } from '../document';
 
 export function NativeNumber( { label, value, units, onChange, dimension } ) {
 	if ( ! dimension ) {
-		return <NumberControl label={ label } value={ value } step={ 1 } onChange={ onChange } __next40pxDefaultSize />;
+		return (
+			<NumberControl
+				label={ label }
+				value={ value }
+				step={ 1 }
+				onChange={ onChange }
+				__next40pxDefaultSize
+			/>
+		);
 	}
 	return (
 		<UnitControl
@@ -49,7 +57,8 @@ const positionMap = {
 	'right bottom': 'bottom right',
 };
 export function PositionField( { label, value, onChange } ) {
-	const normalized = positionMap[ value ] ||
+	const normalized =
+		positionMap[ value ] ||
 		( value === 'center' ? 'center center' : undefined );
 	return (
 		<div className="wpigma-native-position">
@@ -92,10 +101,17 @@ export function FontPresetField( { slug, tokens, onChange } ) {
 	);
 }
 
-export function SearchSelect( { label, value, options, onChange, allowReset = false } ) {
+export function SearchSelect( {
+	label,
+	value,
+	options,
+	onChange,
+	allowReset = false,
+} ) {
 	const [ query, setQuery ] = useState( '' );
 	const filtered = options.filter(
-		( option ) => option.value === value ||
+		( option ) =>
+			option.value === value ||
 			option.label.toLowerCase().includes( query.toLowerCase() )
 	);
 	if ( value && ! options.some( ( option ) => option.value === value ) ) {
@@ -130,12 +146,22 @@ export function supportsNativeBox( value, definition, tokens = [], units ) {
 	}
 	const radius = definition.kind === 'radius';
 	const keys = radius ? corners : sides;
-	if ( radius && ( typeof BorderRadiusControl === 'undefined' || tokens.length ||
-		( Array.isArray( units ) && units.some( ( unit ) => ! [ 'px', 'em', 'rem' ].includes( unit ) ) ) ) ) {
+	if (
+		radius &&
+		( typeof BorderRadiusControl === 'undefined' ||
+			tokens.length ||
+			( Array.isArray( units ) &&
+				units.some(
+					( unit ) => ! [ 'px', 'em', 'rem' ].includes( unit )
+				) ) )
+	) {
 		return false;
 	}
-	if ( value && typeof value === 'object' &&
-		Object.keys( value ).some( ( key ) => ! keys.includes( key ) ) ) {
+	if (
+		value &&
+		typeof value === 'object' &&
+		Object.keys( value ).some( ( key ) => ! keys.includes( key ) )
+	) {
 		return false;
 	}
 	return Object.values( boxValues( value, keys ) ).every( ( item ) => {
@@ -149,30 +175,51 @@ export function supportsNativeBox( value, definition, tokens = [], units ) {
 		if ( radius ) {
 			return /^(?:\d*\.?\d+(?:px|em|rem)|0)$/.test( literal );
 		}
-		return simpleLength.test( literal ) ||
-			tokens.some( ( token ) => literal === 'var:preset|spacing|' + token.slug );
+		return (
+			simpleLength.test( literal ) ||
+			tokens.some(
+				( token ) => literal === 'var:preset|spacing|' + token.slug
+			)
+		);
 	} );
 }
 
-export function NativeBoxField( { label, value, own, definition, tokens = [], units, onChange } ) {
+export function NativeBoxField( {
+	label,
+	value,
+	own,
+	definition,
+	tokens = [],
+	units,
+	onChange,
+} ) {
 	const radius = definition.kind === 'radius';
 	const keys = radius ? corners : sides;
 	const initial = boxValues( value, keys );
 	const [ draft, setDraft ] = useState( initial );
 	const changed = keys.some( ( key ) => draft[ key ] !== initial[ key ] );
-	const presetProps = tokens.length ? {
-		presets: tokens.map( ( token ) => ( {
-			name: token.name || token.slug,
-			slug: token.slug,
-			value: token.size,
-		} ) ),
-		presetKey: 'spacing',
-	} : {};
-	const unitOptions = units?.map( ( unit ) => ( { label: unit, value: unit } ) );
+	const presetProps = tokens.length
+		? {
+				presets: tokens.map( ( token ) => ( {
+					name: token.name || token.slug,
+					slug: token.slug,
+					value: token.size,
+				} ) ),
+				presetKey: 'spacing',
+			}
+		: {};
+	const unitOptions = units?.map( ( unit ) => ( {
+		label: unit,
+		value: unit,
+	} ) );
 	return (
 		<div className="wpigma-native-box wpigma-value-field">
 			{ radius ? (
-				<BorderRadiusControl values={ draft } presets={ {} } onChange={ setDraft } />
+				<BorderRadiusControl
+					values={ draft }
+					presets={ {} }
+					onChange={ setDraft }
+				/>
 			) : (
 				<BoxControl
 					label={ label }
@@ -180,7 +227,9 @@ export function NativeBoxField( { label, value, own, definition, tokens = [], un
 					onChange={ setDraft }
 					allowReset={ false }
 					units={ unitOptions }
-					inputProps={ { min: definition.css === 'margin' ? -Infinity : 0 } }
+					inputProps={ {
+						min: definition.css === 'margin' ? -Infinity : 0,
+					} }
 					__next40pxDefaultSize
 					{ ...presetProps }
 				/>
@@ -188,7 +237,17 @@ export function NativeBoxField( { label, value, own, definition, tokens = [], un
 			<Button
 				variant="primary"
 				disabled={ ! changed }
-				onClick={ () => onChange( boxOverride( own, value, draft, keys, definition.css === 'padding' ) ) }
+				onClick={ () =>
+					onChange(
+						boxOverride(
+							own,
+							value,
+							draft,
+							keys,
+							definition.css === 'padding'
+						)
+					)
+				}
 			>
 				{ __( 'Apply value', 'wpigma' ) }
 			</Button>
@@ -196,8 +255,16 @@ export function NativeBoxField( { label, value, own, definition, tokens = [], un
 	);
 }
 
-export function NativeDuotoneField( { label, value, tokens = [], colours = [], onChange } ) {
-	const [ draft, setDraft ] = useState( Array.isArray( value ) ? value : undefined );
+export function NativeDuotoneField( {
+	label,
+	value,
+	tokens = [],
+	colours = [],
+	onChange,
+} ) {
+	const [ draft, setDraft ] = useState(
+		Array.isArray( value ) ? value : undefined
+	);
 	return (
 		<div className="wpigma-value-field">
 			<DuotonePicker
@@ -211,7 +278,10 @@ export function NativeDuotoneField( { label, value, tokens = [], colours = [], o
 			/>
 			<Button
 				variant="primary"
-				disabled={ ! Array.isArray( draft ) || JSON.stringify( draft ) === JSON.stringify( value ) }
+				disabled={
+					! Array.isArray( draft ) ||
+					JSON.stringify( draft ) === JSON.stringify( value )
+				}
 				onClick={ () => onChange( draft ) }
 			>
 				{ __( 'Apply colours', 'wpigma' ) }

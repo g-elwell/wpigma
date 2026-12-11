@@ -14,7 +14,14 @@ import {
 } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { NativeNumber, PositionField, FontPresetField, NativeBoxField, supportsNativeBox, NativeDuotoneField } from './native';
+import {
+	NativeNumber,
+	PositionField,
+	FontPresetField,
+	NativeBoxField,
+	supportsNativeBox,
+	NativeDuotoneField,
+} from './native';
 export { SearchSelect } from './native';
 
 const paths = {
@@ -1140,7 +1147,9 @@ function ShadowBuilder( { text, onChange, initial: shadow } ) {
 								spread: __( 'Spread', 'wpigma' ),
 							}[ key ]
 						}
-						min={ key === 'blur' ? 0 : Math.min( -40, shadow[ key ] ) }
+						min={
+							key === 'blur' ? 0 : Math.min( -40, shadow[ key ] )
+						}
 						max={ Math.max( 80, shadow[ key ] ) }
 						value={ shadow[ key ] }
 						onChange={ ( next ) => update( key, next ) }
@@ -1182,9 +1191,11 @@ function splitShadowLayers( value ) {
 
 /* Recognise the simple px subset only; do not guess at CSS expressions. */
 function simpleShadowValue( value, text ) {
-	const parts = value.trim().match(
-		/^(inset\s+)?(-?\d*\.?\d+px|0)\s+(-?\d*\.?\d+px|0)(?:\s+(-?\d*\.?\d+px|0))?(?:\s+(-?\d*\.?\d+px|0))?\s+(.+?)(\s+inset)?$/
-	);
+	const parts = value
+		.trim()
+		.match(
+			/^(inset\s+)?(-?\d*\.?\d+px|0)\s+(-?\d*\.?\d+px|0)(?:\s+(-?\d*\.?\d+px|0))?(?:\s+(-?\d*\.?\d+px|0))?\s+(.+?)(\s+inset)?$/
+		);
 	if ( ! parts ) {
 		return null;
 	}
@@ -1235,7 +1246,7 @@ function ShadowLayers( { value, text, onChange } ) {
 						<Button
 							variant="tertiary"
 							aria-expanded={ editing === index }
-								disabled={ ! simpleShadowValue( layer, text ) }
+							disabled={ ! simpleShadowValue( layer, text ) }
 							onClick={ () =>
 								setEditing( editing === index ? -1 : index )
 							}
@@ -1432,7 +1443,13 @@ function CustomValue( {
 
 function VisualChoices( { definition, value, onChange, label } ) {
 	if ( definition.css === 'background-position' ) {
-		return <PositionField label={ label } value={ value } onChange={ onChange } />;
+		return (
+			<PositionField
+				label={ label }
+				value={ value }
+				onChange={ onChange }
+			/>
+		);
 	}
 	if ( definition.css !== 'text-align' ) {
 		return null;
@@ -1444,11 +1461,33 @@ function VisualChoices( { definition, value, onChange, label } ) {
 		justify: __( 'Justify', 'wpigma' ),
 	};
 	return (
-		<div className="wpigma-visual-choices is-alignment" role="group" aria-label={ label }>
+		<div
+			className="wpigma-visual-choices is-alignment"
+			role="group"
+			aria-label={ label }
+		>
 			{ Object.entries( labels ).map( ( [ option, name ] ) => (
-				<Button key={ option } label={ name } aria-pressed={ value === option } onClick={ () => onChange( option ) }>
-					<span className="wpigma-alignment-mark" aria-hidden="true" style={ { alignItems: { left: 'flex-start', center: 'center', right: 'flex-end', justify: 'stretch' }[ option ] } }>
-						<span /><span /><span />
+				<Button
+					key={ option }
+					label={ name }
+					aria-pressed={ value === option }
+					onClick={ () => onChange( option ) }
+				>
+					<span
+						className="wpigma-alignment-mark"
+						aria-hidden="true"
+						style={ {
+							alignItems: {
+								left: 'flex-start',
+								center: 'center',
+								right: 'flex-end',
+								justify: 'stretch',
+							}[ option ],
+						} }
+					>
+						<span />
+						<span />
+						<span />
 					</span>
 				</Button>
 			) ) }
@@ -1485,8 +1524,10 @@ export function ValueField( {
 		...choices( definition.options || [] ),
 	];
 	const hasChoices = options.length > 0;
-	const fontPresets = allowTokens && definition.preset === 'font-size' && tokens.length > 0;
-	const familyPresets = allowTokens && definition.preset === 'font-family' && tokens.length > 0;
+	const fontPresets =
+		allowTokens && definition.preset === 'font-size' && tokens.length > 0;
+	const familyPresets =
+		allowTokens && definition.preset === 'font-family' && tokens.length > 0;
 	const showCustom = ! hasChoices || custom;
 	let selected = String( value ?? '' );
 	if ( slug && presetOptions.length ) {
@@ -1520,14 +1561,42 @@ export function ValueField( {
 				} }
 			/>
 			{ fontPresets && (
-				<FontPresetField slug={ slug } tokens={ tokens } onChange={ ( next ) => { onChange( next ); setCustom( false ); } } />
+				<FontPresetField
+					slug={ slug }
+					tokens={ tokens }
+					onChange={ ( next ) => {
+						onChange( next );
+						setCustom( false );
+					} }
+				/>
 			) }
 			{ familyPresets && (
 				<CustomSelectControl
 					label={ label }
-					options={ options.map( ( option ) => ( { key: option.value, name: option.label, style: { fontFamily: literalValue( option.value, definition, tokens ) } } ) ) }
-					value={ { key: selected, name: options.find( ( option ) => option.value === selected )?.label || __( 'Choose…', 'wpigma' ) } }
-					onChange={ ( { selectedItem } ) => { if ( selectedItem?.key ) { onChange( selectedItem.key ); setCustom( false ); } } }
+					options={ options.map( ( option ) => ( {
+						key: option.value,
+						name: option.label,
+						style: {
+							fontFamily: literalValue(
+								option.value,
+								definition,
+								tokens
+							),
+						},
+					} ) ) }
+					value={ {
+						key: selected,
+						name:
+							options.find(
+								( option ) => option.value === selected
+							)?.label || __( 'Choose…', 'wpigma' ),
+					} }
+					onChange={ ( { selectedItem } ) => {
+						if ( selectedItem?.key ) {
+							onChange( selectedItem.key );
+							setCustom( false );
+						}
+					} }
 					__next40pxDefaultSize
 				/>
 			) }
@@ -1603,7 +1672,12 @@ const sideLabel = ( key ) =>
 
 export function BoxField( props ) {
 	const [ advanced, setAdvanced ] = useState( false );
-	const native = supportsNativeBox( props.value, props.definition, props.tokens, props.units );
+	const native = supportsNativeBox(
+		props.value,
+		props.definition,
+		props.tokens,
+		props.units
+	);
 	if ( ! native ) {
 		return <AdvancedBoxField { ...props } />;
 	}
@@ -1613,14 +1687,26 @@ export function BoxField( props ) {
 				<AdvancedBoxField { ...props } />
 			) : (
 				<>
-					{ props.definition.kind === 'radius' && typeof props.value === 'string' && (
-						<ValueSample definition={ props.definition } value={ props.value } />
-					) }
-					<NativeBoxField key={ JSON.stringify( props.value ) } { ...props } />
+					{ props.definition.kind === 'radius' &&
+						typeof props.value === 'string' && (
+							<ValueSample
+								definition={ props.definition }
+								value={ props.value }
+							/>
+						) }
+					<NativeBoxField
+						key={ JSON.stringify( props.value ) }
+						{ ...props }
+					/>
 				</>
 			) }
-			<Button variant="tertiary" onClick={ () => setAdvanced( ! advanced ) }>
-				{ advanced ? __( 'Use visual control', 'wpigma' ) : __( 'Advanced box values', 'wpigma' ) }
+			<Button
+				variant="tertiary"
+				onClick={ () => setAdvanced( ! advanced ) }
+			>
+				{ advanced
+					? __( 'Use visual control', 'wpigma' )
+					: __( 'Advanced box values', 'wpigma' ) }
 			</Button>
 		</div>
 	);
@@ -1779,7 +1865,12 @@ export function UnitsField( { value, onChange } ) {
 }
 
 export function DuotoneField( props ) {
-	return <NativeDuotoneField key={ JSON.stringify( props.value ) } { ...props } />;
+	return (
+		<NativeDuotoneField
+			key={ JSON.stringify( props.value ) }
+			{ ...props }
+		/>
+	);
 }
 
 export function ImageValueField( { label, value, onChange, selectImage } ) {

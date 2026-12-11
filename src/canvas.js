@@ -1,4 +1,10 @@
-import { FrameHeader, CanvasToolbar, LayerRow, FrameSection, SearchSelect } from './ui';
+import {
+	FrameHeader,
+	CanvasToolbar,
+	LayerRow,
+	FrameSection,
+	SearchSelect,
+} from './ui';
 import { useState, useEffect, useMemo, useRef } from '@wordpress/element';
 import {
 	Button,
@@ -261,11 +267,17 @@ function FrameSettings( {
 					key={ draft.source }
 					label={ __( 'Content', 'wpigma' ) }
 					value={ draft.record }
-					options={ options( records ).filter( ( item ) => item.value ) }
+					options={ options( records ).filter(
+						( item ) => item.value
+					) }
 					onChange={ ( record ) =>
 						update( {
 							record,
-							name: title( records.find( ( item ) => String( item.id ) === record ) || draft ),
+							name: title(
+								records.find(
+									( item ) => String( item.id ) === record
+								) || draft
+							),
 						} )
 					}
 				/>
@@ -281,7 +293,9 @@ function FrameSettings( {
 					allowReset
 					label={ __( 'Post context (optional)', 'wpigma' ) }
 					value={ draft.post }
-					options={ options( data.posts ).filter( ( item ) => item.value ) }
+					options={ options( data.posts ).filter(
+						( item ) => item.value
+					) }
 					onChange={ ( post ) => update( { post } ) }
 				/>
 			) }

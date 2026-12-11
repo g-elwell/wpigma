@@ -207,7 +207,7 @@ function Field( {
 			[ 'top', 'right', 'bottom', 'left' ].includes( name ) );
 	const value = structured
 		? fieldValue( own, resolved, inherited )
-		: own ?? resolved;
+		: ( own ?? resolved );
 	const isColor = definition?.kind === 'colour';
 	const selectedTokens = presets[ definition?.preset ] || [];
 	const units =
@@ -318,7 +318,10 @@ function Field( {
 		);
 	} else if ( definition?.kind === 'units' ) {
 		control = <UnitsField value={ value } onChange={ setValue } />;
-	} else if ( definition?.kind === 'duotone' && ( value === undefined || Array.isArray( value ) ) ) {
+	} else if (
+		definition?.kind === 'duotone' &&
+		( value === undefined || Array.isArray( value ) )
+	) {
 		control = (
 			<DuotoneField
 				colours={ presets.color || [] }
@@ -810,7 +813,11 @@ export default function Inspector( {
 } ) {
 	const [ search, setSearch ] = useState( '' );
 	const query = search.trim().toLowerCase();
-	const matches = ( group, name ) => ! query || ( label( group ) + ' ' + label( name ) ).toLowerCase().includes( query );
+	const matches = ( group, name ) =>
+		! query ||
+		( label( group ) + ' ' + label( name ) )
+			.toLowerCase()
+			.includes( query );
 	const presets = Object.fromEntries(
 		Object.entries( PRESET_FIELDS ).map( ( [ type, metadata ] ) => {
 			const root = [ 'settings', ...metadata.path ];
@@ -898,19 +905,33 @@ export default function Inspector( {
 		( [ group, fields ] ) =>
 			isObject( fields ) &&
 			! [ 'blocks', 'elements', 'variations' ].includes( group ) &&
-			Object.entries( fields ).some( ( [ name, marker ] ) => ( ! target.length || marker !== 'top' ) && matches( group, name ) )
+			Object.entries( fields ).some(
+				( [ name, marker ] ) =>
+					( ! target.length || marker !== 'top' ) &&
+					matches( group, name )
+			)
 	);
 	const leaves = Object.entries( definitions ).filter(
 		( [ group, fields ] ) =>
 			! isObject( fields ) &&
-			! [ 'blocks', 'elements', 'variations' ].includes( group ) && matches( '', group )
+			! [ 'blocks', 'elements', 'variations' ].includes( group ) &&
+			matches( '', group )
 	);
 	return (
 		<>
 			<div className="wpigma-property-search">
-				<SearchControl label={ __( 'Search properties', 'wpigma' ) } value={ search } onChange={ setSearch } __nextHasNoMarginBottom />
+				<SearchControl
+					label={ __( 'Search properties', 'wpigma' ) }
+					value={ search }
+					onChange={ setSearch }
+					__nextHasNoMarginBottom
+				/>
 			</div>
-			{ query && ! groups.length && ! leaves.length && <p className="wpigma-muted wpigma-property-search">{ __( 'No matching properties.', 'wpigma' ) }</p> }
+			{ query && ! groups.length && ! leaves.length && (
+				<p className="wpigma-muted wpigma-property-search">
+					{ __( 'No matching properties.', 'wpigma' ) }
+				</p>
+			) }
 			{ groups.map( ( [ group, fields ], index ) => (
 				<PanelBody
 					title={ label( group ) }
@@ -921,7 +942,8 @@ export default function Inspector( {
 					{ Object.entries( fields )
 						.filter(
 							( [ name, marker ] ) =>
-								( ! target.length || marker !== 'top' ) && matches( group, name )
+								( ! target.length || marker !== 'top' ) &&
+								matches( group, name )
 						)
 						.map( ( [ name, marker ] ) => (
 							<Field

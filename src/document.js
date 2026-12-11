@@ -189,10 +189,7 @@ export function fieldValue( own, effective, inherited ) {
 /* Normalize a native scalar or side map for display only. */
 export function boxValues( value, keys ) {
 	return Object.fromEntries(
-		keys.map( ( key ) => [
-			key,
-			isObject( value ) ? value[ key ] : value,
-		] )
+		keys.map( ( key ) => [ key, isObject( value ) ? value[ key ] : value ] )
 	);
 }
 
@@ -215,7 +212,10 @@ export function boxOverride( own, value, next, keys, forceObject = false ) {
 	let result = {};
 	if ( isObject( own ) ) {
 		result = { ...own };
-	} else if ( own !== undefined || ( value !== undefined && ! isObject( value ) ) ) {
+	} else if (
+		own !== undefined ||
+		( value !== undefined && ! isObject( value ) )
+	) {
 		result = boxValues( own ?? value, keys );
 	}
 	for ( const key of changed ) {
