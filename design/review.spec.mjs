@@ -148,7 +148,28 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	await expect( marker ).toBeVisible();
 	await expect( page.locator( '.wpigma-header' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
 	await expect( page.locator( '.wpigma-inspector' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
-	await expect( page.locator( '.wpigma-stage' ) ).toHaveCSS( 'background-image', /radial-gradient.*data:image\/svg\+xml/ );
+	const stage = page.locator( '.wpigma-stage' );
+	await expect( stage ).toHaveCSS( 'background-image', /^url\(".*\/canvas-pattern(?:-[^/]+)?\.svg"\)$/ );
+	await expect( stage ).toHaveCSS( 'background-repeat', 'repeat' );
+	await expect( stage ).toHaveCSS( 'background-size', '240px 192px' );
+	await expect( stage ).toHaveCSS( 'background-color', 'rgb(240, 241, 244)' );
+	const pattern = await stage.evaluate( async ( element ) => {
+		const url = getComputedStyle( element ).backgroundImage.slice( 5, -2 );
+		const image = new Image();
+		image.src = url;
+		await image.decode();
+		const response = await fetch( url );
+		const svg = new DOMParser().parseFromString( await response.text(), 'image/svg+xml' );
+		return {
+			width: image.naturalWidth,
+			height: image.naturalHeight,
+			mark: svg.querySelector( 'defs path' )?.getAttribute( 'd' ),
+			solid: svg.querySelectorAll( 'use[fill]:not([fill="none"])' ).length,
+			outline: svg.querySelectorAll( 'use[fill="none"][stroke]' ).length,
+		};
+	} );
+	const brandMark = await page.locator( 'svg.wpigma-mark path' ).getAttribute( 'd' );
+	expect( pattern ).toEqual( { width: 240, height: 192, mark: brandMark, solid: 15, outline: 15 } );
 	await expect( page.locator( '.wpigma-story-page' ).first() ).toHaveCSS( 'background-color', 'rgb(250, 248, 241)' );
 	await nav.getByRole( 'button', { name: 'Home · mobile', exact: true } ).click();
 	await expect( nav.locator( '.wpigma-frame-layer' ).last().getByRole( 'img', { name: 'Active preview' } ) ).toBeVisible();
