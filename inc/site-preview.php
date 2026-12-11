@@ -30,7 +30,7 @@ function verify_site_preview( string $value, string $binding, string $secret, in
 	if ( ! preg_match( '/^([1-9][0-9]{0,17})\.([0-9]{1,12})\.([a-f0-9]{64})$/D', $value, $matches ) ) {
 		return 0;
 	}
-	$id = (int) $matches[1];
+	$id      = (int) $matches[1];
 	$expires = (int) $matches[2];
 	if ( $expires <= $now || $expires > $now + SITE_PREVIEW_TTL ) {
 		return 0;
@@ -44,7 +44,10 @@ function site_preview_binding(): string {
 
 function site_preview_action_url( string $action, int $id = 0 ): string {
 	$name = 'wpigma_' . $action . '_site_preview';
-	$args = array( 'action' => $name, '_wpnonce' => wp_create_nonce( $name ) );
+	$args = array(
+		'action'   => $name,
+		'_wpnonce' => wp_create_nonce( $name ),
+	);
 	if ( $id ) {
 		$args['draft'] = $id;
 	}
@@ -54,13 +57,17 @@ function site_preview_action_url( string $action, int $id = 0 ): string {
 /** Host-only cookie, tied to the authenticated WP login session and active theme. */
 function write_site_preview_cookie( string $value, int $expires ): bool {
 	$path = wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ?: '/';
-	return setcookie( site_preview_cookie_name(), $value, array(
-		'expires' => $expires,
-		'path' => $path,
-		'secure' => is_ssl() || 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME ),
-		'httponly' => true,
-		'samesite' => 'Lax',
-	) );
+	return setcookie(
+		site_preview_cookie_name(),
+		$value,
+		array(
+			'expires'  => $expires,
+			'path'     => $path,
+			'secure'   => is_ssl() || 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME ),
+			'httponly' => true,
+			'samesite' => 'Lax',
+		)
+	);
 }
 
 /** Explicit nonce-protected user navigation. Never an AI write to live styles. */
@@ -69,7 +76,7 @@ function start_site_preview(): void {
 	if ( ! current_user_can( 'edit_theme_options' ) || ! site_preview_available() || ! wp_get_session_token() ) {
 		wp_die( esc_html__( 'Site preview is unavailable for this session or cache configuration.', 'wpigma' ), '', array( 'response' => 403 ) );
 	}
-	$id = isset( $_GET['draft'] ) && is_string( $_GET['draft'] ) ? absint( wp_unslash( $_GET['draft'] ) ) : 0;
+	$id    = isset( $_GET['draft'] ) && is_string( $_GET['draft'] ) ? absint( wp_unslash( $_GET['draft'] ) ) : 0;
 	$draft = get_design( $id );
 	if ( is_wp_error( $draft ) || is_wp_error( parse_document( $draft['document'] ) ) ) {
 		wp_die( esc_html__( 'Style draft not found or invalid.', 'wpigma' ), '', array( 'response' => 404 ) );
@@ -108,9 +115,9 @@ function enable_site_preview( $wp ): void {
 	if ( ! site_preview_available() || ! is_user_logged_in() || ! current_user_can( 'edit_theme_options' ) || ! wp_get_session_token() ) {
 		return;
 	}
-	$value = is_string( $_COOKIE[ $name ] ) ? wp_unslash( $_COOKIE[ $name ] ) : '';
-	$id = verify_site_preview( $value, site_preview_binding(), wp_salt( 'auth' ), time() );
-	$draft = $id ? get_design( $id ) : null;
+	$value    = is_string( $_COOKIE[ $name ] ) ? wp_unslash( $_COOKIE[ $name ] ) : '';
+	$id       = verify_site_preview( $value, site_preview_binding(), wp_salt( 'auth' ), time() );
+	$draft    = $id ? get_design( $id ) : null;
 	$document = is_array( $draft ) ? parse_document( $draft['document'] ) : null;
 	if ( ! is_object( $document ) || is_wp_error( $document ) ) {
 		write_site_preview_cookie( '', time() - 3600 );
@@ -119,22 +126,46 @@ function enable_site_preview( $wp ): void {
 	header( 'X-Robots-Tag: noindex, nofollow' );
 	wp_cache_add_non_persistent_groups( array( 'theme_json' ) );
 	wp_clean_theme_json_cache();
-	add_filter( 'wp_theme_json_data_user', static function () use ( $document ) {
-		return new WP_Theme_JSON_Data( native_preview_data( $document ), 'custom' );
-	}, PHP_INT_MAX );
+	add_filter(
+		'wp_theme_json_data_user',
+		static function () use ( $document ) {
+			return new WP_Theme_JSON_Data( native_preview_data( $document ), 'custom' );
+		},
+		PHP_INT_MAX
+	);
 	add_action( 'send_headers', 'nocache_headers', PHP_INT_MAX );
 	add_filter( 'show_admin_bar', '__return_true', PHP_INT_MAX );
-	add_action( 'admin_bar_menu', static function ( $bar ) use ( $draft ) {
-		$bar->add_node( array(
-			'id' => 'wpigma-site-preview',
-			'title' => esc_html( sprintf( __( 'Previewing draft: %s', 'wpigma' ), $draft['name'] ) ),
-			'href' => admin_url( 'themes.php?page=wpigma' ),
-		) );
-		$bar->add_node( array( 'id' => 'wpigma-site-preview-exit', 'parent' => 'wpigma-site-preview', 'title' => esc_html__( 'Exit preview', 'wpigma' ), 'href' => site_preview_action_url( 'stop' ) ) );
-		foreach ( list_style_drafts() as $other ) {
-			if ( $draft['id'] !== $other['id'] ) {
-				$bar->add_node( array( 'id' => 'wpigma-site-preview-' . $other['id'], 'parent' => 'wpigma-site-preview', 'title' => esc_html( $other['name'] ), 'href' => site_preview_action_url( 'start', $other['id'] ) ) );
+	add_action(
+		'admin_bar_menu',
+		static function ( $bar ) use ( $draft ) {
+			$bar->add_node(
+				array(
+					'id'    => 'wpigma-site-preview',
+					'title' => esc_html( sprintf( __( 'Previewing draft: %s', 'wpigma' ), $draft['name'] ) ),
+					'href'  => admin_url( 'themes.php?page=wpigma' ),
+				)
+			);
+			$bar->add_node(
+				array(
+					'id'     => 'wpigma-site-preview-exit',
+					'parent' => 'wpigma-site-preview',
+					'title'  => esc_html__( 'Exit preview', 'wpigma' ),
+					'href'   => site_preview_action_url( 'stop' ),
+				)
+			);
+			foreach ( list_style_drafts() as $other ) {
+				if ( $draft['id'] !== $other['id'] ) {
+					$bar->add_node(
+						array(
+							'id'     => 'wpigma-site-preview-' . $other['id'],
+							'parent' => 'wpigma-site-preview',
+							'title'  => esc_html( $other['name'] ),
+							'href'   => site_preview_action_url( 'start', $other['id'] ),
+						)
+					);
+				}
 			}
-		}
-	}, 90 );
+		},
+		90
+	);
 }

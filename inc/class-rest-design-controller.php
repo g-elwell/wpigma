@@ -37,7 +37,15 @@ class REST_Design_Controller extends WP_REST_Controller {
 			array( '/preview', WP_REST_Server::CREATABLE, 'preview' ),
 		);
 		foreach ( $routes as list( $route, $methods, $callback ) ) {
-			register_rest_route( $this->namespace, $route, array( 'methods' => $methods, 'callback' => array( $this, $callback ), 'permission_callback' => array( $this, 'permissions' ) ) );
+			register_rest_route(
+				$this->namespace,
+				$route,
+				array(
+					'methods'             => $methods,
+					'callback'            => array( $this, $callback ),
+					'permission_callback' => array( $this, 'permissions' ),
+				)
+			);
 		}
 	}
 
@@ -50,10 +58,15 @@ class REST_Design_Controller extends WP_REST_Controller {
 	}
 
 	public function bootstrap() {
-		return rest_ensure_response( array_merge( theme_context(), array(
-			'sitePreviewAvailable' => site_preview_available(),
-			'sitePreviewStart' => site_preview_available() ? site_preview_action_url( 'start' ) : '',
-		) ) );
+		return rest_ensure_response(
+			array_merge(
+				theme_context(),
+				array(
+					'sitePreviewAvailable' => site_preview_available(),
+					'sitePreviewStart'     => site_preview_available() ? site_preview_action_url( 'start' ) : '',
+				)
+			)
+		);
 	}
 
 	public function list_designs() {
@@ -89,7 +102,12 @@ class REST_Design_Controller extends WP_REST_Controller {
 			return new WP_Error( 'wpigma_conflict', __( 'The workspace or live design changed. Review the latest version first.', 'wpigma' ), array( 'status' => 409 ) );
 		}
 		update_post_meta( $design['id'], '_wpigma_base', $live['revision'] );
-		return rest_ensure_response( array( 'design' => get_design( $design['id'] ), 'live' => $live ) );
+		return rest_ensure_response(
+			array(
+				'design' => get_design( $design['id'] ),
+				'live'   => $live,
+			)
+		);
 	}
 
 	public function publish_design( WP_REST_Request $request ) {
@@ -111,7 +129,14 @@ class REST_Design_Controller extends WP_REST_Controller {
 		// Use the native REST controller, including its permissions, CSS validation and post filters.
 		$native = new WP_REST_Request( 'POST', '/wp/v2/global-styles/' . $live['id'] );
 		$native->set_header( 'Content-Type', 'application/json' );
-		$native->set_body( encode_document( (object) array( 'styles' => $doc->styles, 'settings' => $doc->settings ) ) );
+		$native->set_body(
+			encode_document(
+				(object) array(
+					'styles'   => $doc->styles,
+					'settings' => $doc->settings,
+				)
+			)
+		);
 		$result = rest_do_request( $native );
 		if ( $result->is_error() ) {
 			return $result;
@@ -119,7 +144,12 @@ class REST_Design_Controller extends WP_REST_Controller {
 		wp_clean_theme_json_cache();
 		$updated = live_design();
 		update_post_meta( $design['id'], '_wpigma_base', $updated['revision'] );
-		return rest_ensure_response( array( 'live' => $updated, 'design' => get_design( $design['id'] ) ) );
+		return rest_ensure_response(
+			array(
+				'live'   => $updated,
+				'design' => get_design( $design['id'] ),
+			)
+		);
 	}
 
 	public function resolve( WP_REST_Request $request ) {

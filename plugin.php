@@ -32,9 +32,12 @@ add_action( 'init', __NAMESPACE__ . '\\enable_preview', 0 );
 add_action( 'parse_request', __NAMESPACE__ . '\\enable_site_preview', 0 );
 add_action( 'admin_post_wpigma_start_site_preview', __NAMESPACE__ . '\\start_site_preview' );
 add_action( 'admin_post_wpigma_stop_site_preview', __NAMESPACE__ . '\\stop_site_preview' );
-add_action( 'rest_api_init', static function () {
-	( new REST_Design_Controller() )->register_routes();
-} );
+add_action(
+	'rest_api_init',
+	static function () {
+		( new REST_Design_Controller() )->register_routes();
+	}
+);
 add_action( 'wp_abilities_api_categories_init', __NAMESPACE__ . '\\register_ability_category' );
 add_action( 'wp_abilities_api_init', __NAMESPACE__ . '\\register_abilities' );
 add_action( 'admin_menu', __NAMESPACE__ . '\\register_admin_page' );
