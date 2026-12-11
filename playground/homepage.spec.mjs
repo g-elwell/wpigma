@@ -25,7 +25,7 @@ test( 'published Playground homepage frame contains the native page template', a
 	}, { timeout: 180000, message: 'Pigment must open with a preview frame' } ).toBe( true );
 
 	const card = admin.locator( '.wpigma-preview-card' ).filter( {
-		has: admin.locator( '.wpigma-frame-name' ).getByText( 'Homepage', { exact: true } ),
+		has: admin.locator( '.wpigma-frame-name', { hasText: /^Homepage$/ } ),
 	} );
 	await expect( card ).toHaveCount( 1 );
 	const iframe = card.locator( 'iframe[title="Front-end preview"]' );
@@ -38,6 +38,14 @@ test( 'published Playground homepage frame contains the native page template', a
 	// parts, not the application's frame header or a content-only BlockPreview.
 	const header = front.locator( '.wp-site-blocks header' ).first();
 	const footer = front.locator( '.wp-site-blocks footer' ).last();
+	console.log( 'Template landmarks:', await front.locator( 'body' ).evaluate( ( body ) => ( {
+		headers: body.querySelectorAll( '.wp-site-blocks header' ).length,
+		footers: body.querySelectorAll( '.wp-site-blocks footer' ).length,
+		templateParts: body.querySelectorAll( '[data-wpigma-block="core/template-part"]' ).length,
+		bodyClass: body.className,
+		viewportHeight: body.ownerDocument.defaultView.innerHeight,
+		documentHeight: body.ownerDocument.documentElement.scrollHeight,
+	} ) ) );
 	await expect( header, 'Native theme header is missing' ).toBeVisible();
 	await expect( footer, 'Native theme footer is missing' ).toBeVisible();
 	await footer.scrollIntoViewIfNeeded();
