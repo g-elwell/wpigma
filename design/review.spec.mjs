@@ -619,7 +619,7 @@ test( 'design header does not wrap at mobile widths', async ( { page } ) => {
 test( 'Pigment loads local Inter and uses one consistent application icon family', async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 900 } );
 	await page.goto( '/iframe.html?id=foundations-interface--icons&viewMode=story' );
-	await expect( page.locator( '.wpigma-chrome-icon' ) ).toHaveCount( 17 );
+	await expect( page.locator( '.wpigma-chrome-icon' ) ).toHaveCount( 20 );
 	const icons = await page.locator( '.wpigma-chrome-icon' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => ( { width: getComputedStyle( node ).width, height: getComputedStyle( node ).height, stroke: parseFloat( getComputedStyle( node ).strokeWidth ), hidden: node.getAttribute( 'aria-hidden' ), lucide: node.classList.contains( 'lucide' ) } ) ) );
 	for ( const icon of icons ) {
 		expect( icon ).toEqual( { width: '16px', height: '16px', stroke: 1.8, hidden: 'true', lucide: true } );
