@@ -59,3 +59,10 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - Every shared UI component and meaningful supported variant must be independently inspectable in Storybook, under Foundations, Primitives, Property fields, Compositions or Workspace. Provide controlled args where meaningful, representative narrow inspector widths, native and fallback cases, preset and custom values, and source/reset states. Keep production components shared; register every story in the review manifest and maintain interaction coverage. Do not mark new shared UI complete without catalogue coverage.
 
 - Publish Storybook from the existing successful main-branch design review build using GitHub Pages. Do not introduce duplicate build/install jobs, external deployment credentials or publishing permissions on pull requests. Keep static assets and review links relative for the repository subpath.
+
+## CI and merge discipline
+
+- Never merge a pull request while required checks are pending, failed or cancelled, including when the user requests a merge. Validate the current PR head and check for changes since validation; do not bypass failures by publishing a preview or rerunning unrelated jobs.
+- Run `pnpm run lint:js`, `pnpm run lint:css`, `pnpm run test:unit`, `pnpm run build`, `php tests/php-smoke.php` and `composer lint` before requesting review where the environment supports them. Apply mechanical fixes with `pnpm run lint:js --fix`, `pnpm run lint:css --fix`, and `composer format`; review the diff and rerun checks. Do not add blanket lint suppressions or weaken tests to achieve a green run.
+- UI changes must pass the design review workflow (Chromium and WebKit); a no-design-input change reports a successful no-op review. Do not approve visual baseline changes implicitly.
+- Playground publishing requires successful validation and packaging. If local validation is blocked, use the PR checks and disclose the blocker; do not merge unverified changes.

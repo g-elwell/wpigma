@@ -12,17 +12,8 @@ on:
       - '.npmrc'
       - 'vercel.json'
       - '.github/workflows/design.yml'
+  # Always report the review check on PRs, including when no design inputs changed.
   pull_request:
-    paths:
-      - 'src/**'
-      - 'design/**'
-      - '.storybook/**'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '.npmrc'
-      - 'vercel.json'
-      - '.github/workflows/design.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,40 +25,75 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Determine whether design review is needed
+        id: changes
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [[ "$EVENT" != pull_request ]]; then
+            echo 'review=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # pull_request checks out the merge commit; parent one is the base.
+          changed=$(git diff --no-renames --name-only HEAD^1 HEAD)
+          if grep -Eq '^(src/|design/|\.storybook/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.npmrc$|vercel\.json$|\.github/workflows/design\.yml$)' <<< "$changed"; then
+            echo 'review=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'review=false' >> "$GITHUB_OUTPUT"
+            echo 'No design inputs changed.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: pnpm/action-setup@v4
+        if: steps.changes.outputs.review == 'true'
       - uses: actions/setup-node@v4
+        if: steps.changes.outputs.review == 'true'
         with:
           node-version: '22'
       - name: Locate pnpm store
+        if: steps.changes.outputs.review == 'true'
         id: pnpm-store
         run: echo "dir=$(pnpm store path)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
+        if: steps.changes.outputs.review == 'true'
         id: pnpm-cache
         with:
           path: ${{ steps.pnpm-store.outputs.dir }}
           key: ${{ runner.os }}-${{ runner.arch }}-pnpm10-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: ${{ runner.os }}-${{ runner.arch }}-pnpm10-
       - run: pnpm install --frozen-lockfile
+        if: steps.changes.outputs.review == 'true'
       - uses: actions/cache/save@v4
-        if: steps.pnpm-cache.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.review == 'true' && steps.pnpm-cache.outputs.cache-hit != 'true'
         with:
           path: ${{ steps.pnpm-store.outputs.dir }}
           key: ${{ steps.pnpm-cache.outputs.cache-primary-key }}
       - run: pnpm run design:build
+        if: steps.changes.outputs.review == 'true'
+      - name: Identify browser cache
+        if: steps.changes.outputs.review == 'true'
+        id: playwright-version
+        run: |
+          echo "version=$(pnpm exec playwright --version | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageOS:-$(. /etc/os-release; echo "$ID-$VERSION_ID")}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
+        if: steps.changes.outputs.review == 'true'
         id: browser-cache
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright-version.outputs.image }}-playwright-${{ steps.playwright-version.outputs.version }}
       - run: pnpm exec playwright install --with-deps chromium webkit
+        if: steps.changes.outputs.review == 'true'
       - uses: actions/cache/save@v4
-        if: steps.browser-cache.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.review == 'true' && steps.browser-cache.outputs.cache-hit != 'true'
         with:
           path: ~/.cache/ms-playwright
           key: ${{ steps.browser-cache.outputs.cache-primary-key }}
       - run: pnpm run design:test
+        if: steps.changes.outputs.review == 'true'
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() && steps.changes.outputs.review == 'true' }}
         with:
           name: design-review
           path: |

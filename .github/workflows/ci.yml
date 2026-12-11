@@ -42,14 +42,6 @@ jobs:
         with:
           path: ${{ steps.pnpm-store.outputs.dir }}
           key: ${{ steps.pnpm-cache.outputs.cache-primary-key }}
-      - run: pnpm run build
-      - run: pnpm run plugin-zip
-      - uses: actions/upload-artifact@v4
-        id: package
-        with:
-          name: wpigma-plugin
-          path: '*.zip'
-          if-no-files-found: error
       - run: pnpm run lint:js
         if: ${{ !cancelled() }}
       - run: pnpm run lint:css
@@ -76,11 +68,19 @@ jobs:
       - run: composer lint
         if: ${{ !cancelled() && steps.composer-install.outcome == 'success' }}
 
+      - run: pnpm run build
+      - run: pnpm run plugin-zip
+      - uses: actions/upload-artifact@v4
+        id: package
+        with:
+          name: wpigma-plugin
+          path: '*.zip'
+          if-no-files-found: error
+
   publish:
-    # Preserve the existing preview gate: smoke tests and packaging must
-    # succeed, but a separate standards-check failure does not block a demo.
+    # Publish only a fully validated plugin artifact.
     needs: build
-    if: ${{ always() && !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.artifact_id != '' }}
+    if: ${{ success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.artifact_id != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
