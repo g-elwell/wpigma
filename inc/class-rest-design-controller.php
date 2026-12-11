@@ -4,6 +4,7 @@
  *
  * @package wpigma
  */
+
 namespace WPigma;
 
 use WP_Error;
@@ -13,15 +14,30 @@ use WP_REST_Server;
 use WP_Theme_JSON;
 use WP_Theme_JSON_Resolver;
 
+/**
+ * Expose permission-checked REST endpoints for style drafts and canvas state.
+ */
 class REST_Design_Controller extends WP_REST_Controller {
+	/**
+	 * Initialise the REST namespace.
+	 */
 	public function __construct() {
 		$this->namespace = 'wpigma/v1';
 	}
 
+	/**
+	 * Check access to the design endpoints.
+	 *
+	 * @param WP_REST_Request $request Incoming REST request.
+	 * @return bool Whether the caller may use the endpoints.
+	 */
 	public function permissions( $request ): bool {
 		return current_user_can( 'edit_theme_options' ) && wp_is_block_theme();
 	}
 
+	/**
+	 * Register the design and canvas REST routes.
+	 */
 	public function register_routes(): void {
 		$routes = array(
 			array( '/canvas/(?P<id>\d+)', WP_REST_Server::READABLE, 'read_canvas' ),
@@ -49,14 +65,31 @@ class REST_Design_Controller extends WP_REST_Controller {
 		}
 	}
 
+	/**
+	 * Read the canvas for the requested draft.
+	 *
+	 * @param WP_REST_Request $request Canvas read request.
+	 * @return \WP_REST_Response|WP_Error Canvas response or an error.
+	 */
 	public function read_canvas( WP_REST_Request $request ) {
 		return read_canvas( (int) $request['id'] );
 	}
 
+	/**
+	 * Validate and save the requested canvas.
+	 *
+	 * @param WP_REST_Request $request Canvas write request.
+	 * @return \WP_REST_Response|WP_Error Saved canvas response or an error.
+	 */
 	public function save_canvas( WP_REST_Request $request ) {
 		return save_canvas( (int) $request['id'], $request['canvas'] );
 	}
 
+	/**
+	 * Return theme context and preview availability.
+	 *
+	 * @return \WP_REST_Response Theme context response.
+	 */
 	public function bootstrap() {
 		return rest_ensure_response(
 			array_merge(
@@ -69,14 +102,31 @@ class REST_Design_Controller extends WP_REST_Controller {
 		);
 	}
 
+	/**
+	 * List drafts for the active theme.
+	 *
+	 * @return \WP_REST_Response Draft list response.
+	 */
 	public function list_designs() {
 		return rest_ensure_response( list_style_drafts() );
 	}
 
+	/**
+	 * Create or update a draft using the shared domain service.
+	 *
+	 * @param WP_REST_Request $request Draft write request.
+	 * @return \WP_REST_Response|WP_Error Saved draft response or an error.
+	 */
 	public function save_design( WP_REST_Request $request ) {
 		return rest_ensure_response( save_style_draft( $request->get_params() ) );
 	}
 
+	/**
+	 * Trash a draft only if its revision matches.
+	 *
+	 * @param WP_REST_Request $request Draft deletion request.
+	 * @return \WP_REST_Response|WP_Error Deletion response or an error.
+	 */
 	public function delete_design( WP_REST_Request $request ) {
 		$design = get_design( (int) $request['id'] );
 		if ( is_wp_error( $design ) ) {
@@ -91,7 +141,12 @@ class REST_Design_Controller extends WP_REST_Controller {
 		return rest_ensure_response( array( 'deleted' => true ) );
 	}
 
-	/** Explicitly acknowledge a new live baseline before replacing it. */
+	/**
+	 * Explicitly acknowledge a new live baseline before replacing it.
+	 *
+	 * @param WP_REST_Request $request Draft and live revision acknowledgement request.
+	 * @return \WP_REST_Response|WP_Error Updated draft or an error.
+	 */
 	public function rebase_design( WP_REST_Request $request ) {
 		$design = get_design( (int) $request['id'] );
 		if ( is_wp_error( $design ) ) {
@@ -110,6 +165,12 @@ class REST_Design_Controller extends WP_REST_Controller {
 		);
 	}
 
+	/**
+	 * Publish a revision-checked draft through the native Global Styles controller.
+	 *
+	 * @param WP_REST_Request $request Publication request.
+	 * @return \WP_REST_Response|WP_Error Publication response or an error.
+	 */
 	public function publish_design( WP_REST_Request $request ) {
 		$design = get_design( (int) $request['id'] );
 		if ( is_wp_error( $design ) ) {
@@ -152,11 +213,23 @@ class REST_Design_Controller extends WP_REST_Controller {
 		);
 	}
 
+	/**
+	 * Resolve a candidate user layer through WordPress.
+	 *
+	 * @param WP_REST_Request $request Style resolution request.
+	 * @return \WP_REST_Response|WP_Error Resolved styles or an error.
+	 */
 	public function resolve( WP_REST_Request $request ) {
 		$doc = parse_document( $request['document'] );
 		return is_wp_error( $doc ) ? $doc : rest_ensure_response( resolve_design( $doc ) );
 	}
 
+	/**
+	 * Create a request-scoped preview for a candidate user layer.
+	 *
+	 * @param WP_REST_Request $request Preview creation request.
+	 * @return \WP_REST_Response|WP_Error Preview response or an error.
+	 */
 	public function preview( WP_REST_Request $request ) {
 		$doc = parse_document( $request['document'] );
 		if ( is_wp_error( $doc ) ) {

@@ -4,6 +4,7 @@
  *
  * @package wpigma
  */
+
 namespace WPigma;
 
 use WP_Error;
@@ -24,7 +25,12 @@ function design_ability_permissions(): bool {
 	return current_user_can( 'edit_theme_options' ) && wp_is_block_theme();
 }
 
-/** Read only: the actual user layer and independently resolved configuration. */
+/**
+ * Read the actual user layer and independently resolved configuration.
+ *
+ * @param array|null $input Optional draft selector.
+ * @return array|WP_Error Style data or an error.
+ */
 function ability_get_styles( ?array $input = null ) {
 	$id     = $input['draftId'] ?? 0;
 	$design = $id ? get_design( $id ) : live_design();
@@ -45,7 +51,12 @@ function ability_get_styles( ?array $input = null ) {
 	);
 }
 
-/** Create an independent draft from the currently published user layer. */
+/**
+ * Create an independent draft from the currently published user layer.
+ *
+ * @param array $input Draft creation arguments, including the name.
+ * @return array|WP_Error Saved draft or an error.
+ */
 function ability_create_draft( array $input ) {
 	$live = live_design();
 	return save_style_draft(
@@ -60,6 +71,10 @@ function ability_create_draft( array $input ) {
 /**
  * Apply object-path changes without copying inherited values or mutating arrays.
  * To edit an ordered preset list, replace that list as a single JSON value.
+ *
+ * @param object $document User-layer document to copy.
+ * @param array  $changes  Ordered set or reset operations.
+ * @return object|WP_Error Updated document or an error.
  */
 function apply_style_changes( $document, array $changes ) {
 	$copy = parse_document( encode_document( $document ) );
@@ -107,7 +122,12 @@ function apply_style_changes( $document, array $changes ) {
 	return parse_document( encode_document( $copy ) );
 }
 
-/** Update only a saved draft; publishing is intentionally not an ability yet. */
+/**
+ * Update only a saved draft; publishing is intentionally not an ability yet.
+ *
+ * @param array $input Draft identifier, expected revision and changes.
+ * @return array|WP_Error Updated draft or an error.
+ */
 function ability_update_styles( array $input ) {
 	$design = get_design( $input['draftId'] );
 	if ( is_wp_error( $design ) ) {

@@ -4,12 +4,18 @@
  *
  * @package wpigma
  */
+
 namespace WPigma;
 
 use WP_Error;
 use WP_Theme_JSON_Data;
 
-/** Accept only URLs on the public site, not privileged or REST endpoints. */
+/**
+ * Accept only URLs on the public site, not privileged or REST endpoints.
+ *
+ * @param string $url Candidate front-end URL.
+ * @return string|WP_Error Validated URL or an error.
+ */
 function preview_url( string $url ) {
 	$home  = wp_parse_url( home_url( '/' ) );
 	$parts = wp_parse_url( $url );
@@ -25,7 +31,15 @@ function preview_url( string $url ) {
 	return remove_query_arg( 'wpigma_preview', $url );
 }
 
-/** Create a short-lived preview token bound to the current user and theme. */
+/**
+ * Create a short-lived preview token bound to the current user and theme.
+ *
+ * @param object      $document Validated user-layer document.
+ * @param string      $url      Public front-end URL.
+ * @param string|null $fragment Optional block markup.
+ * @param string|null $template Optional active-theme template identifier.
+ * @return \WP_REST_Response|WP_Error Preview URL response or an error.
+ */
 function create_preview( $document, string $url, $fragment = null, $template = null ) {
 	$url = preview_url( $url );
 	if ( is_wp_error( $url ) ) {
@@ -35,7 +49,11 @@ function create_preview( $document, string $url, $fragment = null, $template = n
 		return new WP_Error( 'wpigma_fragment_invalid', __( 'Preview blocks must be under 256 KB.', 'wpigma' ), array( 'status' => 400 ) );
 	}
 	if ( null !== $template ) {
-		if ( ! is_string( $template ) || ! str_starts_with( $template, get_stylesheet() . '//' ) || ! ( $selected = get_block_template( $template ) ) ) {
+		if ( ! is_string( $template ) || ! str_starts_with( $template, get_stylesheet() . '//' ) ) {
+			return new WP_Error( 'wpigma_template_invalid', __( 'Template not found for the active theme.', 'wpigma' ), array( 'status' => 404 ) );
+		}
+		$selected = get_block_template( $template );
+		if ( ! $selected ) {
 			return new WP_Error( 'wpigma_template_invalid', __( 'Template not found for the active theme.', 'wpigma' ), array( 'status' => 404 ) );
 		}
 		$fragment = $selected->content;
@@ -61,6 +79,7 @@ function create_preview( $document, string $url, $fragment = null, $template = n
 
 /** Apply the draft only within an authorised, non-cacheable preview request. */
 function enable_preview(): void {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only preview; token is verified against the authenticated user and theme below.
 	if ( ! isset( $_GET['wpigma_preview'] ) ) {
 		return;
 	}
@@ -71,6 +90,7 @@ function enable_preview(): void {
 	nocache_headers();
 	header( 'Referrer-Policy: no-referrer' );
 	header( 'X-Robots-Tag: noindex, nofollow' );
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only preview token; verified against the authenticated user and theme below.
 	$token   = is_string( $_GET['wpigma_preview'] ) ? sanitize_text_field( wp_unslash( $_GET['wpigma_preview'] ) ) : '';
 	$preview = preg_match( '/^[a-zA-Z0-9]{40}$/D', $token ) ? get_transient( 'wpigma_' . $token ) : false;
 	if ( is_admin() || ! is_user_logged_in() || ! current_user_can( 'edit_theme_options' ) || ! is_array( $preview ) || get_current_user_id() !== $preview['user'] || get_stylesheet() !== $preview['theme'] ) {

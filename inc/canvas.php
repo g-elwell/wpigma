@@ -5,14 +5,27 @@
  *
  * @package wpigma
  */
+
 namespace WPigma;
 
 use WP_Error;
 
+/**
+ * Derive the user meta key for the active theme and draft.
+ *
+ * @param int $id Draft identifier, or zero for an unsaved draft.
+ * @return string User meta key.
+ */
 function canvas_key( int $id ): string {
 	return '_wpigma_canvas_' . hash( 'sha256', get_stylesheet() . ':' . $id );
 }
 
+/**
+ * Validate canvas shape and bounds without changing its contents.
+ *
+ * @param mixed $canvas Candidate canvas configuration.
+ * @return array|WP_Error Validated canvas or an error.
+ */
 function validate_canvas( $canvas ) {
 	if ( ! is_array( $canvas ) || ( $canvas['version'] ?? null ) !== 1 || ! in_array( $canvas['mode'] ?? '', array( 'focus', 'canvas' ), true ) || ! is_int( $canvas['zoom'] ?? null ) || $canvas['zoom'] < 10 || $canvas['zoom'] > 100 || ! is_string( $canvas['active'] ?? null ) || ! is_array( $canvas['frames'] ?? null ) || count( $canvas['frames'] ) > 16 || strlen( wp_json_encode( $canvas ) ) > 1048576 ) {
 		return new WP_Error( 'wpigma_canvas_invalid', __( 'Invalid canvas or canvas exceeds 1 MB.', 'wpigma' ), array( 'status' => 400 ) );
@@ -47,9 +60,19 @@ function validate_canvas( $canvas ) {
 	return $canvas;
 }
 
+/**
+ * Read the current user's saved canvas.
+ *
+ * @param int $id Draft identifier, or zero for an unsaved draft.
+ * @return \WP_REST_Response|WP_Error Canvas response or an error.
+ */
 function read_canvas( int $id ) {
-	if ( $id && is_wp_error( $design = get_design( $id ) ) ) {
-		return $design; }
+	if ( $id ) {
+		$design = get_design( $id );
+		if ( is_wp_error( $design ) ) {
+			return $design;
+		}
+	}
 	$value = get_user_meta( get_current_user_id(), canvas_key( $id ), true );
 	// WP REST sends an empty body for null; apiFetch requires JSON.
 	if ( '' === $value ) {
@@ -60,9 +83,20 @@ function read_canvas( int $id ) {
 	return is_wp_error( $validated ) ? $validated : rest_ensure_response( $validated );
 }
 
+/**
+ * Validate and persist the current user's canvas.
+ *
+ * @param int $id Draft identifier, or zero for an unsaved draft.
+ * @param mixed $canvas Candidate canvas configuration.
+ * @return \WP_REST_Response|WP_Error Saved canvas response or an error.
+ */
 function save_canvas( int $id, $canvas ) {
-	if ( $id && is_wp_error( $design = get_design( $id ) ) ) {
-		return $design; }
+	if ( $id ) {
+		$design = get_design( $id );
+		if ( is_wp_error( $design ) ) {
+			return $design;
+		}
+	}
 	$value = validate_canvas( $canvas );
 	if ( is_wp_error( $value ) ) {
 		return $value; }
