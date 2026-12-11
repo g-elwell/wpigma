@@ -1,5 +1,10 @@
 import { useState } from '@wordpress/element';
-import { Button, Modal, SelectControl, TextControl } from '@wordpress/components';
+import {
+	Button,
+	Modal,
+	SelectControl,
+	TextControl,
+} from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { SearchSelect } from './native';
 
