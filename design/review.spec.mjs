@@ -104,7 +104,10 @@ test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } 
 	expect( measures.content ).toBe( 'rgb(250, 248, 241)' );
 	expect( measures.control ).toBe( '32px' );
 	const header = page.locator( '.wpigma-header' );
-	const toggles = header.getByRole( 'group', { name: 'Sidebars' } );
+	await expect( header.getByRole( 'group', { name: 'Sidebars' } ) ).toHaveCount( 0 );
+	const more = header.getByRole( 'button', { name: 'More actions' } );
+	await more.click();
+	const toggles = page.getByRole( 'group', { name: 'Sidebars' } );
 	const layers = toggles.getByRole( 'button', { name: 'Layers', exact: true } );
 	const inspector = toggles.getByRole( 'button', { name: 'Inspector', exact: true } );
 	await expect( page.locator( '.wpigma-shell-tools' ) ).toHaveCount( 0 );
@@ -122,6 +125,7 @@ test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } 
 	await page.keyboard.press( 'Enter' );
 	await expect( inspector ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( right ).toBeVisible();
+	await page.keyboard.press( 'Escape' );
 	await page.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
 	await page.locator( '.wpigma-inspector' ).getByRole( 'button', { name: 'Colours', exact: true } ).click();
 	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
@@ -549,29 +553,53 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 } );
 
 
-test( 'design switcher separates selected and live designs and confirms promotion', async ( { page } ) => {
+test( 'design switcher separates selected and live designs and confirms promotion', async ( { page }, testInfo ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
 	const switcher = page.locator( '.wpigma-design-switcher-toggle' );
-	await expect( switcher ).toContainText( 'Editorial refresh' );
-	await expect( switcher ).toContainText( 'Draft' );
+	const breadcrumb = page.locator( '.wpigma-design-breadcrumb' );
+	const more = page.getByRole( 'button', { name: 'More actions' } );
+	await expect( switcher ).toHaveText( 'Editorial refresh' );
+	await expect( breadcrumb ).toContainText( 'Draft' );
+	await expect( breadcrumb.locator( '.wpigma-design-theme' ) ).toHaveText( 'Twenty Twenty-Five' );
+	await breadcrumb.locator( '.wpigma-design-theme' ).click();
+	await expect( switcher ).toHaveAttribute( 'aria-expanded', 'false' );
 	await switcher.click();
+	const menu = page.locator( '.wpigma-design-menu' );
+	await expect( menu.getByRole( 'textbox', { name: 'Design name' } ) ).toHaveValue( 'Editorial refresh' );
+	await expect( menu.getByRole( 'button', { name: 'New design', exact: true } ) ).toBeEnabled();
+	await expect( menu.getByRole( 'button', { name: 'Duplicate design' } ) ).toHaveCount( 0 );
+	const menuBox = await menu.boundingBox();
+	const toggleBox = await switcher.boundingBox();
+	expect( Math.abs( menuBox.x - toggleBox.x ) ).toBeLessThan( 12 );
+	await page.screenshot( { path: testInfo.outputPath( 'header-design-switcher.png' ) } );
 	await page.getByRole( 'button', { name: 'Editorial design Live' } ).click();
-	await expect( switcher ).toContainText( 'Live' );
-	await switcher.click();
+	await expect( breadcrumb ).toContainText( 'Live' );
+	await more.click();
 	await expect( page.getByRole( 'button', { name: 'Publish design…' } ) ).toHaveCount( 0 );
-	await page.getByRole( 'button', { name: 'Editorial refresh Draft' } ).click();
+	await page.keyboard.press( 'Escape' );
 	await switcher.click();
+	await page.getByRole( 'button', { name: 'Editorial refresh Draft' } ).click();
+	await more.click();
 	await page.getByRole( 'button', { name: 'Publish design…' } ).click();
 	await expect( page.getByRole( 'dialog' ) ).toContainText( 'Live → Draft' );
 	await page.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
-	await expect( switcher ).toContainText( 'Draft' );
-	await switcher.click();
+	await expect( breadcrumb ).toContainText( 'Draft' );
+	await more.click();
 	await page.getByRole( 'button', { name: 'Publish design…' } ).click();
 	await page.getByRole( 'button', { name: 'Publish design', exact: true } ).click();
-	await expect( switcher ).toContainText( 'Live' );
+	await expect( breadcrumb ).toContainText( 'Live' );
 	await switcher.click();
 	await expect( page.getByRole( 'button', { name: 'Editorial design Draft' } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'New design', exact: true } ).click();
+	await expect( switcher ).toHaveText( 'Untitled design' );
+	await switcher.click();
+	await menu.getByRole( 'textbox', { name: 'Design name' } ).fill( 'New direction' );
+	await expect( switcher ).toHaveText( 'New direction' );
+	await page.keyboard.press( 'Escape' );
+	await more.click();
+	await page.getByRole( 'button', { name: 'Duplicate design' } ).click();
+	await expect( switcher ).toHaveText( 'New direction copy' );
 } );
 
 test( 'design header does not wrap at mobile widths', async ( { page } ) => {
@@ -584,6 +612,7 @@ test( 'design header does not wrap at mobile widths', async ( { page } ) => {
 	expect( ( await header.getByRole( 'button', { name: 'Save', exact: true } ).boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
 	await header.getByRole( 'button', { name: 'More actions' } ).click();
 	await expect( page.getByRole( 'button', { name: 'Preview site', exact: true } ).last() ).toBeVisible();
+	await expect( page.locator( '.wpigma-sidebar-toggles' ) ).toBeHidden();
 } );
 
 

@@ -22,13 +22,6 @@
 	visibility: hidden;
 }
 
-.wpigma-sidebar-toggles {
-	display: flex;
-	align-items: center;
-	gap: var(--wpigma-space-1);
-	flex: 0 0 auto;
-}
-
 .wpigma-mobile-tabs {
 	display: none;
 }

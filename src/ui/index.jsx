@@ -17,10 +17,13 @@ import {
 import { useId, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
+	ArrowLeft,
 	ArrowLeftRight,
+	Check,
 	ChevronDown,
 	ChevronRight,
 	Ellipsis,
+	ExternalLink,
 	Frame,
 	Grid2X2,
 	Group,
@@ -53,7 +56,10 @@ const chromeIcons = {
 	inspector: PanelRight,
 	plus: Plus,
 	minus: Minus,
+	back: ArrowLeft,
 	swap: ArrowLeftRight,
+	external: ExternalLink,
+	check: Check,
 	chevronDown: ChevronDown,
 	chevronRight: ChevronRight,
 	frame: Frame,
@@ -134,175 +140,116 @@ export function DesignHeader( {
 				label={ __( 'Back to WordPress', 'wpigma' ) }
 				disabled={ ! backUrl }
 			>
-				<svg
-					aria-hidden="true"
-					width="16"
-					height="16"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="1.8"
-				>
-					<path d="M14 5l-7 7 7 7M7 12h13" />
-				</svg>
+				<ChromeIcon name="back" />
 			</Button>
 			<Brand />
-			{ sidebars }
-			<Dropdown
-				className="wpigma-design-switcher"
-				popoverProps={ { placement: 'bottom-start' } }
-				renderToggle={ ( { isOpen, onToggle } ) => (
-					<Button
-						className="wpigma-design-switcher-toggle"
-						aria-expanded={ isOpen }
-						onClick={ onToggle }
-					>
-						<span
-							className="wpigma-design-theme"
-							title={ themeName }
+			<div className="wpigma-design-breadcrumb">
+				<span className="wpigma-design-theme" title={ themeName }>
+					{ themeName }
+				</span>
+				<span className="wpigma-design-separator" aria-hidden="true">
+					/
+				</span>
+				<Dropdown
+					className="wpigma-design-switcher"
+					popoverProps={ { placement: 'bottom-start' } }
+					renderToggle={ ( { isOpen, onToggle } ) => (
+						<Button
+							className="wpigma-design-switcher-toggle"
+							aria-expanded={ isOpen }
+							onClick={ onToggle }
 						>
-							{ themeName }
-						</span>
-						<span
-							className="wpigma-design-separator"
-							aria-hidden="true"
-						>
-							/
-						</span>
-						<span
-							className="wpigma-design-name"
-							title={ design.name }
-						>
-							{ design.name }
-						</span>
-						<svg
-							aria-hidden="true"
-							className="wpigma-design-chevron"
-							width="12"
-							height="12"
-							viewBox="0 0 12 12"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="1.4"
-						>
-							<path d="M2 4l4 4 4-4" />
-						</svg>
-						<span
-							className={
-								'wpigma-design-state' +
-								( isLive ? ' is-live' : '' )
-							}
-						>
-							{ status }
-						</span>
-					</Button>
-				) }
-				renderContent={ ( { onClose } ) => (
-					<div className="wpigma-draft-menu-content wpigma-design-menu">
-						<p className="wpigma-design-menu-heading">
-							{ __( 'Designs', 'wpigma' ) }
-						</p>
-						{ [ live, ...drafts ]
-							.filter( Boolean )
-							.map( ( record ) => (
-								<Button
-									key={ record.id }
-									className="wpigma-design-choice"
-									aria-label={
-										record.name +
-										' ' +
-										( record.status === 'live'
-											? __( 'Live', 'wpigma' )
-											: __( 'Draft', 'wpigma' ) )
-									}
-									aria-pressed={ design.id === record.id }
+							<span
+								className="wpigma-design-name"
+								title={ design.name }
+							>
+								{ design.name }
+							</span>
+							<ChromeIcon name="chevronDown" />
+						</Button>
+					) }
+					renderContent={ ( { onClose } ) => (
+						<div className="wpigma-draft-menu-content wpigma-design-menu">
+							<div className="wpigma-design-rename">
+								<TextControl
+									label={ __( 'Design name', 'wpigma' ) }
+									hideLabelFromVision
+									value={ design.name }
 									disabled={ busy }
+									onChange={ onRename }
+								/>
+							</div>
+							<div className="wpigma-design-list">
+								{ [ live, ...drafts ]
+									.filter( Boolean )
+									.map( ( record ) => (
+										<Button
+											key={ record.id }
+											className="wpigma-design-choice"
+											aria-label={
+												record.name +
+												' ' +
+												( record.status === 'live'
+													? __( 'Live', 'wpigma' )
+													: __( 'Draft', 'wpigma' ) )
+											}
+											aria-pressed={
+												design.id === record.id
+											}
+											disabled={ busy }
+											onClick={ () => {
+												onSwitch( String( record.id ) );
+												onClose();
+											} }
+										>
+											<span className="wpigma-design-choice-name">
+												{ record.name }
+											</span>
+											<span
+												className={
+													'wpigma-design-state' +
+													( record.status === 'live'
+														? ' is-live'
+														: '' )
+												}
+											>
+												{ record.status === 'live'
+													? __( 'Live', 'wpigma' )
+													: __( 'Draft', 'wpigma' ) }
+											</span>
+											{ design.id === record.id && (
+												<ChromeIcon name="check" />
+											) }
+										</Button>
+									) ) }
+							</div>
+							<div className="wpigma-draft-menu-actions wpigma-design-new">
+								<Button
+									disabled={ busy || ! onNew }
+									title={ __(
+										'Start from live styles',
+										'wpigma'
+									) }
 									onClick={ () => {
-										onSwitch( String( record.id ) );
+										onNew();
 										onClose();
 									} }
 								>
-									<span className="wpigma-design-choice-name">
-										{ record.name }
-									</span>
-									<span
-										className={
-											'wpigma-design-state' +
-											( record.status === 'live'
-												? ' is-live'
-												: '' )
-										}
-									>
-										{ record.status === 'live'
-											? __( 'Live', 'wpigma' )
-											: __( 'Draft', 'wpigma' ) }
-									</span>
-									{ design.id === record.id && (
-										<span aria-hidden="true">✓</span>
-									) }
+									<ChromeIcon name="plus" />
+									{ __( 'New design', 'wpigma' ) }
 								</Button>
-							) ) }
-						<div className="wpigma-draft-menu-actions">
-							<Button
-								disabled={ busy || ! onNew }
-								onClick={ () => {
-									onNew();
-									onClose();
-								} }
-							>
-								{ __( 'New design from live', 'wpigma' ) }
-							</Button>
+							</div>
 						</div>
-						<div className="wpigma-draft-menu-actions">
-							<p className="wpigma-design-menu-heading">
-								{ __( 'Current design', 'wpigma' ) }
-							</p>
-							<TextControl
-								label={ __( 'Design name', 'wpigma' ) }
-								value={ design.name }
-								disabled={ busy }
-								onChange={ onRename }
-							/>
-							<Button
-								disabled={ busy || ! onDuplicate }
-								onClick={ () => {
-									onDuplicate();
-									onClose();
-								} }
-							>
-								{ __( 'Duplicate design', 'wpigma' ) }
-							</Button>
-							{ ! isLive && (
-								<>
-									<Button
-										disabled={
-											busy || ! design.id || dirty
-										}
-										onClick={ () => {
-											onPublish();
-											onClose();
-										} }
-									>
-										{ __( 'Publish design…', 'wpigma' ) }
-									</Button>
-									<Button
-										isDestructive
-										disabled={
-											busy || ! design.id || ! onDelete
-										}
-										onClick={ () => {
-											onDelete();
-											onClose();
-										} }
-									>
-										{ __( 'Delete design', 'wpigma' ) }
-									</Button>
-								</>
-							) }
-						</div>
-					</div>
-				) }
-			/>
+					) }
+				/>
+				<span
+					className={
+						'wpigma-design-state' + ( isLive ? ' is-live' : '' )
+					}
+				>
+					{ status }
+				</span>
+			</div>
 			<div className="wpigma-header-actions">
 				<Button
 					className="wpigma-site-action"
@@ -311,18 +258,7 @@ export function DesignHeader( {
 					label={ previewLabel }
 				>
 					<span>{ previewLabel }</span>
-					<svg
-						aria-hidden="true"
-						width="16"
-						height="16"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="1.6"
-						strokeLinejoin="round"
-					>
-						<path d="M13 4h7v7M20 4l-9 9M10 5H4v15h15v-6" />
-					</svg>
+					<ChromeIcon name="external" />
 				</Button>
 				<Button
 					variant="primary"
@@ -349,67 +285,123 @@ export function DesignHeader( {
 						</Button>
 					) }
 					renderContent={ ( { onClose } ) => (
-						<div className="wpigma-draft-menu-content wpigma-draft-menu-actions">
-							<Button
-								disabled={
-									busy || ! onUndo || ! design.undo?.length
-								}
-								onClick={ () => {
-									onUndo();
-									onClose();
-								} }
-							>
-								{ __( 'Undo', 'wpigma' ) }
-							</Button>
-							<Button
-								disabled={
-									busy || ! onRedo || ! design.redo?.length
-								}
-								onClick={ () => {
-									onRedo();
-									onClose();
-								} }
-							>
-								{ __( 'Redo', 'wpigma' ) }
-							</Button>
-							<Button
-								disabled={
-									! onPreview || busy || dirty || ! design.id
-								}
-								onClick={ () => {
-									onPreview();
-									onClose();
-								} }
-							>
-								{ previewLabel }
-							</Button>
-							<Button
-								disabled={ busy || ! onEditJSON }
-								onClick={ () => {
-									onEditJSON();
-									onClose();
-								} }
-							>
-								{ __( 'Edit design JSON', 'wpigma' ) }
-							</Button>
-							<Button
-								disabled={ ! onExport }
-								onClick={ () => {
-									onExport();
-									onClose();
-								} }
-							>
-								{ __( 'Export design JSON', 'wpigma' ) }
-							</Button>
-							<Button
-								disabled={ ! onExportLive }
-								onClick={ () => {
-									onExportLive();
-									onClose();
-								} }
-							>
-								{ __( 'Export live styles', 'wpigma' ) }
-							</Button>
+						<div className="wpigma-draft-menu-content wpigma-header-menu">
+							<div className="wpigma-menu-section">
+								<Button
+									disabled={ busy || ! onDuplicate }
+									onClick={ () => {
+										onDuplicate();
+										onClose();
+									} }
+								>
+									{ __( 'Duplicate design', 'wpigma' ) }
+								</Button>
+								{ ! isLive && (
+									<>
+										<Button
+											disabled={
+												busy ||
+												! design.id ||
+												dirty ||
+												! onPublish
+											}
+											onClick={ () => {
+												onPublish();
+												onClose();
+											} }
+										>
+											{ __(
+												'Publish design…',
+												'wpigma'
+											) }
+										</Button>
+										<Button
+											isDestructive
+											disabled={
+												busy ||
+												! design.id ||
+												! onDelete
+											}
+											onClick={ () => {
+												onDelete();
+												onClose();
+											} }
+										>
+											{ __( 'Delete design', 'wpigma' ) }
+										</Button>
+									</>
+								) }
+							</div>
+							{ sidebars }
+							<div className="wpigma-draft-menu-actions">
+								<Button
+									disabled={
+										busy ||
+										! onUndo ||
+										! design.undo?.length
+									}
+									onClick={ () => {
+										onUndo();
+										onClose();
+									} }
+								>
+									{ __( 'Undo', 'wpigma' ) }
+								</Button>
+								<Button
+									disabled={
+										busy ||
+										! onRedo ||
+										! design.redo?.length
+									}
+									onClick={ () => {
+										onRedo();
+										onClose();
+									} }
+								>
+									{ __( 'Redo', 'wpigma' ) }
+								</Button>
+								<Button
+									disabled={
+										! onPreview ||
+										busy ||
+										dirty ||
+										! design.id
+									}
+									onClick={ () => {
+										onPreview();
+										onClose();
+									} }
+								>
+									{ previewLabel }
+								</Button>
+								<Button
+									disabled={ busy || ! onEditJSON }
+									onClick={ () => {
+										onEditJSON();
+										onClose();
+									} }
+								>
+									{ __( 'Edit design JSON', 'wpigma' ) }
+								</Button>
+								<Button
+									disabled={ ! onExport }
+									onClick={ () => {
+										onExport();
+										onClose();
+									} }
+								>
+									{ __( 'Export design JSON', 'wpigma' ) }
+								</Button>
+								<Button
+									disabled={ ! onExportLive }
+									onClick={ () => {
+										onExportLive();
+										onClose();
+									} }
+								>
+									{ __( 'Export live styles', 'wpigma' ) }
+								</Button>
+							</div>
 						</div>
 					) }
 				/>
@@ -758,12 +750,17 @@ export function SidebarToggles( {
 			role="group"
 			aria-label={ __( 'Sidebars', 'wpigma' ) }
 		>
+			<p className="wpigma-design-menu-heading">
+				{ __( 'View', 'wpigma' ) }
+			</p>
 			<Button
 				label={ __( 'Layers', 'wpigma' ) }
 				aria-pressed={ ! leftCollapsed }
 				onClick={ onToggleLeft }
 			>
 				<ChromeIcon name="layers" />
+				<span>{ __( 'Layers', 'wpigma' ) }</span>
+				{ ! leftCollapsed && <ChromeIcon name="check" /> }
 			</Button>
 			<Button
 				label={ __( 'Inspector', 'wpigma' ) }
@@ -771,6 +768,8 @@ export function SidebarToggles( {
 				onClick={ onToggleRight }
 			>
 				<ChromeIcon name="inspector" />
+				<span>{ __( 'Inspector', 'wpigma' ) }</span>
+				{ ! rightCollapsed && <ChromeIcon name="check" /> }
 			</Button>
 		</div>
 	);
