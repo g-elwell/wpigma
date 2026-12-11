@@ -48,3 +48,5 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - Do not bypass pnpm's dependency isolation or approve arbitrary dependency build scripts; explicitly declare missing dependencies or allow only reviewed lifecycle scripts when needed.
 
 - Do not invent preset options: actual theme tokens only. Use constrained numeric, visual keyword and native media controls where possible, with explicit advanced CSS entry for values not representable by the simple editor.
+
+- Review [the component-suite audit](docs/design/component-suite-audit.md) before adding or replacing controls. Prefer public WordPress exports at the pinned package version; isolate experimental APIs in `src/ui/native.jsx`, never unlock private APIs. Native UI must preserve the draft Apply boundary, preset identity and partial overrides; fall back for unsupported values.

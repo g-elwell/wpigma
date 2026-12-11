@@ -1,4 +1,4 @@
-import { FrameHeader, CanvasToolbar, LayerRow, FrameSection } from './ui';
+import { FrameHeader, CanvasToolbar, LayerRow, FrameSection, SearchSelect } from './ui';
 import { useState, useEffect, useMemo, useRef } from '@wordpress/element';
 import {
 	Button,
@@ -213,10 +213,6 @@ function FrameSettings( {
 	onClose,
 } ) {
 	const [ draft, setDraft ] = useState( frame );
-	const [ search, setSearch ] = useState( '' );
-	const match = ( label, selected ) =>
-		selected ||
-		String( label ).toLowerCase().includes( search.trim().toLowerCase() );
 	const update = ( patch ) =>
 		setDraft( ( current ) => ( { ...current, ...patch } ) );
 	const records = sourceRecords( draft.source, data );
@@ -240,7 +236,6 @@ function FrameSettings( {
 				value={ draft.source }
 				options={ sourceOptions }
 				onChange={ ( source ) => {
-					setSearch( '' );
 					update( {
 						source,
 						record: '',
@@ -249,51 +244,28 @@ function FrameSettings( {
 					} );
 				} }
 			/>
-			{ ( draft.source === 'block' || records ) && (
-				<TextControl
-					label={ __( 'Search content', 'wpigma' ) }
-					value={ search }
-					onChange={ setSearch }
-				/>
-			) }
 			{ draft.source === 'block' && (
-				<SelectControl
+				<SearchSelect
+					key="block"
 					label={ __( 'Block', 'wpigma' ) }
 					value={ draft.block }
-					options={ blockTypes
-						.filter( ( item ) =>
-							match(
-								item.title || item.name,
-								item.name === draft.block
-							)
-						)
-						.map( ( item ) => ( {
-							label: item.title || item.name,
-							value: item.name,
-						} ) ) }
+					options={ blockTypes.map( ( item ) => ( {
+						label: item.title || item.name,
+						value: item.name,
+					} ) ) }
 					onChange={ ( block ) => update( { block } ) }
 				/>
 			) }
 			{ records && (
-				<SelectControl
+				<SearchSelect
+					key={ draft.source }
 					label={ __( 'Content', 'wpigma' ) }
 					value={ draft.record }
-					options={ options(
-						records.filter( ( item ) =>
-							match(
-								title( item ),
-								String( item.id ) === draft.record
-							)
-						)
-					) }
+					options={ options( records ).filter( ( item ) => item.value ) }
 					onChange={ ( record ) =>
 						update( {
 							record,
-							name: title(
-								records.find(
-									( item ) => String( item.id ) === record
-								) || draft
-							),
+							name: title( records.find( ( item ) => String( item.id ) === record ) || draft ),
 						} )
 					}
 				/>
@@ -305,10 +277,11 @@ function FrameSettings( {
 				'pattern',
 				'block',
 			].includes( draft.source ) && (
-				<SelectControl
+				<SearchSelect
+					allowReset
 					label={ __( 'Post context (optional)', 'wpigma' ) }
 					value={ draft.post }
-					options={ options( data.posts ) }
+					options={ options( data.posts ).filter( ( item ) => item.value ) }
 					onChange={ ( post ) => update( { post } ) }
 				/>
 			) }

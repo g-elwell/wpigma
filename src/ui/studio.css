@@ -1144,23 +1144,11 @@ body:has(#wpigma-root) .components-modal__header-heading {
 	border-radius: var(--wpigma-radius);
 }
 
-.wpigma-visual-choices.is-position {
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	max-width: 180px;
-}
-
 .wpigma-visual-choices .components-button {
 	display: grid;
 	place-items: center;
 	min-height: var(--wpigma-control-height);
 	padding: 6px;
-}
-
-.wpigma-position-mark {
-	width: 7px;
-	height: 7px;
-	background: currentcolor;
-	border-radius: 2px;
 }
 
 .wpigma-alignment-mark {
@@ -1213,4 +1201,37 @@ body:has(#wpigma-root) .components-modal__header-heading {
 	min-width: var(--wpigma-control-height);
 	padding: 0;
 	justify-content: center;
+}
+
+.wpigma-native-box,
+.wpigma-native-position,
+.wpigma-value-field .components-font-size-picker {
+	min-width: 0;
+}
+
+.wpigma-native-box .components-border-radius-control {
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.wpigma-native-position {
+	display: flex;
+	justify-content: center;
+}
+
+.wpigma-property-search {
+	padding: var(--wpigma-space-3);
+}
+
+.wpigma-colour-swatch .component-color-indicator {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+}
+
+.wpigma-value-custom .wpigma-value-input {
+	grid-template-columns: minmax(0, 1fr);
 }

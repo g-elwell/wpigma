@@ -7,6 +7,7 @@ import {
 	Notice,
 	Popover,
 	Modal,
+	SearchControl,
 } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -317,9 +318,10 @@ function Field( {
 		);
 	} else if ( definition?.kind === 'units' ) {
 		control = <UnitsField value={ value } onChange={ setValue } />;
-	} else if ( definition?.kind === 'duotone' ) {
+	} else if ( definition?.kind === 'duotone' && ( value === undefined || Array.isArray( value ) ) ) {
 		control = (
 			<DuotoneField
+				colours={ presets.color || [] }
 				label={ nameLabel }
 				value={ value }
 				tokens={ selectedTokens }
@@ -806,6 +808,9 @@ export default function Inspector( {
 	onChange,
 	schema,
 } ) {
+	const [ search, setSearch ] = useState( '' );
+	const query = search.trim().toLowerCase();
+	const matches = ( group, name ) => ! query || ( label( group ) + ' ' + label( name ) ).toLowerCase().includes( query );
 	const presets = Object.fromEntries(
 		Object.entries( PRESET_FIELDS ).map( ( [ type, metadata ] ) => {
 			const root = [ 'settings', ...metadata.path ];
@@ -892,25 +897,31 @@ export default function Inspector( {
 	const groups = Object.entries( definitions ).filter(
 		( [ group, fields ] ) =>
 			isObject( fields ) &&
-			! [ 'blocks', 'elements', 'variations' ].includes( group )
+			! [ 'blocks', 'elements', 'variations' ].includes( group ) &&
+			Object.entries( fields ).some( ( [ name, marker ] ) => ( ! target.length || marker !== 'top' ) && matches( group, name ) )
 	);
 	const leaves = Object.entries( definitions ).filter(
 		( [ group, fields ] ) =>
 			! isObject( fields ) &&
-			! [ 'blocks', 'elements', 'variations' ].includes( group )
+			! [ 'blocks', 'elements', 'variations' ].includes( group ) && matches( '', group )
 	);
 	return (
 		<>
+			<div className="wpigma-property-search">
+				<SearchControl label={ __( 'Search properties', 'wpigma' ) } value={ search } onChange={ setSearch } __nextHasNoMarginBottom />
+			</div>
+			{ query && ! groups.length && ! leaves.length && <p className="wpigma-muted wpigma-property-search">{ __( 'No matching properties.', 'wpigma' ) }</p> }
 			{ groups.map( ( [ group, fields ], index ) => (
 				<PanelBody
 					title={ label( group ) }
 					key={ group }
+					opened={ query ? true : undefined }
 					initialOpen={ index < 2 }
 				>
 					{ Object.entries( fields )
 						.filter(
-							( [ , marker ] ) =>
-								! target.length || marker !== 'top'
+							( [ name, marker ] ) =>
+								( ! target.length || marker !== 'top' ) && matches( group, name )
 						)
 						.map( ( [ name, marker ] ) => (
 							<Field
@@ -930,6 +941,7 @@ export default function Inspector( {
 			{ leaves.length > 0 && (
 				<PanelBody
 					title={ __( 'Additional properties', 'wpigma' ) }
+					opened={ query ? true : undefined }
 					initialOpen={ false }
 				>
 					{ leaves

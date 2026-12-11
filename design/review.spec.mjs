@@ -213,7 +213,7 @@ test( 'colour field preserves references and separates custom edits from token d
 	await expect( trigger ).toContainText( 'Linked token' );
 	await trigger.click();
 	const chooser = page.getByRole( 'dialog', { name: 'Text colour' } );
-	await chooser.getByRole( 'textbox', { name: 'Search colour tokens' } ).fill( 'moss' );
+	await chooser.getByRole( 'searchbox', { name: 'Search colour tokens' } ).fill( 'moss' );
 	await expect( chooser.locator( '.wpigma-colour-option' ) ).toHaveCount( 2 );
 	await chooser.getByRole( 'button', { name: /Moss alternative/ } ).click();
 	await expect( page.getByTestId( 'text-value' ) ).toHaveText( 'var:preset|color|moss-alt' );
@@ -273,7 +273,7 @@ test( 'shared fields select native presets and edit corners and dimensions delib
 	await radius.getByRole( 'button', { name: 'Corners' } ).click();
 	await radius.getByRole( 'combobox', { name: 'Top left' } ).selectOption( 'var:preset|border-radius|soft' );
 	await expect( page.getByTestId( 'radius-value' ) ).toHaveText( '{"topLeft":"var:preset|border-radius|soft","topRight":"12px","bottomRight":"12px","bottomLeft":"12px"}' );
-	await page.getByRole( 'combobox', { name: 'Font size', exact: true } ).selectOption( 'var:preset|font-size|heading' );
+	await page.getByRole( 'radio', { name: 'Heading', exact: true } ).click();
 	await expect( page.getByTestId( 'size-value' ) ).toHaveText( 'var:preset|font-size|heading' );
 } );
 
@@ -285,6 +285,7 @@ test( 'preset controls appear only when actual tokens exist', async ( { page } )
 	await expect( select.locator( 'option' ) ).toHaveCount( 4 );
 	await expect( select.locator( 'option[value="4px"]' ) ).toHaveCount( 0 );
 	const without = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Radius without tokens' } ) } );
+	await without.getByRole( 'button', { name: 'Advanced box values' } ).click();
 	await expect( without.getByRole( 'combobox', { name: 'Plain radius', exact: true } ) ).toHaveCount( 0 );
 	await expect( without.getByRole( 'button', { name: 'Custom value…' } ) ).toHaveCount( 0 );
 	await expect( without.getByRole( 'slider', { name: 'Corner radius (px)' } ) ).toBeVisible();
@@ -303,6 +304,7 @@ test( 'numeric fields, visual choices and media selection preserve explicit appl
 	await page.setViewportSize( { width: 1000, height: 1200 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );
 	const plain = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Radius without tokens' } ) } );
+	await plain.getByRole( 'button', { name: 'Advanced box values' } ).click();
 	await plain.getByRole( 'button', { name: 'Enter CSS expression…' } ).click();
 	await plain.getByRole( 'textbox', { name: 'Plain radius' } ).fill( 'clamp(4px, 2vw, 24px)' );
 	await expect( page.getByTestId( 'plain-radius-value' ) ).toHaveText( '"12px"' );
@@ -310,7 +312,7 @@ test( 'numeric fields, visual choices and media selection preserve explicit appl
 	await expect( page.getByTestId( 'plain-radius-value' ) ).toHaveText( '"clamp(4px, 2vw, 24px)"' );
 	await page.getByRole( 'group', { name: 'Alignment', exact: true } ).getByRole( 'button', { name: 'Right', exact: true } ).click();
 	await expect( page.getByTestId( 'align-value' ) ).toHaveText( 'right' );
-	await page.getByRole( 'group', { name: 'Position', exact: true } ).getByRole( 'button', { name: 'Bottom right', exact: true } ).click();
+	await page.getByRole( 'grid', { name: 'Position', exact: true } ).getByRole( 'gridcell', { name: 'bottom right', exact: true } ).click();
 	await expect( page.getByTestId( 'position-value' ) ).toHaveText( 'right bottom' );
 	await page.getByRole( 'button', { name: 'Choose from media library' } ).click();
 	await expect( page.getByTestId( 'image-value' ) ).toHaveText( '/initial.jpg' );
@@ -344,4 +346,38 @@ test( 'reopening a simple shadow preserves its existing dimensions and colour', 
 	await expect( shadow.getByRole( 'slider', { name: 'Vertical offset' } ) ).toHaveValue( '7' );
 	await expect( shadow.getByRole( 'slider', { name: 'Blur' } ) ).toHaveValue( '20' );
 	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( 'none' );
+} );
+
+test( 'native spacing and radius controls stage changes before application', async ( { page } ) => {
+	await page.setViewportSize( { width: 1000, height: 1200 } );
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--native-suite&viewMode=story' );
+	const radius = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Native radius' } ) } );
+	await expect( radius.locator( '.components-border-radius-control' ) ).toBeVisible();
+	const slider = radius.getByRole( 'slider', { name: 'Border radius' } );
+	await slider.focus();
+	await page.keyboard.press( 'ArrowRight' );
+	await expect( page.getByTestId( 'native-radius' ) ).toHaveText( '"12px"' );
+	await radius.getByRole( 'button', { name: 'Apply value' } ).click();
+	await expect( page.getByTestId( 'native-radius' ) ).not.toHaveText( '"12px"' );
+	const spacing = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Native spacing' } ) } );
+	await expect( spacing.getByRole( 'group', { name: 'Padding' } ) ).toBeVisible();
+	await expect( spacing.getByRole( 'button', { name: 'Apply value' } ) ).toBeDisabled();
+	const content = page.getByRole( 'combobox', { name: 'Content' } );
+	await content.fill( 'Contact' );
+	await page.getByRole( 'option', { name: 'Contact us' } ).click();
+	await expect( page.getByTestId( 'native-content' ) ).toHaveText( '2' );
+} );
+
+test( 'property search opens matching groups without writing values', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	const inspector = page.locator( '.wpigma-inspector' );
+	const search = inspector.getByRole( 'searchbox', { name: 'Search properties' } );
+	await search.fill( 'radius' );
+	await expect( inspector.getByText( 'Radius', { exact: true } ).first() ).toBeVisible();
+	await expect( inspector.getByText( 'Font Size', { exact: true } ) ).toHaveCount( 0 );
+	await search.fill( 'no-such-property' );
+	await expect( inspector.getByText( 'No matching properties.' ) ).toBeVisible();
+	await search.fill( '' );
+	await expect( inspector.getByText( 'Font Size', { exact: true } ).first() ).toBeVisible();
 } );
