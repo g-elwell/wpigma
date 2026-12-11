@@ -146,8 +146,7 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	await expect( tokens ).toBeFocused();
 	await expect( nav.getByRole( 'region', { name: 'Frames' } ).getByRole( 'button', { name: 'Add frame', exact: true } ) ).toBeVisible();
 	const marker = nav.getByRole( 'img', { name: 'Active preview' } );
-	await expect( marker ).toHaveCount( 1 );
-	await expect( marker ).toBeVisible();
+	await expect( marker ).toHaveCount( 0 );
 	await expect( page.locator( '.wpigma-header' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
 	await expect( page.locator( '.wpigma-inspector' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
 	const stage = page.locator( '.wpigma-stage' );
@@ -174,9 +173,9 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	expect( pattern ).toEqual( { width: 240, height: 192, mark: brandMark, solid: 15, outline: 15 } );
 	await expect( page.locator( '.wpigma-story-page' ).first() ).toHaveCSS( 'background-color', 'rgb(250, 248, 241)' );
 	await nav.getByRole( 'button', { name: 'Home · mobile', exact: true } ).click();
-	await expect( nav.locator( '.wpigma-frame-layer' ).last().getByRole( 'img', { name: 'Active preview' } ) ).toBeVisible();
+	await expect( nav.locator( '.wpigma-frame-layer' ).last().locator( '.wpigma-layer-row' ) ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
 	await tokens.click();
-	await expect( nav.locator( '.wpigma-frame-layer' ).last().getByRole( 'img', { name: 'Active preview' } ) ).toBeVisible();
+	await expect( nav.locator( '.wpigma-layer-row.is-active, .wpigma-layer-row.contains-selection' ) ).toHaveCount( 0 );
 } );
 
 test( 'Pigment mobile navigation preserves touch targets', async ( { page } ) => {
@@ -207,17 +206,60 @@ test( 'shared layer disclosure preserves selection and nested block opens inspec
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const nav = page.locator( '.wpigma-left' );
 	const frame = nav.locator( '.wpigma-frame-layer' ).first();
-	await expect( frame.getByRole( 'button', { name: 'Expand frame' } ) ).toHaveAttribute( 'aria-expanded', 'false' );
+	await expect( frame.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ) ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( frame.getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
 	await expect( nav.getByRole( 'button', { name: 'Global', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
-	await frame.getByRole( 'button', { name: 'Expand frame' } ).click();
+	await frame.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ).click();
 	await expect( frame.getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
-	await frame.locator( '.wpigma-layer-tree li' ).filter( { has: page.getByRole( 'button', { name: 'Hero', exact: true } ) } ).getByRole( 'button', { name: 'Expand block' } ).click();
+	await frame.locator( '.wpigma-layer-tree li' ).filter( { has: page.getByRole( 'button', { name: 'Hero', exact: true } ) } ).getByRole( 'button', { name: 'Expand block: Hero' } ).click();
 	const heading = frame.getByRole( 'button', { name: 'Heading', exact: true } );
 	await heading.click();
 	await expect( heading ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Heading', exact: true } ) ).toBeVisible();
 } );
+test( 'frame selection and disclosure are independent and accessible', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
+	const nav = page.locator( '.wpigma-left' );
+	const frame = nav.locator( '.wpigma-frame-layer' ).first();
+	const row = frame.locator( '.wpigma-layer-row' ).first();
+	const select = frame.getByRole( 'button', { name: 'Home · desktop', exact: true } );
+	const disclosure = frame.getByRole( 'button', { name: /^(Expand|Collapse) frame: Home · desktop$/ } );
+	const childList = frame.locator( 'ul.wpigma-layer-tree' ).first();
+	await expect( disclosure ).toHaveAttribute( 'aria-controls', await childList.getAttribute( 'id' ) );
+	await expect( childList ).toBeHidden();
+	await expect( nav.locator( '.wpigma-frame-list > li' ) ).toHaveCount( 2 );
+	await select.click();
+	await expect( select ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( row ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
+	await expect( disclosure ).toHaveAttribute( 'aria-expanded', 'false' );
+	await expect( page.locator( '.wpigma-preview-card' ).first() ).toHaveClass( /is-selected/ );
+	await nav.getByRole( 'button', { name: 'Global', exact: true } ).click();
+	await page.locator( '.wpigma-preview-card' ).first().locator( '.wpigma-frame-name' ).click();
+	await expect( select ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( row ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
+	await expect( disclosure ).toHaveAttribute( 'aria-expanded', 'false' );
+	await disclosure.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( disclosure ).toHaveAttribute( 'aria-expanded', 'true' );
+	await expect( childList ).toBeVisible();
+	await expect( select ).toHaveAttribute( 'aria-pressed', 'true' );
+	await page.keyboard.press( 'Space' );
+	await expect( childList ).toBeHidden();
+	await page.locator( '.wpigma-story-page h2' ).first().click();
+	await expect( disclosure ).toHaveAttribute( 'aria-expanded', 'false' );
+	await expect( select ).toHaveAttribute( 'aria-pressed', 'false' );
+	await expect( select ).toHaveAccessibleDescription( 'Contains the selected element' );
+	await expect( row ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
+	await disclosure.click();
+	await frame.getByRole( 'button', { name: 'Expand block: Hero' } ).click();
+	await expect( frame.getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+	const leaf = nav.locator( '.wpigma-frame-layer' ).last();
+	await expect( leaf.locator( '[aria-expanded]' ) ).toHaveCount( 0 );
+	await expect( leaf.getByRole( 'button', { name: 'Home · mobile', exact: true } ) ).toBeVisible();
+	await expect( nav.getByRole( 'img', { name: 'Active preview' } ) ).toHaveCount( 0 );
+} );
+
 test( 'global tabs and inspector disclosures retain session state', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
@@ -240,7 +282,8 @@ test( 'global tabs and inspector disclosures retain session state', async ( { pa
 	await nav.getByRole( 'button', { name: 'Global', exact: true } ).click();
 	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
 	await page.locator( '.wpigma-story-page h2' ).first().click();
-	await expect( page.locator( '.wpigma-left' ).getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( page.locator( '.wpigma-left' ).getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
+	await expect( page.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ) ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( styles ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
 	await settings.click();

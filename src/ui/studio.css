@@ -218,7 +218,7 @@
 	border-radius: var(--wpigma-radius);
 }
 
-.wpigma-layer-row:not(.is-active):hover {
+.wpigma-layer-row:not(.is-active, .contains-selection):hover {
 	background: var(--wpigma-hover);
 }
 
@@ -472,8 +472,21 @@ body:has(#wpigma-root) .components-modal__header-heading {
 	gap: 0;
 }
 
-.wpigma-layer-row.contains-selection:not(.is-active) .wpigma-layer-label {
+.wpigma-layer-row.contains-selection .wpigma-layer-label {
 	font-weight: 600;
+}
+
+.wpigma-frame-list {
+	list-style: disc;
+	margin: 0;
+	padding: 0;
+}
+
+/* Hide visual bullets without removing native list semantics in WebKit. */
+.wpigma-frame-list > li::marker,
+.wpigma-layer-tree > li::marker {
+	color: transparent;
+	font-size: 0;
 }
 
 .wpigma-layer-toggle.components-button {
@@ -793,17 +806,18 @@ body:has(#wpigma-root) .components-modal__header-heading {
 	background-color: transparent;
 }
 
-#wpigma-root .wpigma-layer-row.is-active .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle) {
-	color: var(--wpigma-accent-ink);
+#wpigma-root .wpigma-layer-row:is(.is-active, .contains-selection) .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle) {
+	color: var(--wpigma-ink);
 	background-color: transparent;
 }
 
 #wpigma-root .wpigma-layer-row .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle):hover {
-	background-color: var(--wpigma-hover);
+	background-color: transparent;
 }
 
-#wpigma-root .wpigma-layer-row.is-active .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle):hover {
-	background-color: var(--wpigma-selected-hover);
+#wpigma-root .wpigma-layer-row .components-button:focus:not(:focus-visible) {
+	outline: none;
+	box-shadow: none;
 }
 
 #wpigma-root .wpigma-layer-row .components-button:focus-visible {
@@ -1251,21 +1265,13 @@ body:has(#wpigma-root) .components-modal__header-heading {
 	font-size: var(--wpigma-text-heading);
 }
 
-.wpigma-left .wpigma-layer-row.is-active-preview:not(.is-active) {
-	background: var(--wpigma-nav-hover);
+.wpigma-left .wpigma-layer-row:is(.is-active, .contains-selection) {
+	background: var(--wpigma-nav-pressed);
+	color: var(--wpigma-nav-ink);
 }
 
-.wpigma-active-preview-marker {
-	flex: 0 0 8px;
-	width: 8px;
-	height: 8px;
-	margin-inline: var(--wpigma-space-2);
-	border-radius: 50%;
-	background: var(--wpigma-signal);
-}
-
-.wpigma-left .wpigma-layer-row.is-active .wpigma-chrome-icon {
-	color: var(--wpigma-on-accent);
+.wpigma-left .wpigma-layer-row:is(.is-active, .contains-selection) .wpigma-chrome-icon {
+	color: var(--wpigma-nav-ink);
 }
 
 #wpigma-root .wpigma-left .wpigma-add-frame.components-button {

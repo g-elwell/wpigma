@@ -75,11 +75,6 @@
 	border-radius: var(--wpigma-radius);
 }
 
-.wpigma-layer-row.is-active {
-	background: var(--wpigma-selected);
-	color: var(--wpigma-accent-ink);
-}
-
 .wpigma-layer-toggle.components-button {
 	min-width: 25px;
 	width: 25px;
@@ -99,7 +94,7 @@
 }
 
 .wpigma-layer-tree {
-	list-style: none;
+	list-style: disc;
 	margin: 0 0 0 17px;
 	padding: 0 0 0 5px;
 	border-left: 1px solid var(--wpigma-border);

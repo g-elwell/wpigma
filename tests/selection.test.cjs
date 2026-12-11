@@ -31,14 +31,3 @@ test( 'preview hit testing never guesses which repeated block was clicked', asyn
 	assert.deepEqual( uniqueBlockPath( blocks, 'core/heading', 'b' ), [ 0, 1 ] );
 	assert.deepEqual( uniqueBlockPath( blocks, 'core/group' ), [ 0 ] );
 } );
-test( 'disclosure reveals only frame and block ancestors without losing existing expansion', async () => {
-	const { revealFrameAncestors } = await modulePromise;
-	const initial = {};
-	assert.equal( revealFrameAncestors( initial, { type: 'frame', frameId: 'f' }, 'f' ), initial );
-	const block = { type: 'block', frameId: 'f', blockPath: [ 0, 1, 2 ] };
-	assert.equal( revealFrameAncestors( initial, block, 'other' ), initial );
-	const expanded = revealFrameAncestors( { '4': true }, block, 'f' );
-	assert.deepEqual( expanded, { '': true, '0': true, '0/1': true, '4': true } );
-	assert.equal( revealFrameAncestors( expanded, block, 'f' ), expanded );
-	assert.deepEqual( revealFrameAncestors( {}, { ...block, blockPath: null }, 'f' ), { '': true } );
-} );

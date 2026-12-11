@@ -36,12 +36,7 @@ import {
 	frameHeight,
 } from './frames';
 import { stableJSON } from './document';
-import {
-	sameBlockPath,
-	isPathAncestor,
-	uniqueBlockPath,
-	revealFrameAncestors,
-} from './selection';
+import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
 
 const createFrameId = () =>
@@ -360,6 +355,7 @@ function usePreviewSelection( ref, callback, enabled ) {
 				.closest?.( 'h1,h2,h3,h4,h5,h6,a,button,figcaption,cite' )
 				?.tagName.toLowerCase();
 			if ( ! name && ! element ) {
+				latest.current();
 				return;
 			}
 			event.preventDefault();
@@ -494,6 +490,9 @@ function PreviewFrame( {
 		body,
 		( block, element, clientId ) => {
 			onSelect();
+			if ( ! block && ! element ) {
+				return;
+			}
 			onInspect(
 				frame.id,
 				block,
@@ -660,7 +659,7 @@ function BlockLayer( {
 		sameBlockPath( selection.blockPath, path ) &&
 		selection.blockName === block.name;
 	const containsSelection =
-		inFrame && isPathAncestor( path, selection.blockPath );
+		inFrame && ! expanded && isPathAncestor( path, selection.blockPath );
 	const name =
 		blockTypes.find( ( item ) => item.name === block.name )?.title ||
 		block.name;
@@ -673,16 +672,15 @@ function BlockLayer( {
 		'core/column': 'group',
 	};
 	return (
-		<li>
-			<LayerRow
-				name={ name }
-				icon={ icons[ block.name ] || 'block' }
-				active={ active }
-				containsSelection={ containsSelection }
-				expanded={ expanded }
-				onToggle={ hasChildren ? () => onToggle( key ) : undefined }
-				onSelect={ () => onInspect( frameId, block.name, '', path ) }
-			/>
+		<LayerRow
+			name={ name }
+			icon={ icons[ block.name ] || 'block' }
+			active={ active }
+			containsSelection={ containsSelection }
+			expanded={ expanded }
+			onToggle={ hasChildren ? () => onToggle( key ) : undefined }
+			onSelect={ () => onInspect( frameId, block.name, '', path ) }
+		>
 			{ hasChildren && expanded && (
 				<BlockLayers
 					blocks={ block.innerBlocks }
@@ -695,7 +693,7 @@ function BlockLayer( {
 					onInspect={ onInspect }
 				/>
 			) }
-		</li>
+		</LayerRow>
 	);
 }
 function BlockLayers( {
@@ -708,27 +706,22 @@ function BlockLayers( {
 	expansion,
 	onToggle,
 } ) {
-	return (
-		<ul className="wpigma-layer-tree">
-			{ blocks.map( ( block, index ) => (
-				<BlockLayer
-					key={ index + ':' + block.name }
-					block={ block }
-					path={ [ ...parentPath, index ] }
-					expansion={ expansion }
-					onToggle={ onToggle }
-					frameId={ frameId }
-					selection={ selection }
-					blockTypes={ blockTypes }
-					onInspect={ onInspect }
-				/>
-			) ) }
-		</ul>
-	);
+	return blocks.map( ( block, index ) => (
+		<BlockLayer
+			key={ index + ':' + block.name }
+			block={ block }
+			path={ [ ...parentPath, index ] }
+			expansion={ expansion }
+			onToggle={ onToggle }
+			frameId={ frameId }
+			selection={ selection }
+			blockTypes={ blockTypes }
+			onInspect={ onInspect }
+		/>
+	) );
 }
 function FrameLayer( {
 	frame,
-	activePreview,
 	selection,
 	data,
 	home,
@@ -736,9 +729,7 @@ function FrameLayer( {
 	onSelect,
 	onInspect,
 } ) {
-	const [ expansion, setExpansion ] = useState( () =>
-		revealFrameAncestors( {}, selection, frame.id )
-	);
+	const [ expansion, setExpansion ] = useState( {} );
 	const expanded = !! expansion[ '' ];
 	const toggle = ( key ) =>
 		setExpansion( ( current ) => ( {
@@ -747,46 +738,34 @@ function FrameLayer( {
 		} ) );
 	const source = useFrameSource( frame, data, home );
 	const active = selection.type === 'frame' && selection.frameId === frame.id;
+	const hasChildren = source.blocks.length > 0;
 	const containsSelection =
-		selection.type === 'block' && selection.frameId === frame.id;
-	useEffect( () => {
-		setExpansion( ( current ) =>
-			revealFrameAncestors( current, selection, frame.id )
-		);
-	}, [ selection, frame.id ] );
+		selection.type === 'block' &&
+		selection.frameId === frame.id &&
+		( ! expanded || ! hasChildren || ! selection.blockPath?.length );
 	return (
-		<div className="wpigma-frame-layer">
-			<LayerRow
-				name={ frame.name }
-				icon="frame"
-				kind="frame"
-				activePreview={ activePreview }
-				active={ active }
-				containsSelection={ containsSelection }
-				expanded={ expanded }
-				onToggle={ () => toggle( '' ) }
-				onSelect={ () => onSelect( frame.id ) }
-			/>
-			{ expanded &&
-				( source.blocks.length ? (
-					<BlockLayers
-						blocks={ source.blocks }
-						expansion={ expansion }
-						onToggle={ toggle }
-						frameId={ frame.id }
-						selection={ selection }
-						blockTypes={ blockTypes }
-						onInspect={ onInspect }
-					/>
-				) : (
-					<p className="wpigma-layer-empty">
-						{ __(
-							'No block structure available for this preview.',
-							'wpigma'
-						) }
-					</p>
-				) ) }
-		</div>
+		<LayerRow
+			name={ frame.name }
+			icon="frame"
+			kind="frame"
+			active={ active }
+			containsSelection={ containsSelection }
+			expanded={ expanded }
+			onToggle={ hasChildren ? () => toggle( '' ) : undefined }
+			onSelect={ () => onSelect( frame.id ) }
+		>
+			{ hasChildren && expanded && (
+				<BlockLayers
+					blocks={ source.blocks }
+					expansion={ expansion }
+					onToggle={ toggle }
+					frameId={ frame.id }
+					selection={ selection }
+					blockTypes={ blockTypes }
+					onInspect={ onInspect }
+				/>
+			) }
+		</LayerRow>
 	);
 }
 export function FrameNavigator( {
@@ -826,25 +805,28 @@ export function FrameNavigator( {
 			canAdd={ !! canvas && canvas.frames.length < MAX_FRAMES }
 			onAdd={ () => onRequest( { type: 'add' } ) }
 		>
-			{ canvas?.frames.map( ( frame ) => (
-				<FrameLayer
-					key={ frame.id }
-					frame={ frame }
-					activePreview={ canvas.active === frame.id }
-					selection={ selection }
-					data={ data }
-					home={ bootstrap.home }
-					blockTypes={ blockTypes }
-					onSelect={ ( id ) => {
-						activate( id );
-						onFrameSelect( id );
-					} }
-					onInspect={ ( id, name, element, path ) => {
-						activate( id );
-						onInspect( id, name, element, path );
-					} }
-				/>
-			) ) }
+			{ !! canvas?.frames.length && (
+				<ul className="wpigma-frame-list">
+					{ canvas?.frames.map( ( frame ) => (
+						<FrameLayer
+							key={ frame.id }
+							frame={ frame }
+							selection={ selection }
+							data={ data }
+							home={ bootstrap.home }
+							blockTypes={ blockTypes }
+							onSelect={ ( id ) => {
+								activate( id );
+								onFrameSelect( id );
+							} }
+							onInspect={ ( id, name, element, path ) => {
+								activate( id );
+								onInspect( id, name, element, path );
+							} }
+						/>
+					) ) }
+				</ul>
+			) }
 			{ ! canvas?.frames.length && (
 				<p className="wpigma-layer-empty">
 					{ canvas
