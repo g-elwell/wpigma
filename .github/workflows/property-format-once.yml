@@ -19,8 +19,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Apply repository lint autofixes
         run: |
-          pnpm run lint:js -- --fix || true
-          pnpm run lint:css -- --fix || true
+          pnpm run lint:js --fix || true
+          pnpm run lint:css --fix || true
       - name: Commit source-only formatting
         run: |
           git config user.name 'github-actions[bot]'
