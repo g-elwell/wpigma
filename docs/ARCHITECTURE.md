@@ -60,3 +60,25 @@ Avoid direct theme-file editing, competing design tokens, custom rendering, prop
 The bootstrap and theme-context ability share the native runtime context service. Path provenance reports declarations from core, block, theme and selected user layer independently, and a native resolved result. Published comparison is not part of draft inheritance. Preset origin arrays and CSS cascade are not flattened or inferred.
 
 Saved drafts can start a separate frontend preview via a nonce-protected browser navigation; the cookie is host-only, HttpOnly, SameSite=Lax, signed and bound to the site, theme, user and WordPress login session. It expires after one hour. Each eligible GET/HEAD request reloads the draft, clears native theme JSON caches and substitutes the user layer. Admin, REST, feed, iframe and write requests are excluded. The toolbar switches saved drafts and exits. The preview is not an editing sandbox; normal frontend interactions can have side effects. External object caching is fail-closed by default; only opt in after verifying nonpersistent theme_json groups and page-cache bypass. No guarantee is made for arbitrary third-party caches or plugins. The get-preview-url ability returns a browser navigation link, not a preview mutation. Editor preview and full runtime validation remain outstanding.
+
+## Persistent canvas abilities
+
+`wpigma/get-canvas` reads the current authenticated user's canvas for an explicit saved draft. `wpigma/update-canvas` applies an ordered batch of add-frame, update-frame, remove-frame or set-view operations against that canvas revision. Composition frames use the existing native block markup field. No additional composition store, native post/pattern writes or publishing are introduced. Reusable cross-draft composition entities remain a separate design decision; existing compositions can be copied through markup or native pattern references.
+
+Both UI and abilities use the shared user-meta persistence service. The browser requests `GET /wpigma/v1/canvas/{id}?snapshot=1` and sends `expectedRevision` on writes; old unversioned writes are rejected rather than overwriting changes made by an agent. The legacy GET shape is preserved. A conflict stops queued writes and uses the existing explicit reload/discard interaction. An open tab is not automatically refreshed by server-side changes. Existing user-meta writes use WordPress's previous-value condition; first creation is optimistic because user metadata has no unique database constraint. No database-wide atomicity is claimed. Composition markup from agents must pass native WordPress post sanitisation; the operation rejects unsafe content rather than silently rewriting it. URL frames require a public same-site URL and frontend renderer.
+
+Example (after reading a canvas revision):
+
+```json
+{
+  "draftId": 42,
+  "expectedRevision": "<canvas revision>",
+  "changes": [
+    {"operation":"add-frame","frameId":"card-desktop","frame":{"source":"composition","name":"Card desktop","width":1200,"markup":"<!-- wp:paragraph --><p>Example</p><!-- /wp:paragraph -->"}},
+    {"operation":"add-frame","frameId":"card-mobile","frame":{"source":"composition","name":"Card mobile","width":390,"x":1300,"markup":"<!-- wp:paragraph --><p>Example</p><!-- /wp:paragraph -->"}},
+    {"operation":"set-view","view":{"mode":"canvas","active":"card-mobile"}}
+  ]
+}
+```
+
+Validation: deterministic frame operations, preservation, invalid frame rejection, missing-state reads and stale revision handling are smoke-tested. Live WordPress tests must cover permissions, native block rendering, current-user isolation, concurrent writes, queued browser saves, reload after conflict and ability schemas. The next client abilities should reuse wpigma/selection and wpigma/canvas stores, not introduce another selection model.

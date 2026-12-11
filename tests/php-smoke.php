@@ -69,3 +69,40 @@ $source = json_decode( '{"styles":{"color":{"text":null,"background":false}}}' )
 check( WPigma\declared_value( $source, array( 'styles', 'color', 'text' ) ) === array( 'present' => true, 'valueJson' => 'null' ), 'Declared null is not missing' );
 check( WPigma\declared_value( $source, array( 'styles', 'color', 'background' ) ) === array( 'present' => true, 'valueJson' => 'false' ), 'Declared false preserved' );
 check( WPigma\declared_value( $source, array( 'styles', 'color', 'missing' ) ) === array( 'present' => false, 'valueJson' => 'null' ), 'Missing declaration distinguished' );
+
+$initial = WPigma\initial_canvas();
+$changes = array(
+	array( 'operation' => 'add-frame', 'frameId' => 'desktop', 'frame' => array( 'source' => 'composition', 'name' => 'Card', 'width' => 1200, 'markup' => '<!-- wp:paragraph /-->' ) ),
+	array( 'operation' => 'add-frame', 'frameId' => 'mobile', 'frame' => array( 'source' => 'composition', 'name' => 'Card mobile', 'width' => 390, 'markup' => '<!-- wp:paragraph /-->' ) ),
+	array( 'operation' => 'set-view', 'view' => array( 'active' => 'mobile', 'mode' => 'canvas' ) ),
+);
+$board = WPigma\apply_canvas_changes( $initial, $changes );
+check( count( $board['frames'] ) === 3 && $board['frames'][2]['width'] === 390 && $board['active'] === 'mobile', 'Agent creates responsive composition frames' );
+check( $board['frames'][1]['markup'] === $board['frames'][2]['markup'] && count( $initial['frames'] ) === 1, 'Composition markup preserved; original canvas unchanged' );
+$moved = WPigma\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'x' => 1300 ) ) ) );
+check( $moved['frames'][1] === $board['frames'][1] && $moved['frames'][2]['markup'] === $board['frames'][2]['markup'] && $moved['frames'][2]['x'] === 1300, 'Frame patch preserves unrelated content' );
+$removed = WPigma\apply_canvas_changes( $moved, array( array( 'operation' => 'remove-frame', 'frameId' => 'mobile' ) ) );
+check( count( $removed['frames'] ) === 2 && $removed['active'] === 'style-book', 'Removing active frame chooses a valid fallback' );
+check( WPigma\apply_canvas_changes( $board, $changes ) instanceof WP_Error, 'Duplicate frame rejected' );
+check( WPigma\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'id' => 'different' ) ) ) ) instanceof WP_Error, 'Frame identity is immutable' );
+check( WPigma\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'missing', 'frame' => array( 'width' => 400 ) ) ) ) instanceof WP_Error, 'Unknown frame rejected' );
+check( WPigma\apply_canvas_changes( $board, array( array( 'operation' => 'update-frame', 'frameId' => 'mobile', 'frame' => array( 'width' => 10000 ) ) ) ) instanceof WP_Error, 'Invalid viewport rejected' );
+function wp_slash( $value ) { return addslashes( $value ); }
+function add_user_meta( $user, $key, $value, $unique ) {
+	if ( isset( $GLOBALS['canvas_meta'] ) ) { return false; }
+	$GLOBALS['canvas_meta'] = stripslashes( $value );
+	return true;
+}
+function update_user_meta( $user, $key, $value, $previous ) {
+	if ( $GLOBALS['canvas_meta'] !== $previous ) { return false; }
+	$GLOBALS['canvas_meta'] = stripslashes( $value );
+	return true;
+}
+unset( $GLOBALS['canvas_meta'] );
+$first = WPigma\get_canvas_snapshot( 0 );
+check( $first['canvas'] === $initial && ! isset( $GLOBALS['canvas_meta'] ), 'Reading default canvas does not persist it' );
+$saved = WPigma\save_canvas( 0, $board, $first['revision'] );
+check( $saved['canvas'] === $board && $saved['revision'] !== $first['revision'], 'Canvas save returns new revision' );
+check( WPigma\save_canvas( 0, $initial, $first['revision'] ) instanceof WP_Error, 'Stale browser or agent cannot overwrite newer canvas' );
+check( WPigma\save_canvas( 0, $initial ) instanceof WP_Error, 'Unversioned write rejected' );
+check( WPigma\save_canvas( 0, $moved, $saved['revision'] )['canvas'] === $moved, 'Current revision can update canvas' );
