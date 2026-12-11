@@ -53,6 +53,7 @@ export function createEditorAbilityController( registry, session ) {
 		const state = current();
 		return {
 			draftId: state.editor.id,
+			designStatus: state.editor.status || 'draft',
 			contextVersion: state.contextVersion,
 			name: state.editor.name,
 			dirty: dirty( state.editor ),
@@ -78,7 +79,6 @@ export function createEditorAbilityController( registry, session ) {
 		const state = current();
 		if (
 			state.busy ||
-			state.editor.status === 'live' ||
 			state.editor.id !== input.draftId ||
 			state.contextVersion !== input.expectedContext
 		) {
@@ -114,6 +114,9 @@ export function createEditorAbilityController( registry, session ) {
 		},
 		async editStyles( input ) {
 			const state = checked( input );
+			if ( state.editor.status === 'live' ) {
+				throw new Error( 'Create or select a draft before applying AI style changes.' );
+			}
 			const next = applyLocalStyleChanges(
 				state.editor.document,
 				input.changes
@@ -124,6 +127,9 @@ export function createEditorAbilityController( registry, session ) {
 		},
 		async undo( input ) {
 			const state = checked( input );
+			if ( state.editor.status === 'live' ) {
+				throw new Error( 'AI style undo requires a draft.' );
+			}
 			if ( ! state.editor.undo.length ) {
 				throw new Error( 'There is no local change to undo.' );
 			}
@@ -153,6 +159,7 @@ export function registerEditorAbilities( api, registry, __ ) {
 		type: 'object',
 		properties: {
 			draftId: integer,
+			designStatus: { type: 'string', enum: [ 'live', 'draft' ] },
 			contextVersion: string,
 			name: string,
 			dirty: boolean,
@@ -191,6 +198,7 @@ export function registerEditorAbilities( api, registry, __ ) {
 		},
 		required: [
 			'draftId',
+			'designStatus',
 			'contextVersion',
 			'name',
 			'dirty',

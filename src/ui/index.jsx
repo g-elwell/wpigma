@@ -217,16 +217,16 @@ export function DesignHeader( {
 							</Button>
 						) ) }
 						<div className="wpigma-draft-menu-actions">
-							<Button disabled={ busy } onClick={ () => { onNew(); onClose(); } }>{ __( 'New design from live', 'wpigma' ) }</Button>
+							<Button disabled={ busy || ! onNew } onClick={ () => { onNew(); onClose(); } }>{ __( 'New design from live', 'wpigma' ) }</Button>
 						</div>
 						<div className="wpigma-draft-menu-actions">
 							<p className="wpigma-design-menu-heading">{ __( 'Current design', 'wpigma' ) }</p>
 							<TextControl label={ __( 'Design name', 'wpigma' ) } value={ design.name } disabled={ busy } onChange={ onRename } />
-							<Button disabled={ busy } onClick={ () => { onDuplicate(); onClose(); } }>{ __( 'Duplicate design', 'wpigma' ) }</Button>
+							<Button disabled={ busy || ! onDuplicate } onClick={ () => { onDuplicate(); onClose(); } }>{ __( 'Duplicate design', 'wpigma' ) }</Button>
 							{ ! isLive && (
 								<>
 									<Button disabled={ busy || ! design.id || dirty } onClick={ () => { onPublish(); onClose(); } }>{ __( 'Publish design…', 'wpigma' ) }</Button>
-									<Button isDestructive disabled={ busy || ! design.id } onClick={ () => { onDelete(); onClose(); } }>{ __( 'Delete design', 'wpigma' ) }</Button>
+									<Button isDestructive disabled={ busy || ! design.id || ! onDelete } onClick={ () => { onDelete(); onClose(); } }>{ __( 'Delete design', 'wpigma' ) }</Button>
 								</>
 							) }
 						</div>
@@ -268,7 +268,7 @@ export function DesignHeader( {
 	);
 }
 
-export function PublicationDialog( { design, live, onClose, onPublish, busy = false } ) {
+export function PublicationDialog( { design, live, onClose, onPublish, busy = false, error = '' } ) {
 	return (
 		<Modal title={ __( 'Publish design?', 'wpigma' ) } onRequestClose={ onClose }>
 			<p>{ __( 'This will replace the styles on your live website. Both designs will be retained.', 'wpigma' ) }</p>
@@ -276,6 +276,7 @@ export function PublicationDialog( { design, live, onClose, onPublish, busy = fa
 				<div><strong>{ live.name }</strong><span>{ __( 'Live → Draft', 'wpigma' ) }</span></div>
 				<div><strong>{ design.name }</strong><span className="wpigma-design-state is-live">{ __( 'Draft → Live', 'wpigma' ) }</span></div>
 			</div>
+			{ error && <p role="alert">{ error }</p> }
 			<div className="wpigma-publication-actions">
 				<Button variant="secondary" onClick={ onClose } disabled={ busy }>{ __( 'Cancel', 'wpigma' ) }</Button>
 				<Button variant="primary" onClick={ onPublish } disabled={ busy }>{ __( 'Publish design', 'wpigma' ) }</Button>

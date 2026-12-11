@@ -725,7 +725,7 @@ function App() {
 					}
 				} }
 				onDelete={ () => setConfirm( 'delete' ) }
-				onPublish={ () => setConfirm( 'publish' ) }
+				onPublish={ () => { actions.setError( '' ); setConfirm( 'publish' ); } }
 				onSave={ onSave }
 				onPreview={
 					editor.status === 'live' || bootstrap.sitePreviewAvailable
@@ -901,6 +901,7 @@ function App() {
 					design={ editor }
 					live={ bootstrap.live }
 					busy={ data.busy }
+					error={ data.error }
 					onClose={ () => setConfirm( '' ) }
 					onPublish={ async () => {
 						const result = await actions.publish();

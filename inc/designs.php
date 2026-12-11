@@ -195,6 +195,46 @@ function with_design_lock( callable $operation ) {
 }
 
 /**
+ * Track the precise in-process native REST request authorised by WPigma.
+ *
+ * @param \WP_REST_Request|null $request Request or null.
+ * @param bool                  $set     Set or read the current request.
+ * @return \WP_REST_Request|null Active internal request.
+ */
+function native_style_write_request( $request = null, bool $set = false ) {
+	static $active = null;
+	if ( $set ) {
+		$active = $request;
+	}
+	return $active;
+}
+
+/**
+ * Protect alternative native designs from normal Site Editor and REST writes.
+ *
+ * @param mixed            $response Existing response.
+ * @param array            $handler  REST handler.
+ * @param \WP_REST_Request $request  REST request.
+ * @return mixed Response or error.
+ */
+function guard_native_draft_rest( $response, $handler, $request ) {
+	if ( is_wp_error( $response ) || native_style_write_request() === $request || ! preg_match( '~^/wp/v2/global-styles/([0-9]+)(?:/|$)~', $request->get_route(), $matches ) ) {
+		return $response;
+	}
+	$post = get_post( (int) $matches[1] );
+	if ( ! $post || NATIVE_DESIGN_TYPE !== $post->post_type || 'draft' !== $post->post_status ) {
+		return $response;
+	}
+	if ( ! in_array( $request->get_method(), array( 'GET', 'HEAD', 'OPTIONS' ), true ) ) {
+		return new WP_Error( 'wpigma_native_draft_write', __( 'This design is not live. Reload the Site Editor or edit it in Pigment.', 'wpigma' ), array( 'status' => 409 ) );
+	}
+	if ( ! current_user_can( 'edit_theme_options' ) ) {
+		return new WP_Error( 'wpigma_native_draft_read', __( 'You cannot access unpublished styles.', 'wpigma' ), array( 'status' => 403 ) );
+	}
+	return $response;
+}
+
+/**
  * Write native Global Styles through its REST controller for live changes and publication.
  *
  * @param int    $id Native post ID.
@@ -214,7 +254,12 @@ function write_native_styles( int $id, $doc, string $name ) {
 			)
 		)
 	);
-	$result = rest_do_request( $request );
+	native_style_write_request( $request, true );
+	try {
+		$result = rest_do_request( $request );
+	} finally {
+		native_style_write_request( null, true );
+	}
 	if ( $result->is_error() ) {
 		return $result->as_error();
 	}

@@ -107,4 +107,102 @@ test( 'Playground default board compares native homepages and style guides', asy
 	await expect( editor.getByText( 'Primary action', { exact: true } ) ).toBeVisible();
 	await expect( editor.getByText( 'Secondary action', { exact: true } ) ).toBeVisible();
 	await page.screenshot( { path: testInfo.outputPath( 'style-guide.png' ) } );
+
+	// The candidate must prove actual native persistence, not merely a fixture
+	// changing its Live label. These writes occur only in the disposable site.
+	const api = ( path, method = 'GET', data ) => admin.evaluate(
+		async ( request ) => {
+			try {
+				return { ok: true, data: await window.wp.apiFetch( request ) };
+			} catch ( error ) {
+				return { ok: false, code: error.code, message: error.message };
+			}
+		},
+		{ path: '/wpigma/v1' + path, method, data }
+	);
+	const read = async () => {
+		const result = await api( '/bootstrap' );
+		expect( result.ok, result.message ).toBe( true );
+		return result.data.live;
+	};
+	const initial = await read();
+	expect( initial.status ).toBe( 'live' );
+	const candidateDoc = JSON.parse( initial.document );
+	candidateDoc.styles.color = { ...candidateDoc.styles.color, text: '#123456' };
+	const created = await api( '/designs', 'POST', {
+		name: 'Lifecycle candidate',
+		document: JSON.stringify( candidateDoc ),
+		baseRevision: initial.revision,
+		status: 'draft',
+	} );
+	expect( created.ok, created.message ).toBe( true );
+	const draft = created.data;
+	expect( draft.status ).toBe( 'draft' );
+	expect( draft.id ).not.toBe( initial.id );
+	expect( await read() ).toEqual( initial );
+
+	// A stale draft write must never turn into a live edit.
+	const wrongTarget = await api( '/designs/' + initial.id, 'POST', {
+		...initial, status: 'draft',
+	} );
+	expect( wrongTarget.ok ).toBe( false );
+	const wrongLive = await api( '/designs/' + draft.id, 'POST', {
+		...draft, status: 'live',
+	} );
+	expect( wrongLive.ok ).toBe( false );
+	const stale = await api( '/designs/' + draft.id + '/publish', 'POST', {
+		revision: draft.revision,
+		liveRevision: 'stale',
+	} );
+	expect( stale.ok ).toBe( false );
+	expect( await read() ).toEqual( initial );
+
+	const promotion = await api( '/designs/' + draft.id + '/publish', 'POST', {
+		revision: draft.revision,
+		liveRevision: initial.revision,
+	} );
+	expect( promotion.ok, promotion.message ).toBe( true );
+	expect( promotion.data.live.id ).toBe( draft.id );
+	expect( promotion.data.live.status ).toBe( 'live' );
+	expect( promotion.data.designs.find( ( item ) => item.id === initial.id )?.status ).toBe( 'draft' );
+	expect( promotion.data.designs.some( ( item ) => item.id === draft.id ) ).toBe( false );
+	const current = await read();
+	expect( current.id ).toBe( draft.id );
+	expect( JSON.parse( current.document ).styles.color.text ).toBe( '#123456' );
+
+	// Saving the live record uses its actual ID, including after promotion.
+	const edit = JSON.parse( current.document );
+	edit.styles.color.text = '#654321';
+	const saved = await api( '/designs/' + current.id, 'POST', {
+		...current, document: JSON.stringify( edit ), status: 'live',
+	} );
+	expect( saved.ok, saved.message ).toBe( true );
+	expect( saved.data.id ).toBe( current.id );
+	expect( JSON.parse( ( await read() ).document ).styles.color.text ).toBe( '#654321' );
+	const former = promotion.data.designs.find( ( item ) => item.id === initial.id );
+	const restore = await api( '/designs/' + former.id + '/publish', 'POST', {
+		revision: former.revision,
+		liveRevision: saved.data.revision,
+	} );
+	expect( restore.ok, restore.message ).toBe( true );
+	expect( restore.data.live.id ).toBe( initial.id );
+	expect( restore.data.designs.find( ( item ) => item.id === draft.id )?.status ).toBe( 'draft' );
+	expect( JSON.parse( ( await read() ).document ) ).toEqual( JSON.parse( initial.document ) );
+
+	// Reload and exercise the production switcher and confirmation without
+	// committing another publication. Browser screenshots are review evidence.
+	await admin.evaluate( () => window.location.reload() );
+	const switcher = admin.locator( '.wpigma-design-switcher-toggle' );
+	await expect( switcher ).toContainText( 'Live' );
+	await switcher.click();
+	await admin.getByRole( 'button', { name: 'Lifecycle candidate Draft' } ).click();
+	await expect( switcher ).toContainText( 'Draft' );
+	await switcher.click();
+	await admin.getByRole( 'button', { name: 'Publish design…' } ).click();
+	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Live → Draft' );
+	await expect( admin.getByRole( 'dialog' ) ).toContainText( 'Draft → Live' );
+	await page.screenshot( { path: testInfo.outputPath( 'publication-confirmation.png' ) } );
+	await admin.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
+	await expect( switcher ).toContainText( 'Draft' );
+	expect( ( await read() ).id ).toBe( initial.id );
 } );
