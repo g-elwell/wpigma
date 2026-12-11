@@ -1,4 +1,4 @@
-name: Format native component adapters
+name: Format and validate native component adapters
 on:
   push:
     branches: [wordpress-native-component-suite]

@@ -12,6 +12,7 @@ import {
 import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import './tokens.css';
+import { NativeBorderField, supportsNativeBorder } from './ui/native';
 import {
 	PropertyRow,
 	ChromeIcon,
@@ -239,7 +240,18 @@ function Field( {
 		! value?.ref &&
 		( value === undefined || isObject( value ) )
 	) {
-		control = (
+		if ( supportsNativeBorder( value, presets.color ) ) {
+			control = (
+				<NativeBorderField
+					key={ JSON.stringify( value ) }
+					label={ nameLabel }
+					value={ value }
+					own={ own }
+					onChange={ setValue }
+				/>
+			);
+		} else {
+			control = (
 			<div className="wpigma-value-field">
 				<ColourField
 					label={ __( 'Colour', 'wpigma' ) }
@@ -275,7 +287,8 @@ function Field( {
 					}
 				/>
 			</div>
-		);
+			);
+		}
 	} else if (
 		[ 'fluid', 'scale', 'setting-choice' ].includes( definition?.kind )
 	) {

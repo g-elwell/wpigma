@@ -3,12 +3,16 @@ import {
 	BoxControl,
 	ComboboxControl,
 	FontSizePicker,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- Compatibility adapter.
 	__experimentalUnitControl as UnitControl,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- Compatibility adapter.
 	__experimentalNumberControl as NumberControl,
 	Button,
 	DuotonePicker,
+	TextControl,
+	BorderControl,
 } from '@wordpress/components';
-import { __experimentalBorderRadiusControl as BorderRadiusControl } from '@wordpress/block-editor'; // eslint-disable-line import/no-unresolved
+import { __experimentalBorderRadiusControl as BorderRadiusControl } from '@wordpress/block-editor'; // eslint-disable-line import/no-unresolved, @wordpress/no-unsafe-wp-apis
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { boxOverride, boxValues } from '../document';
@@ -17,13 +21,19 @@ import { boxOverride, boxValues } from '../document';
  * Keep application state, token identity and the Apply boundary here. */
 
 export function NativeNumber( { label, value, units, onChange, dimension } ) {
+	if ( ! dimension && typeof NumberControl === 'undefined' ) {
+		return <TextControl label={ label } type="number" value={ value } onChange={ onChange } />;
+	}
+	if ( dimension && typeof UnitControl === 'undefined' ) {
+		return <TextControl label={ label } value={ value } onChange={ onChange } />;
+	}
 	if ( ! dimension ) {
 		return (
 			<NumberControl
 				label={ label }
 				value={ value }
 				step={ 1 }
-				onChange={ onChange }
+				onChange={ ( next ) => onChange( String( next ?? '' ) ) }
 				__next40pxDefaultSize
 			/>
 		);
@@ -38,7 +48,7 @@ export function NativeNumber( { label, value, units, onChange, dimension } ) {
 				default: 0,
 				step: unit === 'px' ? 1 : 0.1,
 			} ) ) }
-			onChange={ ( next ) => onChange( next ?? '' ) }
+			onChange={ ( next ) => onChange( String( next ?? '' ) ) }
 			step="any"
 			__next40pxDefaultSize
 		/>
@@ -285,6 +295,69 @@ export function NativeDuotoneField( {
 				onClick={ () => onChange( draft ) }
 			>
 				{ __( 'Apply colours', 'wpigma' ) }
+			</Button>
+		</div>
+	);
+}
+
+/* Native BorderControl returns literal colours and may normalise the width.
+ * Only use it for representable literal borders without palette tokens. */
+const borderKeys = [ 'color', 'width', 'style' ];
+
+export function supportsNativeBorder( value, tokens = [] ) {
+	return (
+		! tokens.length &&
+		( value === undefined ||
+			( value &&
+				typeof value === 'object' &&
+				Object.keys( value ).every( ( key ) =>
+					borderKeys.includes( key )
+				) &&
+				( value.color === undefined ||
+					( ! /var\s*\(/i.test( value.color ) &&
+						window.CSS.supports( 'color', value.color ) ) ) &&
+				( value.width === undefined ||
+					simpleLength.test( String( value.width ) ) ) &&
+				( value.style === undefined ||
+					[ 'solid', 'dotted', 'dashed' ].includes( value.style ) )
+			) )
+	);
+}
+
+export function NativeBorderField( { label, value, own, onChange } ) {
+	const initial = value || {};
+	const [ draft, setDraft ] = useState( initial );
+	const changed = borderKeys.filter(
+		( key ) => draft[ key ] !== initial[ key ]
+	);
+	const apply = () => {
+		const result = { ...own };
+		for ( const key of changed ) {
+			if ( draft[ key ] === undefined ) {
+				delete result[ key ];
+			} else {
+				result[ key ] = draft[ key ];
+			}
+		}
+		onChange( Object.keys( result ).length ? result : undefined );
+	};
+	return (
+		<div className="wpigma-value-field">
+			<BorderControl
+				label={ label }
+				colors={ [] }
+				value={ draft }
+				onChange={ ( next ) => setDraft( next || {} ) }
+				shouldSanitizeBorder={ false }
+				enableAlpha
+				__next40pxDefaultSize
+			/>
+			<Button
+				variant="primary"
+				disabled={ ! changed.length }
+				onClick={ apply }
+			>
+				{ __( 'Apply border', 'wpigma' ) }
 			</Button>
 		</div>
 	);
