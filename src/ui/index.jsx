@@ -251,7 +251,9 @@ export function DesignHeader( {
 													? __( 'Live', 'wpigma' )
 													: __( 'Draft', 'wpigma' ) )
 											}
-											aria-pressed={ design.id === record.id }
+											aria-pressed={
+												design.id === record.id
+											}
 											disabled={ busy }
 											onClick={ () => {
 												onSwitch( String( record.id ) );
@@ -274,7 +276,9 @@ export function DesignHeader( {
 													: __( 'Draft', 'wpigma' ) }
 											</span>
 											{ design.id === record.id && (
-												<span aria-hidden="true">✓</span>
+												<span aria-hidden="true">
+													✓
+												</span>
 											) }
 										</Button>
 									) ) }
@@ -282,7 +286,10 @@ export function DesignHeader( {
 							<div className="wpigma-draft-menu-actions wpigma-design-new">
 								<Button
 									disabled={ busy || ! onNew }
-									title={ __( 'Start from live styles', 'wpigma' ) }
+									title={ __(
+										'Start from live styles',
+										'wpigma'
+									) }
 									onClick={ () => {
 										onNew();
 										onClose();
@@ -364,19 +371,27 @@ export function DesignHeader( {
 									<>
 										<Button
 											disabled={
-												busy || ! design.id || dirty || ! onPublish
+												busy ||
+												! design.id ||
+												dirty ||
+												! onPublish
 											}
 											onClick={ () => {
 												onPublish();
 												onClose();
 											} }
 										>
-											{ __( 'Publish design…', 'wpigma' ) }
+											{ __(
+												'Publish design…',
+												'wpigma'
+											) }
 										</Button>
 										<Button
 											isDestructive
 											disabled={
-												busy || ! design.id || ! onDelete
+												busy ||
+												! design.id ||
+												! onDelete
 											}
 											onClick={ () => {
 												onDelete();
@@ -392,7 +407,9 @@ export function DesignHeader( {
 							<div className="wpigma-draft-menu-actions">
 								<Button
 									disabled={
-										busy || ! onUndo || ! design.undo?.length
+										busy ||
+										! onUndo ||
+										! design.undo?.length
 									}
 									onClick={ () => {
 										onUndo();
@@ -403,7 +420,9 @@ export function DesignHeader( {
 								</Button>
 								<Button
 									disabled={
-										busy || ! onRedo || ! design.redo?.length
+										busy ||
+										! onRedo ||
+										! design.redo?.length
 									}
 									onClick={ () => {
 										onRedo();
@@ -414,7 +433,10 @@ export function DesignHeader( {
 								</Button>
 								<Button
 									disabled={
-										! onPreview || busy || dirty || ! design.id
+										! onPreview ||
+										busy ||
+										dirty ||
+										! design.id
 									}
 									onClick={ () => {
 										onPreview();
