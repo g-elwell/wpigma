@@ -45,9 +45,17 @@ export function inspectorContext( selection, blockTab = 'styles' ) {
 		case 'tokens':
 			return { mode: 'tokens', target: [], tabs: [] };
 		case 'global-styles':
-			return { mode: 'styles', target: [], tabs: [ 'styles', 'settings' ] };
+			return {
+				mode: 'styles',
+				target: [],
+				tabs: [ 'styles', 'settings' ],
+			};
 		case 'global-settings':
-			return { mode: 'settings', target: [], tabs: [ 'styles', 'settings' ] };
+			return {
+				mode: 'settings',
+				target: [],
+				tabs: [ 'styles', 'settings' ],
+			};
 		case 'block': {
 			const mode =
 				selection.blockName && blockTab === 'settings'

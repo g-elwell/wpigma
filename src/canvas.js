@@ -680,9 +680,7 @@ function BlockLayer( {
 				active={ active }
 				containsSelection={ containsSelection }
 				expanded={ expanded }
-				onToggle={
-					hasChildren ? () => onToggle( key ) : undefined
-				}
+				onToggle={ hasChildren ? () => onToggle( key ) : undefined }
 				onSelect={ () => onInspect( frameId, block.name, '', path ) }
 			/>
 			{ hasChildren && expanded && (

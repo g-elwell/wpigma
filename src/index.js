@@ -372,11 +372,16 @@ function ContextInspector( {
 			{ context.tabs.length > 0 && (
 				<InspectorTabs
 					mode={ mode }
-					onChange={ ( next ) =>
-						selection.type === 'block'
-							? setBlockTab( next )
-							: chooseSelection( { type: 'global-' + next } )
-					}
+					onChange={ ( next ) => {
+						if ( next === mode ) {
+							return;
+						}
+						if ( selection.type === 'block' ) {
+							setBlockTab( next );
+						} else {
+							chooseSelection( { type: 'global-' + next } );
+						}
+					} }
 				/>
 			) }
 			<fieldset disabled={ busy }>
