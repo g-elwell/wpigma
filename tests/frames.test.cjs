@@ -16,7 +16,7 @@ test( 'frame source and renderer are independent and dimensions survive zoom', a
 } );
 test( 'duplicate content and renderer changes do not affect the original', async () => {
  const { initialCanvas, makeFrame, changeCanvas } = await modulePromise;
- let canvas = initialCanvas();
+ let canvas = { ...initialCanvas(), active: 'style-book', frames: [ makeFrame( 'style-book' ) ] };
  canvas = changeCanvas( canvas, { type: 'add', frame: makeFrame( 'copy', { ...canvas.frames[0], id: 'copy', markup: '<!-- wp:paragraph /-->' } ) } );
  canvas = changeCanvas( canvas, { type: 'update', id: 'copy', patch: { renderer: 'frontend', width: 390 } } );
  assert.equal( canvas.frames[0].renderer, 'editor' );
@@ -25,7 +25,8 @@ test( 'duplicate content and renderer changes do not affect the original', async
 } );
 test( 'empty canvas remains empty and active selection is repaired on deletion', async () => {
  const { initialCanvas, changeCanvas, normalizeCanvas } = await modulePromise;
- const empty = changeCanvas( initialCanvas(), { type: 'remove', id: 'style-book' } );
+ const start = initialCanvas();
+ const empty = changeCanvas( start, { type: 'remove', id: start.active } );
  assert.equal( empty.active, '' );
  assert.deepEqual( normalizeCanvas( JSON.parse( JSON.stringify( empty ) ) ).frames, [] );
 } );
@@ -64,4 +65,28 @@ test( 'auto height follows the native preview measurement only at its current vi
 	assert.equal( frameHeight( { ...frame, renderer: 'frontend' }, { width: 768, height: 900 } ), 600 );
 	assert.equal( frameHeight( { ...frame, heightMode: 'fixed' }, { width: 768, height: 900 } ), 600 );
 	assert.equal( normalizeFrame( { ...frame, heightMode: 'invalid' } ).heightMode, 'auto' );
+} );
+
+test( 'a missing canvas defaults to the complete site homepage', async () => {
+	const { initialCanvas, normalizeCanvas } = await modulePromise;
+	const canvas = initialCanvas();
+	assert.equal( canvas.active, 'homepage' );
+	assert.equal( canvas.frames.length, 1 );
+	assert.equal( canvas.frames[0].name, 'Homepage' );
+	assert.equal( canvas.frames[0].source, 'url' );
+	assert.equal( canvas.frames[0].renderer, 'frontend' );
+	assert.equal( canvas.frames[0].url, '' );
+	assert.equal( canvas.frames[0].heightMode, 'fixed' );
+	assert.equal( canvas.frames[0].width, 1280 );
+	assert.equal( canvas.frames[0].height, 900 );
+	assert.deepEqual( normalizeCanvas( {} ), canvas );
+	assert.deepEqual( normalizeCanvas( JSON.parse( JSON.stringify( canvas ) ) ), canvas );
+} );
+
+test( 'previously saved style-book and empty canvases are not replaced by the homepage', async () => {
+	const { makeFrame, normalizeCanvas } = await modulePromise;
+	const saved = { version: 1, mode: 'focus', zoom: 50, active: 'style-book', frames: [ makeFrame( 'style-book' ) ] };
+	assert.deepEqual( normalizeCanvas( saved ), saved );
+	const empty = { ...saved, active: '', frames: [] };
+	assert.deepEqual( normalizeCanvas( empty ), empty );
 } );

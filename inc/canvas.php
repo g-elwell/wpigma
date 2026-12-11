@@ -13,7 +13,7 @@ use WP_Error;
 /**
  * Derive the user meta key for the active theme and draft.
  *
- * @param int $id Draft identifier, or zero for an unsaved draft.
+ * @param int   $id Draft identifier, or zero for an unsaved draft.
  * @return string User meta key.
  */
 function canvas_key( int $id ): string {

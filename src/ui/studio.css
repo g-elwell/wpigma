@@ -8,6 +8,7 @@
 }
 
 .wpigma-header {
+	background-color: var(--wpigma-surface);
 	min-height: var(--wpigma-header-height);
 	padding: var(--wpigma-space-2) var(--wpigma-section-space);
 	gap: var(--wpigma-space-3);
@@ -426,13 +427,16 @@ body:has(#wpigma-root) .components-modal__header-heading {
 	vertical-align: middle;
 }
 
-.wpigma-nav-item.components-button,
+.wpigma-nav-item.components-button {
+	gap: var(--wpigma-space-2);
+}
+
 .wpigma-frame-bar .wpigma-chrome-icon {
 	width: 14px;
 	height: 14px;
 }
 
-/* Studio hierarchy and property rows: separate selection from disclosure,
+/* Pigment hierarchy and property rows: separate selection from disclosure,
    group values with their source, and keep advanced editors subordinate. */
 .wpigma-design-system,
 .wpigma-frame-navigator {
@@ -1234,4 +1238,65 @@ body:has(#wpigma-root) .components-modal__header-heading {
 
 .wpigma-value-custom .wpigma-value-input {
 	grid-template-columns: minmax(0, 1fr);
+}
+
+/* Midnight navigation: whole-row selection, never a coloured edge stripe. */
+#wpigma-root .wpigma-left {
+	color: var(--wpigma-ink);
+	background: var(--wpigma-surface);
+}
+
+.wpigma-left .wpigma-navigation-heading {
+	font-weight: 700;
+	font-size: var(--wpigma-text-heading);
+}
+
+.wpigma-left .wpigma-layer-row.is-active-preview:not(.is-active) {
+	background: var(--wpigma-nav-hover);
+}
+
+.wpigma-active-preview-marker {
+	flex: 0 0 8px;
+	width: 8px;
+	height: 8px;
+	margin-inline: var(--wpigma-space-2);
+	border-radius: 50%;
+	background: var(--wpigma-signal);
+}
+
+.wpigma-left .wpigma-layer-row.is-active .wpigma-chrome-icon {
+	color: var(--wpigma-on-accent);
+}
+
+#wpigma-root .wpigma-left .wpigma-add-frame.components-button {
+	gap: var(--wpigma-space-1);
+	padding-inline: var(--wpigma-space-2);
+	white-space: nowrap;
+}
+
+.wpigma-draft-label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wpigma-space-1);
+	border-radius: 999px;
+}
+
+.wpigma-draft-label.is-saved::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border: 1px solid var(--wpigma-control-edge);
+	border-radius: 50%;
+	background: var(--wpigma-signal);
+}
+
+.wpigma-sidebar-toggles {
+	padding: 2px;
+	border: 1px solid var(--wpigma-border);
+	border-radius: var(--wpigma-radius);
+}
+
+.wpigma-inspector-heading h2 {
+	font-size: var(--wpigma-text-title);
+	font-weight: 700;
 }
