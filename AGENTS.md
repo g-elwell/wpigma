@@ -46,3 +46,5 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - Use the pinned pnpm version from package.json; commit pnpm-lock.yaml with dependency changes. CI and deployments must use frozen installs. Do not add a second package-manager lockfile.
 - Retain WordPress Scripts and native dependency extraction. CI builds and packages once per commit and uses the same artifact for Playground publishing. Keep Storybook separate as a development-only review build.
 - Do not bypass pnpm's dependency isolation or approve arbitrary dependency build scripts; explicitly declare missing dependencies or allow only reviewed lifecycle scripts when needed.
+
+- Do not invent preset options: actual theme tokens only. Use constrained numeric, visual keyword and native media controls where possible, with explicit advanced CSS entry for values not representable by the simple editor.
