@@ -66,3 +66,7 @@ See [native property field audit](docs/design/field-audit.md). Resolve editor ch
 Preset selection is conditional on actual applicable theme tokens. Never fabricate convenience presets or show an empty token tab. When tokens are absent, expose the appropriate custom control directly. Fixed CSS keyword choices are not presets and remain available.
 
 Numeric fields use a numeric input and unit selector by default; preserve existing expressions in an explicit CSS mode. Visual keyword controls complement native choices. Media selection must reuse the WordPress media library, with an explicit Apply step. Shadow layer manipulation is local until Apply; opening a visual editor must not discard an existing value.
+
+### WordPress component-first controls
+
+See [component-suite audit](docs/design/component-suite-audit.md). Use native WordPress controls as the interaction foundation, styled with Pigment chrome tokens. Adapters preserve the domain value contract; do not mechanically replace slug-aware or partial-override fields with lossy native value interfaces. Search and large entity selections use native SearchControl and ComboboxControl. Scope styling to app chrome and its portals.

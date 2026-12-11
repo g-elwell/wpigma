@@ -1,6 +1,6 @@
 import { Button, TextControl, SelectControl, ToggleControl, Modal, Notice } from '@wordpress/components';
 import { useState } from '@wordpress/element';
-import { Brand, DraftStatus, NavigationRow, InspectorHeading, ColourField, ValueField, BoxField, UnitsField, ImageValueField, fieldDefinition } from '../src/ui';
+import { Brand, DraftStatus, NavigationRow, InspectorHeading, ColourField, ValueField, BoxField, UnitsField, ImageValueField, DuotoneField, SearchSelect, fieldDefinition } from '../src/ui';
 
 export default { title: 'Foundations/Interface tokens' };
 
@@ -56,3 +56,19 @@ function ValueFieldsDemo() {
 	return <div className="wpigma-story-demo"><h1>Shared value fields</h1><p>Preset-first controls using native WordPress values.</p><div className="wpigma-story-panel" style={ { padding: 16, display: 'grid', gap: 20 } }><section><h2>Border radius</h2><BoxField label="Radius" value={ radius } own={ radius } definition={ fieldDefinition( 'styles', 'border', 'radius' ) } tokens={ radii } onChange={ setRadius } /><code data-testid="radius-value">{ JSON.stringify( radius ) }</code></section><section><h2>Radius without tokens</h2><BoxField label="Plain radius" value={ plainRadius } own={ plainRadius } definition={ fieldDefinition( 'styles', 'border', 'radius' ) } tokens={ [] } onChange={ setPlainRadius } /><code data-testid="plain-radius-value">{ JSON.stringify( plainRadius ) }</code></section><section><h2>Colour without tokens</h2><ColourField label="Plain colour" value={ plainColour } tokens={ [] } onChange={ setPlainColour } /></section><section><h2>Padding</h2><BoxField label="Padding" value={ padding } own={ padding } definition={ fieldDefinition( 'styles', 'spacing', 'padding' ) } tokens={ spacing } onChange={ setPadding } /><code data-testid="padding-value">{ JSON.stringify( padding ) }</code></section><section><h2>Font size</h2><ValueField label="Font size" value={ size } definition={ fieldDefinition( 'styles', 'typography', 'fontSize' ) } tokens={ sizes } onChange={ setSize } /><code data-testid="size-value">{ size }</code></section><section><h2>Alignment</h2><ValueField label="Alignment" value={ align } definition={ fieldDefinition( 'styles', 'typography', 'textAlign' ) } onChange={ setAlign } /><code data-testid="align-value">{ align }</code></section><section><h2>Background position</h2><ValueField label="Position" value={ position } definition={ fieldDefinition( 'styles', 'background', 'backgroundPosition' ) } onChange={ setPosition } /><code data-testid="position-value">{ position }</code></section><section><h2>Background image</h2><ImageValueField label="Background image" value={ image } selectImage={ ( choose ) => choose( '/selected.jpg' ) } onChange={ setImage } /><code data-testid="image-value">{ image.url }</code></section><section><h2>Shadow</h2><ValueField label="Shadow" value={ shadow } definition={ fieldDefinition( 'styles', '', 'shadow' ) } tokens={ [ { slug: 'soft', name: 'Soft', shadow: '0 3px 12px #0003' } ] } onChange={ setShadow } /><code data-testid="shadow-value">{ shadow }</code></section><section><h2>Allowed units</h2><UnitsField value={ units } onChange={ setUnits } /></section></div></div>;
 }
 export const ValueFields = { render: () => <ValueFieldsDemo /> };
+
+function NativeSuiteDemo() {
+	const [ spacing, setSpacing ] = useState( { top: '8px', right: '16px', bottom: '8px', left: '16px' } );
+	const [ radius, setRadius ] = useState( '12px' );
+	const [ filter, setFilter ] = useState( undefined );
+	const [ content, setContent ] = useState( '1' );
+	const [ family, setFamily ] = useState( 'var:preset|font-family|serif' );
+	return <div className="wpigma-story-demo"><h1>Native component adapters</h1><div className="wpigma-story-panel" style={ { padding: 16, display: 'grid', gap: 24 } }>
+		<section><h2>Native spacing</h2><BoxField label="Padding" value={ spacing } own={ spacing } definition={ fieldDefinition( 'styles', 'spacing', 'padding' ) } tokens={ [ { slug: 'small', name: 'Small', size: '8px' }, { slug: 'large', name: 'Large', size: '32px' } ] } onChange={ setSpacing } /><code data-testid="native-spacing">{ JSON.stringify( spacing ) }</code></section>
+		<section><h2>Native radius</h2><BoxField label="Radius" value={ radius } own={ radius } definition={ fieldDefinition( 'styles', 'border', 'radius' ) } tokens={ [] } onChange={ setRadius } /><code data-testid="native-radius">{ JSON.stringify( radius ) }</code></section>
+		<section><h2>Duotone</h2><DuotoneField label="Duotone" value={ filter } tokens={ [ { slug: 'moss', name: 'Moss', colors: [ '#203020', '#e4f0d4' ] } ] } onChange={ setFilter } /><code data-testid="native-duotone">{ JSON.stringify( filter ) }</code></section>
+		<section><h2>Content search</h2><SearchSelect label="Content" value={ content } options={ [ { value: '1', label: 'Homepage' }, { value: '2', label: 'Contact us' }, { value: '3', label: 'About us' } ] } onChange={ setContent } /><code data-testid="native-content">{ content }</code></section>
+		<section><h2>Font families</h2><ValueField label="Font family" value={ family } definition={ fieldDefinition( 'styles', 'typography', 'fontFamily' ) } tokens={ [ { slug: 'serif', name: 'Serif', fontFamily: 'Georgia, serif' }, { slug: 'sans', name: 'Sans', fontFamily: 'Arial, sans-serif' } ] } onChange={ setFamily } /><code data-testid="native-family">{ family }</code></section>
+	</div></div>;
+}
+export const NativeSuite = { render: () => <NativeSuiteDemo /> };
