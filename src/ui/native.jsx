@@ -22,10 +22,23 @@ import { boxOverride, boxValues } from '../document';
 
 export function NativeNumber( { label, value, units, onChange, dimension } ) {
 	if ( ! dimension && typeof NumberControl === 'undefined' ) {
-		return <TextControl label={ label } type="number" value={ value } onChange={ onChange } />;
+		return (
+			<TextControl
+				label={ label }
+				type="number"
+				value={ value }
+				onChange={ onChange }
+			/>
+		);
 	}
 	if ( dimension && typeof UnitControl === 'undefined' ) {
-		return <TextControl label={ label } value={ value } onChange={ onChange } />;
+		return (
+			<TextControl
+				label={ label }
+				value={ value }
+				onChange={ onChange }
+			/>
+		);
 	}
 	if ( ! dimension ) {
 		return (
@@ -319,8 +332,9 @@ export function supportsNativeBorder( value, tokens = [] ) {
 				( value.width === undefined ||
 					simpleLength.test( String( value.width ) ) ) &&
 				( value.style === undefined ||
-					[ 'solid', 'dotted', 'dashed' ].includes( value.style ) )
-			) )
+					[ 'solid', 'dotted', 'dashed' ].includes(
+						value.style
+					) ) ) )
 	);
 }
 

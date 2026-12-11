@@ -252,41 +252,41 @@ function Field( {
 			);
 		} else {
 			control = (
-			<div className="wpigma-value-field">
-				<ColourField
-					label={ __( 'Colour', 'wpigma' ) }
-					value={ value?.color }
-					tokens={ presets.color || [] }
-					onChange={ ( next ) =>
-						setValue( { ...( own || {} ), color: next } )
-					}
-				/>
-				<ValueField
-					label={ __( 'Width', 'wpigma' ) }
-					definition={ fieldDefinition(
-						'styles',
-						'border',
-						'width'
-					) }
-					value={ value?.width }
-					units={ units }
-					onChange={ ( next ) =>
-						setValue( { ...( own || {} ), width: next } )
-					}
-				/>
-				<ValueField
-					label={ __( 'Style', 'wpigma' ) }
-					definition={ fieldDefinition(
-						'styles',
-						'border',
-						'style'
-					) }
-					value={ value?.style }
-					onChange={ ( next ) =>
-						setValue( { ...( own || {} ), style: next } )
-					}
-				/>
-			</div>
+				<div className="wpigma-value-field">
+					<ColourField
+						label={ __( 'Colour', 'wpigma' ) }
+						value={ value?.color }
+						tokens={ presets.color || [] }
+						onChange={ ( next ) =>
+							setValue( { ...( own || {} ), color: next } )
+						}
+					/>
+					<ValueField
+						label={ __( 'Width', 'wpigma' ) }
+						definition={ fieldDefinition(
+							'styles',
+							'border',
+							'width'
+						) }
+						value={ value?.width }
+						units={ units }
+						onChange={ ( next ) =>
+							setValue( { ...( own || {} ), width: next } )
+						}
+					/>
+					<ValueField
+						label={ __( 'Style', 'wpigma' ) }
+						definition={ fieldDefinition(
+							'styles',
+							'border',
+							'style'
+						) }
+						value={ value?.style }
+						onChange={ ( next ) =>
+							setValue( { ...( own || {} ), style: next } )
+						}
+					/>
+				</div>
 			);
 		}
 	} else if (
