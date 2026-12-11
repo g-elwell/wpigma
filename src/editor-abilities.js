@@ -3,7 +3,13 @@ import { applyLocalStyleChanges, dirty } from './document';
 const design = 'wpigma/design';
 const canvas = 'wpigma/canvas';
 const selection = 'wpigma/selection';
-const targets = [ 'canvas', 'frame', 'tokens', 'global-styles', 'global-settings' ];
+const targets = [
+	'canvas',
+	'frame',
+	'tokens',
+	'global-styles',
+	'global-settings',
+];
 
 /**
  * Adapt the existing stores to browser-only abilities.
@@ -26,9 +32,7 @@ export function createEditorAbilityController( registry, session ) {
 		const canvasStore = registry.select( canvas );
 		const board = canvasStore.getCanvas( editor.id );
 		const status = canvasStore.getStatus( editor.id ) || 'loading';
-		const selected = registry
-			.select( selection )
-			.getSelection( editor.id );
+		const selected = registry.select( selection ).getSelection( editor.id );
 		const busy = designStore.isBusy();
 		const state = [ editor, board, status, selected, busy ];
 		if ( state.some( ( value, index ) => value !== observed[ index ] ) ) {
@@ -77,7 +81,9 @@ export function createEditorAbilityController( registry, session ) {
 			state.editor.id !== input.draftId ||
 			state.contextVersion !== input.expectedContext
 		) {
-			throw new Error( 'Editor context changed. Read it again before editing.' );
+			throw new Error(
+				'Editor context changed. Read it again before editing.'
+			);
 		}
 		return state;
 	}
@@ -91,17 +97,26 @@ export function createEditorAbilityController( registry, session ) {
 			}
 			const next = { type: input.type };
 			if ( input.type === 'frame' ) {
-				if ( ! state.board?.frames.some( ( frame ) => frame.id === input.frameId ) ) {
+				if (
+					! state.board?.frames.some(
+						( frame ) => frame.id === input.frameId
+					)
+				) {
 					throw new Error( 'The requested frame is not loaded.' );
 				}
 				next.frameId = input.frameId;
 			}
-			await registry.dispatch( selection ).selectItem( input.draftId, next );
+			await registry
+				.dispatch( selection )
+				.selectItem( input.draftId, next );
 			return context();
 		},
 		async editStyles( input ) {
 			const state = checked( input );
-			const next = applyLocalStyleChanges( state.editor.document, input.changes );
+			const next = applyLocalStyleChanges(
+				state.editor.document,
+				input.changes
+			);
 			// One reducer action, one undo step; never saves or publishes.
 			await registry.dispatch( design ).replaceDocument( next );
 			return context();
@@ -120,13 +135,14 @@ export function createEditorAbilityController( registry, session ) {
 /**
  * Register only on the Pigment editor page, in the native WordPress registry.
  *
- * @param {Object}   api      Native @wordpress/abilities module.
+ * @param {Object}   api      Native `@wordpress/abilities` module.
  * @param {Object}   registry WordPress data select/dispatch.
  * @param {Function} __       Translation function.
  */
 export function registerEditorAbilities( api, registry, __ ) {
 	const category = 'wpigma-editor';
-	const session = Date.now().toString( 36 ) + Math.random().toString( 36 ).slice( 2 );
+	const session =
+		Date.now().toString( 36 ) + Math.random().toString( 36 ).slice( 2 );
 	const controller = createEditorAbilityController( registry, session );
 	const string = { type: 'string' };
 	const integer = { type: 'integer', minimum: 0 };
@@ -193,19 +209,24 @@ export function registerEditorAbilities( api, registry, __ ) {
 	} );
 	api.registerAbilityCategory( category, {
 		label: __( 'Pigment editor', 'wpigma' ),
-		description: __( 'Inspect and edit the current browser draft without publishing.', 'wpigma' ),
+		description: __(
+			'Inspect and edit the current browser draft without publishing.',
+			'wpigma'
+		),
 	} );
 	const common = {
 		category,
 		output_schema: output,
-		permissionCallback: () =>
-			!! registry.select( design ).getEditor(),
+		permissionCallback: () => !! registry.select( design ).getEditor(),
 	};
 	api.registerAbility( {
 		...common,
 		name: 'wpigma/get-editor-context',
 		label: __( 'Read editor context', 'wpigma' ),
-		description: __( 'Read the current browser draft, unsaved native style document, selection and loaded frame summaries. Selection is not the active preview. Use contextVersion as expectedContext for local changes. Does not read or refresh persisted server state.', 'wpigma' ),
+		description: __(
+			'Read the current browser draft, unsaved native style document, selection and loaded frame summaries. Selection is not the active preview. Use contextVersion as expectedContext for local changes. Does not read or refresh persisted server state.',
+			'wpigma'
+		),
 		callback: controller.context,
 		meta: { annotations: { readonly: true } },
 	} );
@@ -213,7 +234,10 @@ export function registerEditorAbilities( api, registry, __ ) {
 		...common,
 		name: 'wpigma/select-editor-target',
 		label: __( 'Select editor target', 'wpigma' ),
-		description: __( 'Change the current inspector selection to a loaded frame, canvas, tokens, global styles or global settings. Does not change the active preview, pan the canvas or persist data.', 'wpigma' ),
+		description: __(
+			'Change the current inspector selection to a loaded frame, canvas, tokens, global styles or global settings. Does not change the active preview, pan the canvas or persist data.',
+			'wpigma'
+		),
 		input_schema: input(
 			{ type: { type: 'string', enum: targets }, frameId: string },
 			[ 'type' ]
@@ -224,7 +248,10 @@ export function registerEditorAbilities( api, registry, __ ) {
 		...common,
 		name: 'wpigma/edit-local-styles',
 		label: __( 'Edit unsaved draft styles', 'wpigma' ),
-		description: __( 'Apply explicit settings or styles object-path set/reset operations to the current browser draft as one undoable edit. Read editor context first. Set uses JSON-encoded values. Replace preset arrays as a whole. Does not save or publish.', 'wpigma' ),
+		description: __(
+			'Apply explicit settings or styles object-path set/reset operations to the current browser draft as one undoable edit. Read editor context first. Set uses JSON-encoded values. Replace preset arrays as a whole. Does not save or publish.',
+			'wpigma'
+		),
 		input_schema: input(
 			{
 				changes: {
@@ -234,8 +261,16 @@ export function registerEditorAbilities( api, registry, __ ) {
 					items: {
 						type: 'object',
 						properties: {
-							operation: { type: 'string', enum: [ 'set', 'reset' ] },
-							path: { type: 'array', minItems: 2, maxItems: 16, items: string },
+							operation: {
+								type: 'string',
+								enum: [ 'set', 'reset' ],
+							},
+							path: {
+								type: 'array',
+								minItems: 2,
+								maxItems: 16,
+								items: string,
+							},
 							valueJson: { type: 'string', maxLength: 1048576 },
 						},
 						required: [ 'operation', 'path' ],
@@ -251,7 +286,10 @@ export function registerEditorAbilities( api, registry, __ ) {
 		...common,
 		name: 'wpigma/undo-editor-change',
 		label: __( 'Undo local style change', 'wpigma' ),
-		description: __( 'Undo the most recent unsaved style edit using the existing editor undo history. Read the current context first. Does not save or publish.', 'wpigma' ),
+		description: __(
+			'Undo the most recent unsaved style edit using the existing editor undo history. Read the current context first. Does not save or publish.',
+			'wpigma'
+		),
 		input_schema: input(),
 		callback: controller.undo,
 	} );
