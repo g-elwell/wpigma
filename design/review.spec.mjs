@@ -585,3 +585,20 @@ test( 'design header does not wrap at mobile widths', async ( { page } ) => {
 	await header.getByRole( 'button', { name: 'More actions' } ).click();
 	await expect( page.getByRole( 'button', { name: 'Preview site', exact: true } ).last() ).toBeVisible();
 } );
+
+
+test( 'Pigment loads local Inter and uses one consistent application icon family', async ( { page } ) => {
+	await page.setViewportSize( { width: 1000, height: 900 } );
+	await page.goto( '/iframe.html?id=foundations-interface--icons&viewMode=story' );
+	await expect( page.locator( '.wpigma-chrome-icon' ) ).toHaveCount( 17 );
+	const icons = await page.locator( '.wpigma-chrome-icon' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => ( { width: getComputedStyle( node ).width, height: getComputedStyle( node ).height, stroke: parseFloat( getComputedStyle( node ).strokeWidth ), hidden: node.getAttribute( 'aria-hidden' ), lucide: node.classList.contains( 'lucide' ) } ) ) );
+	for ( const icon of icons ) {
+		expect( icon ).toEqual( { width: '16px', height: '16px', stroke: 1.8, hidden: 'true', lucide: true } );
+	}
+	const fonts = await page.evaluate( async () => {
+		await document.fonts.ready;
+		return { loaded: ( await document.fonts.load( '400 13px "Inter Variable"' ) ).length, family: getComputedStyle( document.querySelector( '.wpigma-story-demo' ) ).fontFamily };
+	} );
+	expect( fonts.loaded ).toBeGreaterThan( 0 );
+	expect( fonts.family ).toContain( 'Inter Variable' );
+} );
