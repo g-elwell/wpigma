@@ -10,12 +10,13 @@ import {
 	Popover,
 	Dropdown,
 } from '@wordpress/components';
-import { useSelect, useDispatch } from '@wordpress/data';
+import { useSelect, useDispatch, select, dispatch } from '@wordpress/data';
 import { store as blocksStore, getBlockType } from '@wordpress/blocks';
 import { registerCoreBlocks } from '@wordpress/block-library';
 import domReady from '@wordpress/dom-ready';
 import { __ } from '@wordpress/i18n';
 import { store } from './store';
+import { registerEditorAbilities } from './editor-abilities';
 import { dirty, parseDocument, stableJSON, readPath } from './document';
 import Inspector from './inspector';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
@@ -1112,5 +1113,13 @@ domReady( () => {
 			registerCoreBlocks();
 		}
 		createRoot( root ).render( <App /> );
+		// The core Abilities API is an ES module, not a bundled second registry.
+		import( /* webpackIgnore: true */ '@wordpress/abilities' )
+			.then( ( api ) =>
+				registerEditorAbilities( api, { select, dispatch }, __ )
+			)
+			.catch( () => {
+				// The editor remains usable on runtimes without the core module.
+			} );
 	}
 } );

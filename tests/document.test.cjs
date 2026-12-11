@@ -91,3 +91,31 @@ test( 'native box control writes only changed sides and preserves scalar sibling
 	assert.equal( boxOverride( undefined, '8px', boxValues( '16px', sides ), sides ), '16px' );
 	assert.equal( boxOverride( undefined, effective, effective, sides ), undefined );
 } );
+
+
+test( 'local agent changes use the existing document operations and reject ambiguous paths', async () => {
+	const { applyLocalStyleChanges } = await modulePromise;
+	const original = doc();
+	const next = applyLocalStyleChanges( original, [
+		{ operation: 'set', path: [ 'styles', 'typography', 'fontSize' ], valueJson: '"18px"' },
+		{ operation: 'reset', path: [ 'styles', 'typography', 'lineHeight' ] },
+	] );
+	assert.deepEqual( next.styles.typography, { fontSize: '18px' } );
+	assert.deepEqual( next.styles.future, original.styles.future );
+	assert.equal( original.styles.typography.lineHeight, '1.5' );
+	assert.throws( () => applyLocalStyleChanges( original, [
+		{ operation: 'set', path: [ 'styles', 'typography', 'lineHeight', 'bad' ], valueJson: '1' },
+	] ) );
+	assert.throws( () => applyLocalStyleChanges( original, [
+		{ operation: 'set', path: [ 'styles', 'x' ], valueJson: '{"__proto__":{"bad":true}}' },
+	] ) );
+	assert.throws( () => applyLocalStyleChanges( original, [
+		{ operation: 'set', path: [ 'version', 'bad' ], valueJson: '1' },
+	] ) );
+	assert.throws( () => applyLocalStyleChanges( original, [
+		{ operation: 'set', path: [ 'styles', 'css' ], valueJson: '"</style><script>"' },
+	] ) );
+	assert.deepEqual( applyLocalStyleChanges( original, [
+		{ operation: 'reset', path: [ 'styles', 'missing', 'leaf' ] },
+	] ), original );
+} );

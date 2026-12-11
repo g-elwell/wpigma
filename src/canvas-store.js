@@ -2,23 +2,64 @@ import apiFetch from '@wordpress/api-fetch';
 import { createReduxStore, register } from '@wordpress/data';
 import { initialCanvas, normalizeCanvas, changeCanvas } from './frames';
 
-// Serialize writes for each workspace, including writes queued when switching drafts.
+// Serialize writes for each draft, including writes queued when switching drafts.
 const writes = new Map();
+const revisions = new Map();
+const generations = new Map();
+const generation = ( id ) => generations.get( id ) || 0;
 const route = ( id ) => `/wpigma/v1/canvas/${ id }`;
-const persist = ( id, value, dispatch ) => {
+const readSnapshot = ( id ) =>
+	apiFetch( { path: route( id ) + '?snapshot=1' } );
+const loadSnapshot = async ( id ) => {
+	const expected = generation( id );
+	const result = await readSnapshot( id );
+	if ( expected !== generation( id ) ) {
+		throw new Error( 'Canvas changed while loading.' );
+	}
+	revisions.set( id, result.revision );
+	return normalizeCanvas( result.canvas );
+};
+const persist = ( id, value, dispatch, copy = false ) => {
 	const previous = writes.get( id ) || Promise.resolve();
 	const pending = previous
 		.catch( () => {} )
 		.then( async () => {
 			try {
-				await apiFetch( {
+				if ( copy ) {
+					const target = await readSnapshot( id );
+					if ( target.stored ) {
+						throw Object.assign(
+							new Error(
+								'The new draft already has a saved canvas.'
+							),
+							{ code: 'wpigma_canvas_conflict' }
+						);
+					}
+					revisions.set( id, target.revision );
+				}
+				if ( ! revisions.has( id ) ) {
+					return;
+				}
+				const result = await apiFetch( {
 					path: route( id ),
 					method: 'POST',
-					data: { canvas: value },
+					data: {
+						canvas: value,
+						expectedRevision: revisions.get( id ),
+					},
 				} );
+				revisions.set( id, result.revision );
 				dispatch.saved( id, value );
 			} catch ( error ) {
-				dispatch.failed( id, error.message );
+				if (
+					error.code === 'wpigma_canvas_conflict' ||
+					! revisions.has( id )
+				) {
+					revisions.delete( id );
+					dispatch.failed( id, error.message, true );
+				} else {
+					dispatch.failed( id, error.message );
+				}
 			}
 		} );
 	writes.set( id, pending );
@@ -89,7 +130,7 @@ export const canvasStore = createReduxStore( 'wpigma/canvas', {
 					...state,
 					[ action.id ]: {
 						...entry,
-						status: 'error',
+						status: action.reload ? 'load-error' : 'error',
 						error: action.error,
 					},
 				};
@@ -113,7 +154,12 @@ export const canvasStore = createReduxStore( 'wpigma/canvas', {
 		localChanged: ( id, value ) => ( { type: 'LOCAL_CHANGED', id, value } ),
 		changed: ( id, value ) => ( { type: 'CHANGED', id, value } ),
 		saved: ( id, value ) => ( { type: 'SAVED', id, value } ),
-		failed: ( id, error ) => ( { type: 'FAILED', id, error } ),
+		failed: ( id, error, reload = false ) => ( {
+			type: 'FAILED',
+			id,
+			error,
+			reload,
+		} ),
 		change:
 			( id, action ) =>
 			( { select, dispatch } ) => {
@@ -132,20 +178,18 @@ export const canvasStore = createReduxStore( 'wpigma/canvas', {
 			( from, to ) =>
 			( { select, dispatch } ) => {
 				const value = select.getCanvas( from ) || initialCanvas();
+				generations.set( to, generation( to ) + 1 );
+				revisions.delete( to );
 				dispatch.changed( to, value );
-				return persist( to, value, dispatch );
+				return persist( to, value, dispatch, true );
 			},
 		retry:
 			( id ) =>
 			async ( { select, dispatch } ) => {
 				if ( select.getStatus( id ) === 'load-error' ) {
 					try {
-						dispatch.recovered(
-							id,
-							normalizeCanvas(
-								await apiFetch( { path: route( id ) } )
-							)
-						);
+						await writes.get( id );
+						dispatch.recovered( id, await loadSnapshot( id ) );
 					} catch {
 						/* Preserve the latest temporary edits if the read still fails. */
 					}
@@ -157,12 +201,7 @@ export const canvasStore = createReduxStore( 'wpigma/canvas', {
 					return persist( id, value, dispatch );
 				}
 				try {
-					dispatch.loaded(
-						id,
-						normalizeCanvas(
-							await apiFetch( { path: route( id ) } )
-						)
-					);
+					dispatch.loaded( id, await loadSnapshot( id ) );
 				} catch ( error ) {
 					dispatch.loadFailed( id, error.message );
 				}
@@ -171,13 +210,14 @@ export const canvasStore = createReduxStore( 'wpigma/canvas', {
 	resolvers: {
 		getCanvas:
 			( id ) =>
-			async ( { dispatch } ) => {
+			async ( { select, dispatch } ) => {
 				try {
+					if ( select.getStatus( id ) || writes.has( id ) ) {
+						return;
+					}
 					dispatch.loaded(
 						id,
-						normalizeCanvas(
-							await apiFetch( { path: route( id ) } )
-						)
+						await loadSnapshot( id )
 					);
 				} catch ( error ) {
 					dispatch.loadFailed( id, error.message );
