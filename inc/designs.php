@@ -221,7 +221,8 @@ function save_design( array $request ) {
 		if ( is_wp_error( $existing ) ) {
 			return $existing;
 		}
-		if ( ! $id || $existing['id'] !== $id || $existing['revision'] !== ( $request['revision'] ?? null ) ) {
+		$revision = $request['revision'] ?? null;
+		if ( ! $id || $existing['id'] !== $id || $existing['revision'] !== $revision ) {
 			return new WP_Error( 'wpigma_conflict', __( 'The design changed. Reload before saving.', 'wpigma' ), array( 'status' => 409 ) );
 		}
 	} else {
