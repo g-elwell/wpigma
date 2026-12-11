@@ -20,11 +20,13 @@ import {
 	ArrowLeft,
 	ArrowLeftRight,
 	Check,
+	Component,
 	ChevronDown,
 	ChevronRight,
 	Ellipsis,
 	ExternalLink,
 	Frame,
+	Globe,
 	Grid2X2,
 	Group,
 	Image,
@@ -49,6 +51,8 @@ import {
 export { SearchSelect } from './native';
 
 const chromeIcons = {
+	tokens: Component,
+	global: Globe,
 	palette: Grid2X2,
 	styles: SlidersHorizontal,
 	settings: Settings,
@@ -493,17 +497,14 @@ export function NavigationRow( { active, onClick, children } ) {
 
 export function DesignSystemNavigation( { selection, onSelect } ) {
 	const items = [
-		[ 'tokens', __( 'Tokens', 'wpigma' ), 'palette' ],
-		[ 'global-styles', __( 'Global', 'wpigma' ), 'styles' ],
+		[ 'tokens', __( 'Tokens', 'wpigma' ), 'tokens' ],
+		[ 'global-styles', __( 'Global', 'wpigma' ), 'global' ],
 	];
 	return (
 		<nav
 			className="wpigma-design-system"
 			aria-label={ __( 'Design system', 'wpigma' ) }
 		>
-			<h2 className="wpigma-navigation-heading">
-				{ __( 'Design system', 'wpigma' ) }
-			</h2>
 			{ items.map( ( [ type, label, icon ] ) => (
 				<NavigationRow
 					key={ type }
@@ -638,7 +639,7 @@ export function LayerRow( {
 	);
 }
 
-export function FrameSection( { count, canAdd, onAdd, children } ) {
+export function FrameSection( { canAdd, onAdd, children } ) {
 	return (
 		<section
 			className="wpigma-frame-navigator"
@@ -646,14 +647,10 @@ export function FrameSection( { count, canAdd, onAdd, children } ) {
 		>
 			<div className="wpigma-section-row">
 				<h2 className="wpigma-navigation-heading">
-					{ __( 'Frames', 'wpigma' ) }{ ' ' }
-					{ Number.isInteger( count ) && (
-						<span className="wpigma-section-count">{ count }</span>
-					) }
+					{ __( 'Frames', 'wpigma' ) }
 				</h2>
 				<Button
 					className="wpigma-add-frame"
-					variant="secondary"
 					label={ __( 'Add frame', 'wpigma' ) }
 					disabled={ ! canAdd }
 					onClick={ onAdd }
@@ -905,7 +902,7 @@ export function CanvasToolbar( {
 	return (
 		<div className="wpigma-floating-tools">
 			<Button variant="primary" disabled={ ! canAdd } onClick={ onAdd }>
-				<ChromeIcon name="plus" /> { __( 'Add frame', 'wpigma' ) }
+				<ChromeIcon name="plus" />
 			</Button>
 			<div className="wpigma-segment">
 				<Button

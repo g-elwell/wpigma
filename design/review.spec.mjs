@@ -140,7 +140,7 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	const selected = nav.getByRole( 'button', { name: 'Global', exact: true } );
 	const tokens = nav.getByRole( 'button', { name: 'Tokens', exact: true } );
 	await expect( nav ).toHaveCSS( 'background-color', 'rgb(13, 16, 38)' );
-	await expect( selected ).toHaveCSS( 'background-color', 'rgb(48, 48, 232)' );
+	await expect( selected ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
 	await expect( selected ).toHaveCSS( 'color', 'rgb(255, 255, 255)' );
 	await expect( selected ).toHaveCSS( 'border-left-width', '0px' );
 	await tokens.hover();
@@ -148,7 +148,15 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	await expect( tokens ).toHaveCSS( 'color', 'rgb(255, 255, 255)' );
 	await tokens.focus();
 	await expect( tokens ).toBeFocused();
-	await expect( nav.getByRole( 'region', { name: 'Frames' } ).getByRole( 'button', { name: 'Add frame', exact: true } ) ).toBeVisible();
+	const designSystem = nav.getByRole( 'navigation', { name: 'Design system' } );
+	await expect( designSystem.getByRole( 'heading' ) ).toHaveCount( 0 );
+	await expect( designSystem.getByRole( 'button' ) ).toHaveCount( 2 );
+	const frames = nav.getByRole( 'region', { name: 'Frames' } );
+	await expect( frames.getByRole( 'heading', { name: 'Frames', exact: true } ) ).toBeVisible();
+	const add = frames.getByRole( 'button', { name: 'Add frame', exact: true } );
+	await expect( add ).toBeVisible();
+	await expect( add ).toHaveText( '' );
+	await expect( add.locator( 'svg' ) ).toBeVisible();
 	const marker = nav.getByRole( 'img', { name: 'Active preview' } );
 	await expect( marker ).toHaveCount( 0 );
 	await expect( page.locator( '.wpigma-header' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
@@ -179,6 +187,7 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	await nav.getByRole( 'button', { name: 'Home · mobile', exact: true } ).click();
 	await expect( nav.locator( '.wpigma-frame-layer' ).last().locator( '.wpigma-layer-row' ) ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
 	await tokens.click();
+	await expect( tokens ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
 	await expect( nav.locator( '.wpigma-layer-row.is-active, .wpigma-layer-row.contains-selection' ) ).toHaveCount( 0 );
 } );
 
@@ -619,7 +628,7 @@ test( 'design header does not wrap at mobile widths', async ( { page } ) => {
 test( 'Pigment loads local Inter and uses one consistent application icon family', async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 900 } );
 	await page.goto( '/iframe.html?id=foundations-interface--icons&viewMode=story' );
-	await expect( page.locator( '.wpigma-chrome-icon' ) ).toHaveCount( 20 );
+	await expect( page.locator( '.wpigma-chrome-icon' ) ).toHaveCount( 22 );
 	const icons = await page.locator( '.wpigma-chrome-icon' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => ( { width: getComputedStyle( node ).width, height: getComputedStyle( node ).height, stroke: parseFloat( getComputedStyle( node ).strokeWidth ), hidden: node.getAttribute( 'aria-hidden' ), lucide: node.classList.contains( 'lucide' ) } ) ) );
 	for ( const icon of icons ) {
 		expect( icon ).toEqual( { width: '16px', height: '16px', stroke: 1.8, hidden: 'true', lucide: true } );

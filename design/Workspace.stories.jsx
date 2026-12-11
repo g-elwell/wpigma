@@ -29,7 +29,7 @@ function FixtureLayer( { item, selection, onSelect, parent = '', frame = false, 
 function Navigation( { selection, onSelect } ) {
 	const [ expansion, setExpansion ] = useState( {} );
 	const toggle = ( id ) => setExpansion( ( current ) => ( { ...current, [ id ]: ! current[ id ] } ) );
-	return <><DesignSystemNavigation selection={ selection } onSelect={ onSelect } /><FrameSection count={ fixtureLayers.length } canAdd={ false }><ul className="wpigma-frame-list">{ fixtureLayers.map( ( item ) => <FixtureLayer key={ item.name } item={ item } frame expansion={ expansion } onToggle={ toggle } selection={ selection } onSelect={ onSelect } /> ) }</ul></FrameSection></>;
+	return <><DesignSystemNavigation selection={ selection } onSelect={ onSelect } /><FrameSection canAdd={ false }><ul className="wpigma-frame-list">{ fixtureLayers.map( ( item ) => <FixtureLayer key={ item.name } item={ item } frame expansion={ expansion } onToggle={ toggle } selection={ selection } onSelect={ onSelect } /> ) }</ul></FrameSection></>;
 }
 
 export const NavigationPanel = { render: function Render() {

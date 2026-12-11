@@ -40,7 +40,7 @@
 }
 
 .wpigma-design-system {
-	padding: var(--wpigma-section-space) var(--wpigma-space-2);
+	padding: var(--wpigma-space-2);
 }
 
 .wpigma-navigation-heading {
@@ -63,10 +63,6 @@
 .wpigma-frame-navigator > .wpigma-nav-item {
 	margin-inline: var(--wpigma-space-2);
 	width: calc(100% - 2 * var(--wpigma-space-2));
-}
-
-.wpigma-nav-item.is-active {
-	font-weight: var(--wpigma-weight-medium);
 }
 
 .wpigma-inspector-heading {
@@ -448,7 +444,6 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 	padding-inline: var(--wpigma-space-2);
 }
 
-.wpigma-design-system .wpigma-navigation-heading,
 .wpigma-frame-navigator .wpigma-section-row {
 	padding-inline: var(--wpigma-space-2);
 }
@@ -457,17 +452,10 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 	gap: var(--wpigma-space-2);
 }
 
-.wpigma-section-count {
-	margin-left: var(--wpigma-space-1);
-	font-weight: var(--wpigma-weight-regular);
-	font-size: var(--wpigma-text-small);
-	color: var(--wpigma-muted);
-	font-variant-numeric: tabular-nums;
-}
-
 .wpigma-add-frame.components-button {
 	min-width: var(--wpigma-control-height);
 	min-height: var(--wpigma-control-height);
+	width: var(--wpigma-control-height);
 	justify-content: center;
 	padding: 0;
 }
@@ -838,7 +826,6 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 	padding-inline: var(--wpigma-space-3);
 }
 
-.wpigma-design-system .wpigma-navigation-heading,
 .wpigma-frame-navigator .wpigma-section-row {
 	padding-inline: var(--wpigma-space-2);
 }
@@ -1263,7 +1250,7 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 }
 
 .wpigma-left .wpigma-layer-row:is(.is-active, .contains-selection) {
-	background: var(--wpigma-nav-pressed);
+	background: var(--wpigma-selected);
 	color: var(--wpigma-nav-ink);
 }
 
@@ -1272,9 +1259,19 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 }
 
 #wpigma-root .wpigma-left .wpigma-add-frame.components-button {
-	gap: var(--wpigma-space-1);
-	padding-inline: var(--wpigma-space-2);
-	white-space: nowrap;
+	padding: 0;
+}
+
+.wpigma-left .wpigma-nav-item:not(.is-active) .wpigma-chrome-icon {
+	color: var(--wpigma-muted);
+}
+
+@media (max-width: 900px) {
+
+	.wpigma-add-frame.components-button {
+		width: var(--wpigma-touch-height);
+		min-width: var(--wpigma-touch-height);
+	}
 }
 
 .wpigma-draft-label {

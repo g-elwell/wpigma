@@ -386,10 +386,6 @@
 	padding: var(--wpigma-space-3) 10px;
 }
 
-.wpigma-design-system .wpigma-navigation-heading {
-	margin-bottom: var(--wpigma-space-2);
-}
-
 .wpigma-layer-indent {
 	width: 25px;
 	flex: 0 0 25px;

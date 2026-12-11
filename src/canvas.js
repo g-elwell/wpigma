@@ -802,7 +802,6 @@ export function FrameNavigator( {
 	};
 	return (
 		<FrameSection
-			count={ canvas?.frames.length }
 			canAdd={ !! canvas && canvas.frames.length < MAX_FRAMES }
 			onAdd={ () => onRequest( { type: 'add' } ) }
 		>
