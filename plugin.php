@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: WPigma
+ * Plugin Name: Pigment
  * Description: A visual design environment for WordPress block themes.
  * Version: 0.2.0
  * Requires at least: 7.1
