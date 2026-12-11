@@ -458,3 +458,41 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 	await expect( page.getByTestId( 'frame-fixture-value' ) ).toContainText( '"record": "post:2"' );
 	await expect( page.getByTestId( 'frame-fixture-value' ) ).toContainText( '"width": 390' );
 } );
+
+
+test( 'design switcher separates selected and live designs and confirms promotion', async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
+	const switcher = page.locator( '.wpigma-design-switcher-toggle' );
+	await expect( switcher ).toContainText( 'Editorial refresh' );
+	await expect( switcher ).toContainText( 'Draft' );
+	await switcher.click();
+	await page.getByRole( 'button', { name: 'Editorial design Live' } ).click();
+	await expect( switcher ).toContainText( 'Live' );
+	await switcher.click();
+	await expect( page.getByRole( 'button', { name: 'Publish design…' } ) ).toHaveCount( 0 );
+	await page.getByRole( 'button', { name: 'Editorial refresh Draft' } ).click();
+	await switcher.click();
+	await page.getByRole( 'button', { name: 'Publish design…' } ).click();
+	await expect( page.getByRole( 'dialog' ) ).toContainText( 'Live → Draft' );
+	await page.getByRole( 'button', { name: 'Cancel', exact: true } ).click();
+	await expect( switcher ).toContainText( 'Draft' );
+	await switcher.click();
+	await page.getByRole( 'button', { name: 'Publish design…' } ).click();
+	await page.getByRole( 'button', { name: 'Publish design', exact: true } ).click();
+	await expect( switcher ).toContainText( 'Live' );
+	await switcher.click();
+	await expect( page.getByRole( 'button', { name: 'Editorial design Draft' } ) ).toBeVisible();
+} );
+
+test( 'design header does not wrap at mobile widths', async ( { page } ) => {
+	await page.setViewportSize( { width: 320, height: 800 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	const header = page.locator( '.wpigma-design-header' );
+	await expect( header ).toHaveCSS( 'flex-wrap', 'nowrap' );
+	expect( ( await header.boundingBox() ).height ).toBeLessThan( 80 );
+	expect( await header.evaluate( ( element ) => element.scrollWidth ) ).toBeLessThanOrEqual( 320 );
+	expect( ( await header.getByRole( 'button', { name: 'Save', exact: true } ).boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
+	await header.getByRole( 'button', { name: 'More actions' } ).click();
+	await expect( page.getByRole( 'button', { name: 'Preview site', exact: true } ).last() ).toBeVisible();
+} );

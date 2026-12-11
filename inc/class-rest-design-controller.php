@@ -127,17 +127,21 @@ class REST_Design_Controller extends WP_REST_Controller {
 	 * @return \WP_REST_Response|WP_Error Deletion response or an error.
 	 */
 	public function delete_design( WP_REST_Request $request ) {
-		$design = get_design( (int) $request['id'] );
-		if ( is_wp_error( $design ) ) {
-			return $design;
-		}
-		if ( $design['revision'] !== $request['revision'] ) {
-			return new WP_Error( 'wpigma_conflict', __( 'This draft has changed. Reload it before deleting.', 'wpigma' ), array( 'status' => 409 ) );
-		}
-		if ( ! wp_trash_post( $design['id'] ) ) {
-			return new WP_Error( 'wpigma_delete_failed', __( 'Could not delete the workspace.', 'wpigma' ), array( 'status' => 500 ) );
-		}
-		return rest_ensure_response( array( 'deleted' => true ) );
+		return with_design_lock(
+			static function () use ( $request ) {
+				$design = get_design( (int) $request['id'] );
+				if ( is_wp_error( $design ) ) {
+					return $design;
+				}
+				if ( $design['revision'] !== $request['revision'] ) {
+					return new WP_Error( 'wpigma_conflict', __( 'This draft has changed. Reload it before deleting.', 'wpigma' ), array( 'status' => 409 ) );
+				}
+				if ( ! wp_trash_post( $design['id'] ) ) {
+					return new WP_Error( 'wpigma_delete_failed', __( 'Could not delete the workspace.', 'wpigma' ), array( 'status' => 500 ) );
+				}
+				return rest_ensure_response( array( 'deleted' => true ) );
+			}
+		);
 	}
 
 	/**

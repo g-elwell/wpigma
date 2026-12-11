@@ -111,14 +111,15 @@ function native_design_record( $post, string $status ): array {
 		$document->styles   = (object) ( $migrated['styles'] ?? array() );
 	}
 	$id       = (int) ( $post->ID ?? 0 );
-	$revision = hash( 'sha256', encode_document( array( get_stylesheet(), $id, $status, $post->post_title ?? '', $post->post_content ?? '' ) ) );
+	$base = 'draft' === $status ? get_post_meta( $id, '_wpigma_base', true ) : '';
+	$revision = hash( 'sha256', encode_document( array( get_stylesheet(), $id, $status, $post->post_title ?? '', $post->post_content ?? '', $base ) ) );
 	return array(
 		'id'           => $id,
 		'name'         => $post->post_title ?? __( 'Live design', 'wpigma' ),
 		'status'       => $status,
 		'document'     => encode_document( $document ),
 		'revision'     => $revision,
-		'baseRevision' => 'live' === $status ? $revision : get_post_meta( $id, '_wpigma_base', true ),
+		'baseRevision' => 'live' === $status ? $revision : $base,
 		'modified'     => $post->post_modified_gmt ?? '',
 	);
 }

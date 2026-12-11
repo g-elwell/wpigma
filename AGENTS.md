@@ -66,3 +66,8 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - Run `pnpm run lint:js`, `pnpm run lint:css`, `pnpm run test:unit`, `pnpm run build`, `php tests/php-smoke.php` and `composer lint` before requesting review where the environment supports them. Apply mechanical fixes with `pnpm run lint:js --fix`, `pnpm run lint:css --fix`, and `composer format`; review the diff and rerun checks. Do not add blanket lint suppressions or weaken tests to achieve a green run.
 - UI changes must pass the design review workflow (Chromium and WebKit); a no-design-input change reports a successful no-op review. Do not approve visual baseline changes implicitly.
 - Playground publishing requires successful validation and packaging. If local validation is blocked, use the PR checks and disclose the blocker; do not merge unverified changes.
+
+
+## Native design lifecycle iteration
+
+On the native-design-lifecycle branch, explicitly selected live saves are permitted through the native Global Styles REST controller. Draft-only AI contracts remain draft-only. Never infer write status from a previously selected ID: reject stale status/revision. Promotion requires the draft revision and the live revision presented at confirmation. Preserve the previous live record as a draft and scope changes to the active theme. Keep this branch in draft review until native WordPress and Playground validation, including migration and rollback, succeeds. This supersedes draft-only interactive saving on this branch, not the AI restrictions.

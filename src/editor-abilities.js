@@ -78,6 +78,7 @@ export function createEditorAbilityController( registry, session ) {
 		const state = current();
 		if (
 			state.busy ||
+			state.editor.status === 'live' ||
 			state.editor.id !== input.draftId ||
 			state.contextVersion !== input.expectedContext
 		) {

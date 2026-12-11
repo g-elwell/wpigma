@@ -70,3 +70,8 @@ Numeric fields use a numeric input and unit selector by default; preserve existi
 ### WordPress component-first controls
 
 See [component-suite audit](docs/design/component-suite-audit.md). Use native WordPress controls as the interaction foundation, styled with Pigment chrome tokens. Adapters preserve the domain value contract; do not mechanically replace slug-aware or partial-override fields with lossy native value interfaces. Search and large entity selections use native SearchControl and ComboboxControl. Scope styling to app chrome and its portals.
+
+
+## Design lifecycle header (proposed iteration)
+
+The active theme and named design form a breadcrumb. Live and Draft are explicit lifecycle states, independent of selection. Save is the primary action for either target; saving Live writes native Global Styles. Publish design belongs in the design switcher and shows the old and new live status before confirmation. View site and Preview site are distinct external actions. History and advanced actions belong in overflow. The exact brand mark is retained and optically sized; mobile hides the brand and stacks the breadcrumb without wrapping the application header. Sidebar toggles remain in the desktop header for this iteration until contextual panel controls are reviewed.

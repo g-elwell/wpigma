@@ -25,7 +25,7 @@ const actions = {
 	redo: () => ( { type: 'REDO' } ),
 	setError: ( error ) => ( { type: 'ERROR', error } ),
 	setBusy: ( busy ) => ( { type: 'BUSY', busy } ),
-	receiveSaved: ( record ) => ( { type: 'SAVED', record } ),
+	receiveSaved: ( record, submitted ) => ( { type: 'SAVED', record, submitted } ),
 	receiveResolved: ( key, value ) => ( { type: 'RESOLVED', key, value } ),
 
 	refresh:
@@ -62,7 +62,7 @@ const actions = {
 						baseRevision: editor.baseRevision,
 					},
 				} );
-				dispatch.receiveSaved( record );
+				dispatch.receiveSaved( record, editor.document );
 				if ( record.status === 'live' ) {
 					dispatch.receiveBootstrap( { ...select.getBootstrap(), live: record } );
 				}
@@ -88,7 +88,7 @@ const actions = {
 					method: 'POST',
 					data: { revision: editor.revision, liveRevision: select.getBootstrap().live.revision },
 				} );
-				dispatch.receiveSaved( result.design );
+				dispatch.receiveSaved( result.design, editor.document );
 				dispatch.receiveDesigns( result.designs );
 				dispatch.receiveBootstrap( {
 					...select.getBootstrap(),
@@ -287,7 +287,7 @@ export const store = createReduxStore( 'wpigma/design', {
 						...state.editor,
 						id: saved.id,
 						status: saved.status,
-						document: saved.document,
+						document: action.submitted && stableJSON( state.editor.document ) === stableJSON( action.submitted ) ? saved.document : state.editor.document,
 						revision: saved.revision,
 						baseRevision: saved.baseRevision,
 						savedDocument: saved.document,
