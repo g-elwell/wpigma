@@ -12,10 +12,10 @@ For exploratory design work, create distinct stories under an Explorations title
 
 The preview compiles all first-party JSX (including the Storybook decorator) with the automatic React runtime. Chromium and WebKit smoke tests cover every indexed story; a working gallery shell alone is not a passing preview. Shared frame headers and canvas toolbars are used in both production and review fixtures. Baselines are browser-specific under design/baselines/.
 
-## Studio iteration
+## Pigment iteration
 
-Studio was selected from the comparative explorations. The standard stories now import the same Studio CSS and semantic foundations as WordPress; there is no separate experimental CSS. The earlier comparison deployment is retained as historical evidence. Review the two full workspace stories, token inspector, native controls and feedback/overlay story. Browser tests verify computed design tokens, frame isolation, collapse behaviour, mobile touch targets, dialog focus and every story rendering. Screenshot approval is still manual.
+Pigment is the approved modernist interface direction, building on the earlier Studio explorations. The standard stories import the same shared CSS and semantic foundations as WordPress; there is no separate experimental CSS. Desktop sidebar visibility controls live in the main header, and mobile navigation retains its existing tabs. The earlier comparison deployment is retained as historical evidence. Review the two full workspace stories, token inspector, native controls and feedback/overlay story. Browser tests verify computed design tokens, frame isolation, collapse behaviour, mobile touch targets, dialog focus and every story rendering. Screenshot approval is still manual.
 
-Impeccable's upstream Operate, polish and craft-floor references informed this pass. The skill launcher and detector were not available in the remote editing environment, so this is a source-led refinement with Playwright evidence, not a completed Impeccable CLI audit. See PRODUCT.md and DESIGN.md for the committed visual world.
+Impeccable's upstream Operate, polish and craft-floor references informed this pass. The skill launcher and detector were not available in the remote editing environment, so this is a source-led refinement with Playwright evidence, not a completed Impeccable CLI audit. See PRODUCT.md and DESIGN.md for the committed visual direction.
 
 The navigation and property refinement uses the same LayerRow, FrameSection, PropertyRow and Inspector in production and Storybook. The nested fixture tree uses synthetic block names; it is not a real WordPress data source. Browser checks cover disclosure versus selection and property override/reset. Continue to verify real site integration separately.

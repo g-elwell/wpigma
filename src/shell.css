@@ -22,22 +22,11 @@
 	visibility: hidden;
 }
 
-.wpigma-shell-tools {
+.wpigma-sidebar-toggles {
 	display: flex;
 	align-items: center;
-	padding: 0 8px;
-	border-bottom: 1px solid var(--wpigma-border);
-	background: var(--wpigma-subtle);
-}
-
-.wpigma-shell-tools .components-button {
-	height: 30px;
-	min-height: 30px;
-	font-size: var(--wpigma-text);
-}
-
-.wpigma-shell-spacer {
-	flex: 1;
+	gap: var(--wpigma-space-1);
+	flex: 0 0 auto;
 }
 
 .wpigma-mobile-tabs {
@@ -240,7 +229,7 @@
 
 @media (max-width: 900px) {
 
-	.wpigma-shell-tools {
+	.wpigma-sidebar-toggles {
 		display: none;
 	}
 

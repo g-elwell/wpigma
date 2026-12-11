@@ -82,7 +82,7 @@ test( 'shared frame header and canvas toolbar are interactive', async ( { page }
 } );
 
 
-test( 'Pigment candidate keeps chrome flat and canvas content isolated', async ( { page } ) => {
+test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const left = page.locator( '.wpigma-left' );
@@ -102,11 +102,25 @@ test( 'Pigment candidate keeps chrome flat and canvas content isolated', async (
 	expect( measures.gutter ).toBeCloseTo( 0, 0 );
 	expect( measures.content ).toBe( 'rgb(250, 248, 241)' );
 	expect( measures.control ).toBe( '32px' );
-	await page.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	const header = page.locator( '.wpigma-header' );
+	const toggles = header.getByRole( 'group', { name: 'Sidebars' } );
+	const layers = toggles.getByRole( 'button', { name: 'Layers', exact: true } );
+	const inspector = toggles.getByRole( 'button', { name: 'Inspector', exact: true } );
+	await expect( page.locator( '.wpigma-shell-tools' ) ).toHaveCount( 0 );
+	await expect( layers ).toHaveAttribute( 'aria-pressed', 'true' );
+	await layers.click();
+	await expect( layers ).toHaveAttribute( 'aria-pressed', 'false' );
 	await expect( left ).toBeHidden();
 	await expect( right ).toBeVisible();
-	await page.getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	await layers.click();
 	await expect( left ).toBeVisible();
+	await inspector.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( inspector ).toHaveAttribute( 'aria-pressed', 'false' );
+	await expect( right ).toBeHidden();
+	await page.keyboard.press( 'Enter' );
+	await expect( inspector ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( right ).toBeVisible();
 	await page.getByRole( 'button', { name: 'Design tokens', exact: true } ).click();
 	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
 	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
@@ -115,6 +129,7 @@ test( 'Pigment candidate keeps chrome flat and canvas content isolated', async (
 test( 'Pigment mobile navigation preserves touch targets', async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	await expect( page.locator( '.wpigma-sidebar-toggles' ) ).toBeHidden();
 	await page.locator( '.wpigma-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
 	const row = page.getByRole( 'button', { name: 'Global styles', exact: true } );
 	await expect( row ).toBeVisible();
@@ -315,4 +330,18 @@ test( 'shadow layers retain commas inside CSS functions and apply together', asy
 	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( 'none' );
 	await shadow.getByRole( 'button', { name: 'Apply value' } ).click();
 	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( '0 2px 4px rgba(0, 0, 0, 0.2), 0 4px 12px #0003' );
+} );
+
+test( 'reopening a simple shadow preserves its existing dimensions and colour', async ( { page } ) => {
+	await page.setViewportSize( { width: 1000, height: 1200 } );
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );
+	const shadow = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Shadow', exact: true } ) } );
+	await shadow.getByRole( 'button', { name: 'Custom value…' } ).click();
+	await shadow.getByRole( 'textbox', { name: 'Shadow', exact: true } ).fill( '3px 7px 20px #123456' );
+	await shadow.getByRole( 'button', { name: 'Edit shadow layers…' } ).click();
+	await shadow.getByRole( 'button', { name: 'Visual editor' } ).click();
+	await expect( shadow.getByRole( 'slider', { name: 'Horizontal offset' } ) ).toHaveValue( '3' );
+	await expect( shadow.getByRole( 'slider', { name: 'Vertical offset' } ) ).toHaveValue( '7' );
+	await expect( shadow.getByRole( 'slider', { name: 'Blur' } ) ).toHaveValue( '20' );
+	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( 'none' );
 } );

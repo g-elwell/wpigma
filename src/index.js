@@ -27,7 +27,7 @@ import {
 	DraftStatus,
 	DesignSystemNavigation,
 	InspectorHeading,
-	ShellTools,
+	SidebarToggles,
 	MobileTabs,
 	WorkspaceLayout,
 } from './ui';
@@ -704,6 +704,14 @@ function App() {
 					←
 				</Button>
 				<Brand themeName={ bootstrap.themeName } />
+				<SidebarToggles
+					leftCollapsed={ leftCollapsed }
+					rightCollapsed={ rightCollapsed }
+					onToggleLeft={ () => setLeftCollapsed( ! leftCollapsed ) }
+					onToggleRight={ () =>
+						setRightCollapsed( ! rightCollapsed )
+					}
+				/>
 				<Dropdown
 					className="wpigma-draft-menu"
 					popoverProps={ { placement: 'bottom-start' } }
@@ -914,12 +922,6 @@ function App() {
 					{ message }
 				</Notice>
 			) }
-			<ShellTools
-				leftCollapsed={ leftCollapsed }
-				rightCollapsed={ rightCollapsed }
-				onToggleLeft={ () => setLeftCollapsed( ! leftCollapsed ) }
-				onToggleRight={ () => setRightCollapsed( ! rightCollapsed ) }
-			/>
 			<MobileTabs active={ mobilePanel } onChange={ setMobilePanel } />
 			<WorkspaceLayout
 				leftCollapsed={ leftCollapsed }

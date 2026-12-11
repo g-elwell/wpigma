@@ -69,3 +69,14 @@ test( 'reset drops empty overrides and preserves other origin arrays', async () 
 	assert.deepEqual( writeTokenList( { theme: [ { slug: 'a' } ], custom: [] }, [] ), { theme: [ { slug: 'a' } ] } );
 	assert.deepEqual( writeTokenList( undefined, [ { slug: 'new' } ] ), [ { slug: 'new' } ] );
 } );
+
+test( 'structured field display retains inherited siblings without writing them', async () => {
+	const { fieldValue, editDocument } = await modulePromise;
+	const own = { top: '12px' };
+	const effective = { top: '8px', right: '16px', bottom: '8px', left: '16px' };
+	assert.deepEqual( fieldValue( own, effective ), { ...effective, top: '12px' } );
+	const updated = editDocument( doc(), [ 'styles', 'spacing', 'padding' ], own );
+	assert.deepEqual( updated.styles.spacing.padding, { top: '12px' } );
+	assert.deepEqual( fieldValue( { ref: 'native' }, effective ), { ref: 'native' } );
+	assert.equal( fieldValue( '0px', effective ), '0px' );
+} );
