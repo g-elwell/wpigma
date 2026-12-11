@@ -282,6 +282,7 @@ export function DesignHeader( {
 							<div className="wpigma-draft-menu-actions wpigma-design-new">
 								<Button
 									disabled={ busy || ! onNew }
+									title={ __( 'Start from live styles', 'wpigma' ) }
 									onClick={ () => {
 										onNew();
 										onClose();
@@ -296,8 +297,7 @@ export function DesignHeader( {
 				/>
 				<span
 					className={
-						'wpigma-design-state' +
-						( isLive ? ' is-live' : '' )
+						'wpigma-design-state' + ( isLive ? ' is-live' : '' )
 					}
 				>
 					{ status }
@@ -364,7 +364,7 @@ export function DesignHeader( {
 									<>
 										<Button
 											disabled={
-												busy || ! design.id || dirty
+												busy || ! design.id || dirty || ! onPublish
 											}
 											onClick={ () => {
 												onPublish();

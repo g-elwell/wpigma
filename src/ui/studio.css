@@ -1422,6 +1422,11 @@ body:has(#wpigma-root) .components-modal__header-heading {
 	gap: var(--wpigma-space-2);
 }
 
+.wpigma-header-menu {
+	max-height: 70vh;
+	overflow-y: auto;
+}
+
 .wpigma-design-rename .components-base-control {
 	margin: 0;
 }

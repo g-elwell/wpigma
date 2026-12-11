@@ -553,7 +553,7 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 } );
 
 
-test( 'design switcher separates selected and live designs and confirms promotion', async ( { page } ) => {
+test( 'design switcher separates selected and live designs and confirms promotion', async ( { page }, testInfo ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
 	const switcher = page.locator( '.wpigma-design-switcher-toggle' );
@@ -567,11 +567,12 @@ test( 'design switcher separates selected and live designs and confirms promotio
 	await switcher.click();
 	const menu = page.locator( '.wpigma-design-menu' );
 	await expect( menu.getByRole( 'textbox', { name: 'Design name' } ) ).toHaveValue( 'Editorial refresh' );
-	await expect( menu.getByRole( 'button', { name: 'New design', exact: true } ) ).toHaveCount( 1 );
+	await expect( menu.getByRole( 'button', { name: 'New design', exact: true } ) ).toBeEnabled();
 	await expect( menu.getByRole( 'button', { name: 'Duplicate design' } ) ).toHaveCount( 0 );
 	const menuBox = await menu.boundingBox();
 	const toggleBox = await switcher.boundingBox();
 	expect( Math.abs( menuBox.x - toggleBox.x ) ).toBeLessThan( 12 );
+	await page.screenshot( { path: testInfo.outputPath( 'header-design-switcher.png' ) } );
 	await page.getByRole( 'button', { name: 'Editorial design Live' } ).click();
 	await expect( breadcrumb ).toContainText( 'Live' );
 	await more.click();
@@ -590,6 +591,15 @@ test( 'design switcher separates selected and live designs and confirms promotio
 	await expect( breadcrumb ).toContainText( 'Live' );
 	await switcher.click();
 	await expect( page.getByRole( 'button', { name: 'Editorial design Draft' } ) ).toBeVisible();
+	await page.getByRole( 'button', { name: 'New design', exact: true } ).click();
+	await expect( switcher ).toHaveText( 'Untitled design' );
+	await switcher.click();
+	await menu.getByRole( 'textbox', { name: 'Design name' } ).fill( 'New direction' );
+	await expect( switcher ).toHaveText( 'New direction' );
+	await page.keyboard.press( 'Escape' );
+	await more.click();
+	await page.getByRole( 'button', { name: 'Duplicate design' } ).click();
+	await expect( switcher ).toHaveText( 'New direction copy' );
 } );
 
 test( 'design header does not wrap at mobile widths', async ( { page } ) => {
