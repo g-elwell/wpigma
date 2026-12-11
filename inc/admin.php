@@ -4,8 +4,12 @@
  *
  * @package wpigma
  */
+
 namespace WPigma;
 
+/**
+ * Register the admin page and its editor assets.
+ */
 function register_admin_page(): void {
 	$hook = add_theme_page( __( 'Pigment', 'wpigma' ), __( 'Pigment', 'wpigma' ), 'edit_theme_options', 'wpigma', __NAMESPACE__ . '\\render_admin' );
 	add_action(
@@ -49,6 +53,9 @@ function register_admin_page(): void {
 	);
 }
 
+/**
+ * Render the application mount point or an explanatory notice.
+ */
 function render_admin(): void {
 	if ( ! wp_is_block_theme() ) {
 		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Pigment currently requires an active block theme.', 'wpigma' ) . '</p></div>';
