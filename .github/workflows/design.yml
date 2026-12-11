@@ -38,7 +38,7 @@ jobs:
             exit 0
           fi
           # pull_request checks out the merge commit; parent one is the base.
-          changed=$(git diff --name-only HEAD^1 HEAD)
+          changed=$(git diff --no-renames --name-only HEAD^1 HEAD)
           if grep -Eq '^(src/|design/|\.storybook/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.npmrc$|vercel\.json$|\.github/workflows/design\.yml$)' <<< "$changed"; then
             echo 'review=true' >> "$GITHUB_OUTPUT"
           else
@@ -74,13 +74,15 @@ jobs:
       - name: Identify browser cache
         if: steps.changes.outputs.review == 'true'
         id: playwright-version
-        run: echo "version=$(pnpm exec playwright --version | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(pnpm exec playwright --version | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageOS:-$(. /etc/os-release; echo "$ID-$VERSION_ID")}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         if: steps.changes.outputs.review == 'true'
         id: browser-cache
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-${{ runner.arch }}-${{ env.ImageOS }}-playwright-${{ steps.playwright-version.outputs.version }}
+          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright-version.outputs.image }}-playwright-${{ steps.playwright-version.outputs.version }}
       - run: pnpm exec playwright install --with-deps chromium webkit
         if: steps.changes.outputs.review == 'true'
       - uses: actions/cache/save@v4
