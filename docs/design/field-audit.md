@@ -31,3 +31,5 @@ Sources:
 - https://github.com/WordPress/wordpress-develop/blob/trunk/src/wp-includes/class-wp-theme-json.php
 
 Preset availability: show only actual applicable theme tokens (including inherited and draft-defined tokens). Do not generate arbitrary radius, spacing or other preset values. With no applicable tokens, expose the custom editor directly. CSS keyword enums remain constrained choices, not presets. Existing unlinked values and missing references remain intact until explicitly changed.
+
+Refinement: ordinary numeric values use a number input and unit selector; CSS expressions are an explicit alternative. Alignment and background positioning offer visual choices plus native selection for uncommon values. Shadow layers are split only at top-level commas and support add, remove, reorder and an explicit simple visual editor per layer; the entire CSS value is applied together. Background images use the native WordPress media frame where available; URL entry remains a fallback. The isolated story uses a synthetic media-selection adapter, not a real attachment library.

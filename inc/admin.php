@@ -24,6 +24,7 @@ function register_admin_page(): void {
 		wp_enqueue_style( 'wpigma', plugins_url( 'build/index.css', WPIGMA_FILE ), array( 'wp-components', 'wp-block-editor', 'wp-block-library', 'wp-format-library' ), $asset['version'] );
 		wp_set_script_translations( 'wpigma', 'wpigma' );
 		wp_enqueue_script( 'wp-format-library' );
+		wp_enqueue_media();
 		add_filter( 'admin_body_class', static fn( $classes ) => $classes . ' wpigma-fullscreen' );
 		$context = new \WP_Block_Editor_Context( array( 'name' => 'core/edit-site' ) );
 		$settings = get_block_editor_settings( array( 'templateLock' => 'all', 'richEditingEnabled' => false, 'codeEditingEnabled' => false ), $context );

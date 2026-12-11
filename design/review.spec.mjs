@@ -155,13 +155,13 @@ test( 'property source distinguishes unset, inherited and override and can reset
 	const size = inspector.locator( '.wpigma-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
 	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Inherited' );
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
-	await size.getByRole( 'textbox' ).fill( '24px' );
+	await size.getByRole( 'spinbutton' ).fill( '24' );
 	await size.getByRole( 'button', { name: 'Apply value' } ).click();
 	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Override' );
 	await size.getByRole( 'button', { name: 'Reset: Font Size' } ).click();
 	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Inherited' );
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
-	await expect( size.getByRole( 'textbox' ) ).toHaveValue( '16px' );
+	await expect( size.getByRole( 'spinbutton' ) ).toHaveValue( '16' );
 	await expect( inspector.locator( '.wpigma-property-source.is-unset' ).first() ).toBeVisible();
 } );
 
@@ -233,7 +233,7 @@ test( 'global styles inspector uses the shared colour picker and native reset', 
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const inspector = page.locator( '.wpigma-inspector' );
-	const field = inspector.locator( '.wpigma-field' ).filter( { has: inspector.getByRole( 'button', { name: 'Text', exact: true } ) } );
+	const field = inspector.locator( '.wpigma-field' ).filter( { has: page.getByRole( 'button', { name: 'Text', exact: true } ) } );
 	await field.getByRole( 'button', { name: 'Text', exact: true } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Text' } );
 	await dialog.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
@@ -251,8 +251,8 @@ test( 'shared fields select native presets and edit corners and dimensions delib
 	await radius.getByRole( 'combobox', { name: 'Radius', exact: true } ).selectOption( 'var:preset|border-radius|rounded' );
 	await expect( page.getByTestId( 'radius-value' ) ).toHaveText( '"var:preset|border-radius|rounded"' );
 	await radius.getByRole( 'button', { name: 'Custom value…' } ).click();
-	await expect( radius.getByRole( 'textbox', { name: 'Radius' } ) ).toHaveValue( '24px' );
-	await radius.getByRole( 'textbox', { name: 'Radius' } ).fill( '12px' );
+	await expect( radius.getByRole( 'spinbutton', { name: 'Radius' } ) ).toHaveValue( '24' );
+	await radius.getByRole( 'spinbutton', { name: 'Radius' } ).fill( '12' );
 	await radius.getByRole( 'button', { name: 'Apply value' } ).click();
 	await expect( page.getByTestId( 'radius-value' ) ).toHaveText( '"12px"' );
 	await radius.getByRole( 'button', { name: 'Corners' } ).click();
@@ -273,7 +273,7 @@ test( 'preset controls appear only when actual tokens exist', async ( { page } )
 	await expect( without.getByRole( 'combobox', { name: 'Plain radius', exact: true } ) ).toHaveCount( 0 );
 	await expect( without.getByRole( 'button', { name: 'Custom value…' } ) ).toHaveCount( 0 );
 	await expect( without.getByRole( 'slider', { name: 'Corner radius (px)' } ) ).toBeVisible();
-	await without.getByRole( 'textbox', { name: 'Plain radius' } ).fill( '18px' );
+	await without.getByRole( 'spinbutton', { name: 'Plain radius' } ).fill( '18' );
 	await without.getByRole( 'button', { name: 'Apply value' } ).click();
 	await expect( page.getByTestId( 'plain-radius-value' ) ).toHaveText( '"18px"' );
 	await page.getByRole( 'button', { name: 'Plain colour', exact: true } ).click();
@@ -282,4 +282,37 @@ test( 'preset controls appear only when actual tokens exist', async ( { page } )
 	await expect( colour.getByRole( 'textbox', { name: 'CSS colour', exact: true } ) ).toBeVisible();
 	await page.keyboard.press( 'Escape' );
 	await expect( page.getByRole( 'combobox', { name: 'Alignment', exact: true } ) ).toBeVisible();
+} );
+
+test( 'numeric fields, visual choices and media selection preserve explicit application', async ( { page } ) => {
+	await page.setViewportSize( { width: 1000, height: 1200 } );
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );
+	const plain = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Radius without tokens' } ) } );
+	await plain.getByRole( 'button', { name: 'Enter CSS expression…' } ).click();
+	await plain.getByRole( 'textbox', { name: 'Plain radius' } ).fill( 'clamp(4px, 2vw, 24px)' );
+	await expect( page.getByTestId( 'plain-radius-value' ) ).toHaveText( '"12px"' );
+	await plain.getByRole( 'button', { name: 'Apply value' } ).click();
+	await expect( page.getByTestId( 'plain-radius-value' ) ).toHaveText( '"clamp(4px, 2vw, 24px)"' );
+	await page.getByRole( 'group', { name: 'Alignment', exact: true } ).getByRole( 'button', { name: 'Right', exact: true } ).click();
+	await expect( page.getByTestId( 'align-value' ) ).toHaveText( 'right' );
+	await page.getByRole( 'group', { name: 'Position', exact: true } ).getByRole( 'button', { name: 'Bottom right', exact: true } ).click();
+	await expect( page.getByTestId( 'position-value' ) ).toHaveText( 'right bottom' );
+	await page.getByRole( 'button', { name: 'Choose from media library' } ).click();
+	await expect( page.getByTestId( 'image-value' ) ).toHaveText( '/initial.jpg' );
+	await page.getByRole( 'button', { name: 'Apply image' } ).click();
+	await expect( page.getByTestId( 'image-value' ) ).toHaveText( '/selected.jpg' );
+} );
+
+test( 'shadow layers retain commas inside CSS functions and apply together', async ( { page } ) => {
+	await page.setViewportSize( { width: 1000, height: 1200 } );
+	await page.goto( '/iframe.html?id=foundations-interface-tokens--value-fields&viewMode=story' );
+	const shadow = page.locator( 'section' ).filter( { has: page.getByRole( 'heading', { name: 'Shadow', exact: true } ) } );
+	await shadow.getByRole( 'button', { name: 'Custom value…' } ).click();
+	await shadow.getByRole( 'textbox', { name: 'Shadow', exact: true } ).fill( '0 2px 4px rgba(0, 0, 0, 0.2)' );
+	await shadow.getByRole( 'button', { name: 'Edit shadow layers…' } ).click();
+	await expect( shadow.getByRole( 'textbox', { name: 'Shadow layer 1' } ) ).toHaveValue( '0 2px 4px rgba(0, 0, 0, 0.2)' );
+	await shadow.getByRole( 'button', { name: 'Add shadow layer' } ).click();
+	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( 'none' );
+	await shadow.getByRole( 'button', { name: 'Apply value' } ).click();
+	await expect( page.getByTestId( 'shadow-value' ) ).toHaveText( '0 2px 4px rgba(0, 0, 0, 0.2), 0 4px 12px #0003' );
 } );
