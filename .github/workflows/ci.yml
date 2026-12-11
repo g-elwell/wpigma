@@ -16,6 +16,8 @@ jobs:
       artifact_id: ${{ steps.package.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -76,6 +78,25 @@ jobs:
           name: wpigma-plugin
           path: '*.zip'
           if-no-files-found: error
+
+      - name: Verify candidate homepage in Playground
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          changed=$(git diff --no-renames --name-only HEAD^1 HEAD)
+          if ! grep -Eq '^(inc/(canvas|preview|class-rest-design-controller)\.php$|src/(frames|canvas|canvas-store|store)\.js$|playground/|\.github/workflows/ci\.yml$)' <<< "$changed"; then
+            echo 'No homepage preview inputs changed.'
+            exit 0
+          fi
+          python3 playground/build-bundle.py wpigma.zip "$RUNNER_TEMP/playground.zip"
+          pnpm exec playwright install --with-deps chromium
+          PLAYGROUND_CANDIDATE_BUNDLE="$RUNNER_TEMP/playground.zip" pnpm exec playwright test --config playground/playwright.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        with:
+          name: candidate-homepage-evidence
+          path: playground-results
+          if-no-files-found: ignore
 
   publish:
     # Publish only a fully validated plugin artifact.
