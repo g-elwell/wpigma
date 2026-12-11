@@ -4,7 +4,7 @@
 - Use @wordpress/data descriptors, selectors, resolvers and thunks. Use core-data for native entities. Components must not perform direct REST calls.
 - Keep the editable user layer independent of resolved styles. Never copy inherited values into overrides unless explicitly requested. Preserve unknown fields in workspace documents.
 - Use native PHP resolution as the authoritative renderer. Do not implement a second theme.json interpreter. Isolate optional/private WordPress API access behind adapters.
-- Saving drafts must never mutate live Global Styles. Publishing is an explicit, privileged action and must reject stale base revisions. Acknowledge conflicts deliberately, not silently.
+- A design is a native wp_global_styles post scoped by wp_theme. Save edits the explicitly selected design in its existing status. Draft saves must never mutate live styles. Publication changes post statuses, not document contents, and checks both the selected and current live revisions.
 - Use WordPress coding standards, native components, i18n and accessibility conventions. Keep custom UI CSS scoped to WPigma.
 - Add tests for changes, especially document preservation, render parity, preview isolation and publication. Treat network/build/runtime restrictions as blockers, not successful validation.
 
@@ -14,7 +14,7 @@
 
 - WPigma exposes and extends WordPress design capabilities; it must not compete with WordPress as a rendering engine, editor, theme format or published source of truth.
 - Before adding a capability, inspect installed public WordPress APIs and the core roadmap. Reuse first, extend second, introduce replaceable adapters only for real gaps. Retire redundant implementations as core evolves while protecting existing public contracts.
-- Use **draft styles**, **published styles**, **revisions**, **preview**, and native **style variations** in user-facing language. Existing storage identifiers and routes may remain for compatibility; avoid migrations solely for terminology.
+- Use **design**, **draft**, **live**, **revisions**, **preview**, and native **style variations** in user-facing language. Pre-release storage does not require migration or compatibility adapters.
 - Published output must survive plugin deactivation. Keep native Global Styles, presets, patterns and templates native. Never write theme files as a side effect of publishing styles.
 - Abilities are first-class consumers of shared domain services, not alternative implementations. Prefer server-side abilities; reserve client abilities for current selection, unsaved state and UI navigation. Register through core with clear schemas, permission callbacks, explicit targets and error contracts. Do not build a proprietary AI provider or chat system as a prerequisite.
 - Default AI mutations to drafts. Never infer write targets from preview state. Require an expected revision for edits, and block stale publication; publish only through a separate privileged, explicit action. Interactive AI publishing requires user approval.

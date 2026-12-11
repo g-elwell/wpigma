@@ -25,7 +25,11 @@ const actions = {
 	redo: () => ( { type: 'REDO' } ),
 	setError: ( error ) => ( { type: 'ERROR', error } ),
 	setBusy: ( busy ) => ( { type: 'BUSY', busy } ),
-	receiveSaved: ( record ) => ( { type: 'SAVED', record } ),
+	receiveSaved: ( record, submitted ) => ( {
+		type: 'SAVED',
+		record,
+		submitted,
+	} ),
 	receiveResolved: ( key, value ) => ( { type: 'RESOLVED', key, value } ),
 
 	refresh:
@@ -56,12 +60,18 @@ const actions = {
 					method: 'POST',
 					data: {
 						name: editor.name,
+						status: editor.status,
 						document: JSON.stringify( editor.document ),
 						revision: editor.revision,
-						baseRevision: editor.baseRevision,
 					},
 				} );
-				dispatch.receiveSaved( record );
+				dispatch.receiveSaved( record, editor.document );
+				if ( record.status === 'live' ) {
+					dispatch.receiveBootstrap( {
+						...select.getBootstrap(),
+						live: record,
+					} );
+				}
 				return record;
 			} catch ( error ) {
 				dispatch.setError( error.message );
@@ -73,7 +83,7 @@ const actions = {
 		() =>
 		async ( { select, dispatch } ) => {
 			const editor = select.getEditor();
-			if ( ! editor.id || select.isBusy() ) {
+			if ( ! editor.id || editor.status === 'live' || select.isBusy() ) {
 				return;
 			}
 			dispatch.setBusy( true );
@@ -82,44 +92,15 @@ const actions = {
 				const result = await apiFetch( {
 					path: route + '/designs/' + editor.id + '/publish',
 					method: 'POST',
-					data: { revision: editor.revision },
-				} );
-				dispatch.receiveSaved( result.design );
-				dispatch.receiveBootstrap( {
-					...select.getBootstrap(),
-					live: result.live,
-				} );
-				return result;
-			} catch ( error ) {
-				dispatch.setError( error.message );
-			} finally {
-				dispatch.setBusy( false );
-			}
-		},
-	rebase:
-		() =>
-		async ( { select, dispatch } ) => {
-			const editor = select.getEditor();
-			if ( ! editor.id || select.isBusy() ) {
-				return;
-			}
-			dispatch.setBusy( true );
-			dispatch.setError( '' );
-			try {
-				const bootstrap = await apiFetch( {
-					path: route + '/bootstrap',
-				} );
-				const result = await apiFetch( {
-					path: route + '/designs/' + editor.id + '/rebase',
-					method: 'POST',
 					data: {
 						revision: editor.revision,
-						liveRevision: bootstrap.live.revision,
+						liveRevision: select.getBootstrap().live.revision,
 					},
 				} );
-				dispatch.receiveSaved( result.design );
+				dispatch.receiveSaved( result.design, editor.document );
+				dispatch.receiveDesigns( result.designs );
 				dispatch.receiveBootstrap( {
-					...bootstrap,
+					...select.getBootstrap(),
 					live: result.live,
 				} );
 				return result;
@@ -147,10 +128,7 @@ const actions = {
 						.getDesigns()
 						.filter( ( item ) => item.id !== record.id )
 				);
-				dispatch.openDesign(
-					select.getBootstrap().live,
-					'Untitled design'
-				);
+				dispatch.openDesign( select.getBootstrap().live );
 			} catch ( error ) {
 				dispatch.setError( error.message );
 			} finally {
@@ -212,9 +190,7 @@ export const store = createReduxStore( 'wpigma/design', {
 				return {
 					...state,
 					bootstrap: action.bootstrap,
-					editor:
-						state.editor ||
-						fromRecord( action.bootstrap.live, 'Untitled design' ),
+					editor: state.editor || fromRecord( action.bootstrap.live ),
 				};
 			case 'DESIGNS':
 				return { ...state, designs: action.designs };
@@ -274,7 +250,7 @@ export const store = createReduxStore( 'wpigma/design', {
 				return {
 					...state,
 					designs: [
-						action.record,
+						...( saved.status === 'live' ? [] : [ action.record ] ),
 						...state.designs.filter(
 							( item ) => item.id !== saved.id
 						),
@@ -282,8 +258,14 @@ export const store = createReduxStore( 'wpigma/design', {
 					editor: {
 						...state.editor,
 						id: saved.id,
+						status: saved.status,
+						document:
+							action.submitted &&
+							stableJSON( state.editor.document ) ===
+								stableJSON( action.submitted )
+								? saved.document
+								: state.editor.document,
 						revision: saved.revision,
-						baseRevision: saved.baseRevision,
 						savedDocument: saved.document,
 						savedName: saved.name,
 					},

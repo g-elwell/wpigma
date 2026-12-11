@@ -8,7 +8,6 @@ import {
 	TextareaControl,
 	Modal,
 	Popover,
-	Dropdown,
 } from '@wordpress/components';
 import { useSelect, useDispatch, select, dispatch } from '@wordpress/data';
 import { store as blocksStore, getBlockType } from '@wordpress/blocks';
@@ -24,8 +23,8 @@ import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
 import { inspectorContext, selectionKey } from './selection';
 import {
-	Brand,
-	DraftStatus,
+	DesignHeader,
+	PublicationDialog,
 	DesignSystemNavigation,
 	InspectorHeading,
 	SidebarToggles,
@@ -634,18 +633,24 @@ function App() {
 		( a.title || a.name ).localeCompare( b.title || b.name )
 	);
 	const switchDesign = ( value ) => {
-		const record = data.designs.find(
+		if ( String( editor.id ) === value && value !== '0' ) {
+			return;
+		}
+		const record = [ bootstrap.live, ...data.designs ].find(
 			( item ) => String( item.id ) === value
 		);
 		actions.openDesign(
 			record || bootstrap.live,
-			record ? undefined : 'Untitled draft'
+			record ? undefined : __( 'Untitled design', 'wpigma' )
 		);
 		setMessage( '' );
 		setFrameRequest( null );
 		selectItem( record?.id || 0, { type: 'canvas' } );
 	};
 	const requestSwitch = ( value ) => {
+		if ( String( editor.id ) === value && value !== '0' ) {
+			return;
+		}
 		if ( isDirty ) {
 			setDraftConfirmation( { action: 'switch', value } );
 		} else {
@@ -656,7 +661,7 @@ function App() {
 		actions.openDesign(
 			{
 				document: JSON.stringify( editor.document ),
-				revision: editor.baseRevision,
+				revision: bootstrap.live.revision,
 			},
 			editor.name + ' copy'
 		);
@@ -664,18 +669,6 @@ function App() {
 		setFrameRequest( null );
 	};
 	const confirmationCopy = {
-		publish: {
-			title: 'Publish styles?',
-			description:
-				'This replaces the live Global Styles overrides for the active theme. Existing theme files are not changed.',
-			action: 'Publish live',
-		},
-		rebase: {
-			title: 'Accept current live baseline?',
-			description:
-				'This acknowledges the current live design. The draft is not merged; publishing afterwards will replace the current live overrides. Review the differences first.',
-			action: 'Accept baseline',
-		},
 		delete: {
 			title: 'Delete draft?',
 			description:
@@ -690,226 +683,102 @@ function App() {
 				copyCanvas( 0, result.id );
 				selectItem( result.id, selection );
 			}
-			setMessage(
-				__( 'Draft saved. The live website has not changed.', 'wpigma' )
-			);
+			if (
+				stableJSON( JSON.parse( result.document ) ) !==
+				stableJSON( editor.document )
+			) {
+				setMessage(
+					__(
+						'Saved. WordPress normalised some style properties.',
+						'wpigma'
+					)
+				);
+			} else {
+				setMessage( '' );
+			}
 		}
 	};
 	return (
 		<div className="wpigma-app" aria-busy={ data.busy }>
-			<header className="wpigma-header">
-				<Button
-					href={ window.wpigmaAdminUrl || 'themes.php' }
-					label={ __( 'Exit Pigment', 'wpigma' ) }
-				>
-					←
-				</Button>
-				<Brand themeName={ bootstrap.themeName } />
-				<SidebarToggles
-					leftCollapsed={ leftCollapsed }
-					rightCollapsed={ rightCollapsed }
-					onToggleLeft={ () => setLeftCollapsed( ! leftCollapsed ) }
-					onToggleRight={ () =>
-						setRightCollapsed( ! rightCollapsed )
-					}
-				/>
-				<Dropdown
-					className="wpigma-draft-menu"
-					popoverProps={ { placement: 'bottom-start' } }
-					renderToggle={ ( { isOpen, onToggle } ) => (
-						<Button
-							className="wpigma-draft-menu-toggle"
-							aria-expanded={ isOpen }
-							onClick={ onToggle }
-						>
-							{ editor.name || __( 'Untitled draft', 'wpigma' ) }{ ' ' }
-							<span aria-hidden="true">▾</span>
-						</Button>
-					) }
-					renderContent={ ( { onClose } ) => (
-						<div className="wpigma-draft-menu-content">
-							<SelectControl
-								label={ __( 'Switch draft', 'wpigma' ) }
-								value={ String( editor.id ) }
-								disabled={ data.busy }
-								options={ [
-									{
-										label: __(
-											'New draft from published styles',
-											'wpigma'
-										),
-										value: '0',
-									},
-									...data.designs.map( ( item ) => ( {
-										label: item.name,
-										value: String( item.id ),
-									} ) ),
-								] }
-								onChange={ ( value ) => {
-									requestSwitch( value );
-									onClose();
-								} }
-							/>
-							<TextControl
-								label={ __( 'Draft name', 'wpigma' ) }
-								value={ editor.name }
-								disabled={ data.busy }
-								onChange={ actions.setName }
-							/>
-							<div className="wpigma-draft-menu-actions">
-								<Button
-									disabled={ data.busy }
-									onClick={ () => {
-										requestSwitch( '0' );
-										onClose();
-									} }
-								>
-									{ __(
-										'New from published styles',
-										'wpigma'
-									) }
-								</Button>
-								<Button
-									disabled={ data.busy }
-									onClick={ () => {
-										if ( isDirty ) {
-											setDraftConfirmation( {
-												action: 'duplicate',
-											} );
-										} else {
-											duplicateDesign();
-										}
-										onClose();
-									} }
-								>
-									{ __( 'Duplicate draft', 'wpigma' ) }
-								</Button>
-								<Button
-									disabled={ data.busy }
-									onClick={ () => {
-										onClose();
-										setCode( true );
-									} }
-								>
-									{ __( 'Edit design JSON', 'wpigma' ) }
-								</Button>
-								<Button
-									onClick={ () => {
-										download(
-											JSON.stringify(
-												editor.document,
-												null,
-												2
-											),
-											'theme-overrides.json'
-										);
-										onClose();
-									} }
-								>
-									{ __( 'Export design JSON', 'wpigma' ) }
-								</Button>
-								<Button
-									onClick={ () => {
-										download(
-											JSON.stringify(
-												JSON.parse(
-													bootstrap.live.document
-												),
-												null,
-												2
-											),
-											'live-overrides.json'
-										);
-										onClose();
-									} }
-								>
-									{ __(
-										'Export published styles',
-										'wpigma'
-									) }
-								</Button>
-								<Button
-									disabled={
-										data.busy || ! editor.id || isDirty
-									}
-									onClick={ () => {
-										onClose();
-										setConfirm( 'rebase' );
-									} }
-								>
-									{ __(
-										'Accept published baseline',
-										'wpigma'
-									) }
-								</Button>
-								<Button
-									isDestructive
-									disabled={ data.busy || ! editor.id }
-									onClick={ () => {
-										onClose();
-										setConfirm( 'delete' );
-									} }
-								>
-									{ __( 'Delete draft', 'wpigma' ) }
-								</Button>
-							</div>
-						</div>
-					) }
-				/>
-				<DraftStatus dirty={ isDirty } saved={ !! editor.id } />
-				<div className="wpigma-header-actions">
-					<Button
-						variant="tertiary"
-						disabled={ data.busy || ! editor.undo.length }
-						onClick={ actions.undo }
-					>
-						Undo
-					</Button>
-					<Button
-						variant="tertiary"
-						disabled={ data.busy || ! editor.redo.length }
-						onClick={ actions.redo }
-					>
-						Redo
-					</Button>
-					<Button
-						variant="secondary"
-						disabled={
-							data.busy ||
-							! editor.name.trim() ||
-							( editor.id && ! isDirty )
+			<DesignHeader
+				themeName={ bootstrap.themeName }
+				design={ editor }
+				live={ bootstrap.live }
+				drafts={ data.designs }
+				dirty={ isDirty }
+				busy={ data.busy }
+				backUrl={ window.wpigmaAdminUrl || 'themes.php' }
+				sidebars={
+					<SidebarToggles
+						leftCollapsed={ leftCollapsed }
+						rightCollapsed={ rightCollapsed }
+						onToggleLeft={ () =>
+							setLeftCollapsed( ! leftCollapsed )
 						}
-						onClick={ onSave }
-					>
-						Save draft
-					</Button>
-					{ bootstrap.sitePreviewAvailable && (
-						<Button
-							variant="secondary"
-							disabled={ data.busy || ! editor.id || isDirty }
-							onClick={ () => {
+						onToggleRight={ () =>
+							setRightCollapsed( ! rightCollapsed )
+						}
+					/>
+				}
+				onSwitch={ requestSwitch }
+				onNew={ () => requestSwitch( '0' ) }
+				onRename={ actions.setName }
+				onDuplicate={ () => {
+					if ( isDirty ) {
+						setDraftConfirmation( { action: 'duplicate' } );
+					} else {
+						duplicateDesign();
+					}
+				} }
+				onDelete={ () => setConfirm( 'delete' ) }
+				onPublish={ () => {
+					actions.setError( '' );
+					setConfirm( 'publish' );
+				} }
+				onSave={ onSave }
+				onPreview={
+					editor.status === 'live' || bootstrap.sitePreviewAvailable
+						? () => {
 								const url = new URL(
-									bootstrap.sitePreviewStart
+									editor.status === 'live'
+										? bootstrap.sitePreviewStop ||
+												bootstrap.home
+										: bootstrap.sitePreviewStart
 								);
-								url.searchParams.set(
-									'draft',
-									String( editor.id )
+								if ( editor.status !== 'live' ) {
+									url.searchParams.set(
+										'draft',
+										String( editor.id )
+									);
+								}
+								window.open(
+									url.href,
+									'_blank',
+									'noopener,noreferrer'
 								);
-								window.location.assign( url.href );
-							} }
-						>
-							{ __( 'Preview site', 'wpigma' ) }
-						</Button>
-					) }
-					<Button
-						variant="primary"
-						disabled={ data.busy || ! editor.id || isDirty }
-						onClick={ () => setConfirm( 'publish' ) }
-					>
-						{ __( 'Publish styles', 'wpigma' ) }
-					</Button>
-				</div>
-			</header>
+							}
+						: undefined
+				}
+				onUndo={ actions.undo }
+				onRedo={ actions.redo }
+				onEditJSON={ () => setCode( true ) }
+				onExport={ () =>
+					download(
+						JSON.stringify( editor.document, null, 2 ),
+						'theme-overrides.json'
+					)
+				}
+				onExportLive={ () =>
+					download(
+						JSON.stringify(
+							JSON.parse( bootstrap.live.document ),
+							null,
+							2
+						),
+						'live-overrides.json'
+					)
+				}
+			/>
 			{ data.error && (
 				<Notice
 					status="error"
@@ -1058,7 +927,28 @@ function App() {
 					</Button>
 				</Modal>
 			) }
-			{ confirm && (
+			{ confirm === 'publish' && (
+				<PublicationDialog
+					design={ editor }
+					live={ bootstrap.live }
+					busy={ data.busy }
+					error={ data.error }
+					onClose={ () => setConfirm( '' ) }
+					onPublish={ async () => {
+						const result = await actions.publish();
+						if ( result ) {
+							setConfirm( '' );
+							setMessage(
+								__(
+									'Design is now live. The previous live design is a draft.',
+									'wpigma'
+								)
+							);
+						}
+					} }
+				/>
+			) }
+			{ confirm && confirm !== 'publish' && (
 				<Modal
 					title={ confirmationCopy[ confirm ].title }
 					onRequestClose={ () => setConfirm( '' ) }
@@ -1074,28 +964,8 @@ function App() {
 						variant="primary"
 						isDestructive={ confirm === 'delete' }
 						onClick={ async () => {
-							const action = confirm;
 							setConfirm( '' );
-							if ( action === 'publish' ) {
-								const result = await actions.publish();
-								if ( result ) {
-									setMessage(
-										stableJSON(
-											JSON.parse( result.live.document )
-										) === stableJSON( editor.document )
-											? 'Design published to WordPress Global Styles.'
-											: 'Published. WordPress normalised or removed some properties; compare the saved draft and live design.'
-									);
-								}
-							} else if ( action === 'rebase' ) {
-								if ( await actions.rebase() ) {
-									setMessage(
-										'Current live baseline accepted. The draft is unchanged.'
-									);
-								}
-							} else {
-								await actions.deleteDesign( editor );
-							}
+							await actions.deleteDesign( editor );
 						} }
 					>
 						{ confirmationCopy[ confirm ].action }

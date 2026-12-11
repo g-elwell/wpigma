@@ -27,7 +27,6 @@ require_once __DIR__ . '/inc/preview.php';
 require_once __DIR__ . '/inc/site-preview.php';
 require_once __DIR__ . '/inc/admin.php';
 
-add_action( 'init', __NAMESPACE__ . '\\register_designs' );
 add_action( 'init', __NAMESPACE__ . '\\enable_preview', 0 );
 add_action( 'parse_request', __NAMESPACE__ . '\\enable_site_preview', 0 );
 add_action( 'admin_post_wpigma_start_site_preview', __NAMESPACE__ . '\\start_site_preview' );

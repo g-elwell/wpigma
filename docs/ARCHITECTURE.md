@@ -7,14 +7,14 @@ WPigma is a WordPress-native visual and programmatic design environment. It impr
 | Concern | Authority |
 | --- | --- |
 | Theme defaults and style variations | WordPress theme |
-| Published user styles and revisions | WordPress Global Styles |
+| Live and draft designs, user styles and revisions | WordPress Global Styles |
 | Registered blocks, patterns, templates | WordPress |
-| Draft snapshots and preview state | WPigma, until native equivalents exist |
+| Preview state | WPigma, until native equivalents exist |
 | Canvas layout and private compositions | WPigma using native block markup |
 
 ## Design model
 
-A draft is a complete snapshot of the active theme's editable user layer with a base published revision and its own revision identifier. A draft reset deletes a declaration, revealing inherited defaults. Reverting to the published value is a separate operation. Preserve unknown fields, and report any core normalisation at publication. Distinguish declared origin data, resolved theme JSON and actual computed CSS; they answer different questions.
+A Pigment design is a native `wp_global_styles` post, associated with the active theme through `wp_theme`. Its native post status is `draft` or `publish`; the interface presents these as Draft and Live. Each document is the complete editable user layer and has its own revision identifier. Creation inserts a native draft with the Global Styles JSON marker, and both draft and live saves use the native REST controller. Publish checks the selected draft and current live revisions, promotes the chosen post, demotes other published posts for the active theme and invalidates native caches. Publication does not copy or rewrite the style document. No custom post type, baseline, migration, lock or resolver is needed. A draft reset deletes a declaration, revealing inherited defaults. Reverting to the published value is a separate operation. Preserve unknown fields, and report any core normalisation on save. Distinguish declared origin data, resolved theme JSON and actual computed CSS; they answer different questions.
 
 Persistent operations belong to shared PHP services. REST controllers and core abilities consume those services; browser-only abilities interact with WordPress data stores. Keep the WPigma namespace stable, but prefer native equivalents as they appear.
 
@@ -99,3 +99,7 @@ The native WordPress 7.0+ JavaScript Abilities API is loaded as a core script mo
 Mutations require the draft ID and page-local `expectedContext` returned by the latest context read. They reject busy, changed or switched editor state. Tokens are not server revisions, authentication credentials or cross-page identifiers. Browser abilities do not directly invoke persistent server tools or synchronize externally modified drafts; server-side revision checks remain authoritative. Use the server abilities for saved canvas and composition operations. Current block selection is readable, but direct block-instance mutation, canvas scrolling and arbitrary block selection require a separate validated integration. No proprietary assistant or browser-to-server execution bridge is introduced.
 
 Source: https://make.wordpress.org/core/2026/03/24/client-side-abilities-api-in-wordpress-7-0/
+
+## Native lifecycle verification
+
+The pre-release implementation uses native WordPress APIs and optimistic revision checks. Promotion precedes demotion, and success is returned only when core resolves the chosen post and exactly one published record remains for that theme. Multiple writes are not an atomic database operation; simultaneous publishers or a failed demotion can require a reload and recovery. No custom lock or REST interception is installed. Test the native Site Editor's stale-ID behaviour before considering any additional guard. Candidate Playground checks cover draft creation, target isolation, stale confirmation, promotion, direct live save, repromotion, and cancellation; review native REST permissions, caching, cross-theme isolation and deactivation before release. Existing pre-release wpigma_design data is not migrated.

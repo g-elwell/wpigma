@@ -59,11 +59,11 @@ function ability_get_styles( ?array $input = null ) {
  */
 function ability_create_draft( array $input ) {
 	$live = live_design();
-	return save_style_draft(
+	return save_design(
 		array(
-			'name'         => $input['name'],
-			'document'     => $live['document'],
-			'baseRevision' => $live['revision'],
+			'name'     => $input['name'],
+			'status'   => 'draft',
+			'document' => $live['document'],
 		)
 	);
 }
@@ -144,13 +144,13 @@ function ability_update_styles( array $input ) {
 	if ( is_wp_error( $updated ) ) {
 		return $updated;
 	}
-	return save_style_draft(
+	return save_design(
 		array(
-			'id'           => $design['id'],
-			'name'         => $design['name'],
-			'document'     => encode_document( $updated ),
-			'baseRevision' => $design['baseRevision'],
-			'revision'     => $input['expectedRevision'],
+			'id'       => $design['id'],
+			'status'   => 'draft',
+			'name'     => $design['name'],
+			'document' => encode_document( $updated ),
+			'revision' => $input['expectedRevision'],
 		)
 	);
 }
@@ -170,14 +170,17 @@ function register_abilities(): void {
 	$draft_output = array(
 		'type'       => 'object',
 		'properties' => array(
-			'id'           => $id,
-			'name'         => $string,
-			'document'     => $string,
-			'baseRevision' => $revision,
-			'revision'     => $revision,
-			'modified'     => $string,
+			'id'       => $id,
+			'name'     => $string,
+			'document' => $string,
+			'revision' => $revision,
+			'modified' => $string,
+			'status'   => array(
+				'type' => 'string',
+				'enum' => array( 'draft' ),
+			),
 		),
-		'required'   => array( 'id', 'name', 'document', 'baseRevision', 'revision' ),
+		'required'   => array( 'id', 'name', 'document', 'revision', 'status' ),
 	);
 	$common       = array(
 		'category'            => 'wpigma-design',

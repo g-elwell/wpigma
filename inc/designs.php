@@ -11,23 +11,7 @@ use WP_Error;
 use WP_Theme_JSON;
 use WP_Theme_JSON_Resolver;
 
-const DESIGN_TYPE = 'wpigma_design';
-
-/** Register private, revision-enabled design documents. */
-function register_designs(): void {
-	register_post_type(
-		DESIGN_TYPE,
-		array(
-			'label'           => __( 'Style drafts', 'wpigma' ),
-			'public'          => false,
-			'show_ui'         => false,
-			'show_in_rest'    => false,
-			'supports'        => array( 'title', 'editor', 'revisions' ),
-			'capability_type' => 'post',
-			'map_meta_cap'    => true,
-		)
-	);
-}
+const DESIGN_TYPE = 'wp_global_styles';
 
 /**
  * Encode JSON safely for post storage, preserving object and array shapes.
@@ -64,49 +48,123 @@ function parse_document( $json ) {
 	return $value;
 }
 
-/** Get the actual persisted native user layer, not the merged theme. */
-function live_design(): array {
-	$id       = WP_Theme_JSON_Resolver::get_user_global_styles_post_id();
-	$post     = $id ? get_post( $id ) : null;
+/**
+ * List native Global Styles records for the active theme, using core's taxonomy.
+ *
+ * @param string $status Post status.
+ * @return array Native posts.
+ */
+function native_design_posts( string $status ): array {
+	return get_posts(
+		array(
+			'post_type'   => DESIGN_TYPE,
+			'post_status' => $status,
+			'numberposts' => -1,
+			'orderby'     => 'date',
+			'order'       => 'DESC',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Use the same theme ownership as the core resolver.
+			'tax_query'   => array(
+				array(
+					'taxonomy' => 'wp_theme',
+					'field'    => 'name',
+					'terms'    => get_stylesheet(),
+				),
+			),
+		)
+	);
+}
+
+/**
+ * Read a native style record without exposing its storage marker.
+ *
+ * @param \WP_Post|null $post Native post.
+ * @param string        $status Document lifecycle status.
+ * @return array Design record.
+ */
+function native_design_record( $post, string $status ): array {
 	$raw      = $post ? json_decode( $post->post_content ) : null;
 	$document = (object) array(
 		'version'  => WP_Theme_JSON::LATEST_SCHEMA,
 		'settings' => (object) ( $raw->settings ?? array() ),
 		'styles'   => (object) ( $raw->styles ?? array() ),
 	);
-	// Migrate older documents through WordPress before editing.
 	if ( isset( $raw->version ) && WP_Theme_JSON::LATEST_SCHEMA !== $raw->version ) {
 		$migrated           = ( new WP_Theme_JSON( json_decode( encode_document( $raw ), true ), 'custom' ) )->get_raw_data();
 		$document->settings = (object) ( $migrated['settings'] ?? array() );
 		$document->styles   = (object) ( $migrated['styles'] ?? array() );
 	}
-	$json = encode_document( $document );
+	$id       = (int) ( $post->ID ?? 0 );
+	$revision = hash( 'sha256', encode_document( array( get_stylesheet(), $id, $status, $post->post_title ?? '', $post->post_content ?? '' ) ) );
 	return array(
-		'id'       => (int) $id,
-		'document' => $json,
-		'revision' => hash( 'sha256', get_stylesheet() . ':' . ( $post->post_content ?? '' ) ),
+		'id'       => $id,
+		'name'     => $post->post_title ?? __( 'Live design', 'wpigma' ),
+		'status'   => $status,
+		'document' => encode_document( $document ),
+		'revision' => $revision,
+		'modified' => $post->post_modified_gmt ?? '',
 	);
 }
 
+/** Get the actual persisted native user layer, not the merged theme. */
+function live_design(): array {
+	$id = WP_Theme_JSON_Resolver::get_user_global_styles_post_id();
+	return native_design_record( $id ? get_post( $id ) : null, 'live' );
+}
+
 /**
- * Retrieve a workspace, restricted to the active theme.
+ * Retrieve a draft restricted to the active theme; never permit implicit live writes.
  *
  * @param int $id Draft identifier.
  * @return array|WP_Error Draft or an error.
  */
 function get_design( int $id ) {
 	$post = get_post( $id );
-	if ( ! $post || DESIGN_TYPE !== $post->post_type || 'draft' !== $post->post_status || get_stylesheet() !== get_post_meta( $id, '_wpigma_theme', true ) ) {
-		return new WP_Error( 'wpigma_not_found', __( 'Design not found for this theme.', 'wpigma' ), array( 'status' => 404 ) );
+	if ( $post && 'draft' === $post->post_status && DESIGN_TYPE === $post->post_type ) {
+		$themes = wp_get_object_terms( $id, 'wp_theme', array( 'fields' => 'names' ) );
+		if ( ! is_wp_error( $themes ) && in_array( get_stylesheet(), $themes, true ) ) {
+			return native_design_record( $post, 'draft' );
+		}
 	}
-	return array(
-		'id'           => $id,
-		'name'         => $post->post_title,
-		'document'     => $post->post_content,
-		'baseRevision' => get_post_meta( $id, '_wpigma_base', true ),
-		'revision'     => hash( 'sha256', $post->post_title . ':' . $post->post_content . ':' . get_post_meta( $id, '_wpigma_base', true ) ),
-		'modified'     => $post->post_modified_gmt,
+	return new WP_Error( 'wpigma_not_found', __( 'Draft not found for this theme.', 'wpigma' ), array( 'status' => 404 ) );
+}
+
+/**
+ * Retrieve either editing target, including the live design for canvas access.
+ *
+ * @param int $id Design identifier.
+ * @return array|WP_Error Design or error.
+ */
+function get_design_record( int $id ) {
+	$live = live_design();
+	return $id && $id === $live['id'] ? $live : get_design( $id );
+}
+
+/**
+ * Write native Global Styles through its REST controller for live changes and publication.
+ *
+ * @param int    $id Native post ID.
+ * @param object $doc Validated style document.
+ * @param string $name Design name.
+ * @return true|WP_Error Success or error.
+ */
+function write_native_styles( int $id, $doc, string $name ) {
+	$request = new \WP_REST_Request( 'POST', '/wp/v2/global-styles/' . $id );
+	$request->set_header( 'Content-Type', 'application/json' );
+	$request->set_body(
+		encode_document(
+			(object) array(
+				'title'    => $name,
+				'styles'   => $doc->styles,
+				'settings' => $doc->settings,
+			)
+		)
 	);
+	$result = rest_do_request( $request );
+	if ( $result->is_error() ) {
+		return $result->as_error();
+	}
+	wp_clean_theme_json_cache();
+	return true;
 }
 
 /**
@@ -137,74 +195,80 @@ function native_preview_data( $document ): array {
 }
 
 /**
- * Persist a style draft using the same rules for REST and abilities.
+ * Persist a native design. The explicit target prevents a stale draft edit
+ * from becoming a live write after publication.
  *
- * @param array $request Draft name, document and revision information.
- * @return array|WP_Error Saved draft or an error.
+ * @param array $request Design name, document, status and expected revision.
+ * @return array|WP_Error Saved design or an error.
  */
-function save_style_draft( array $request ) {
-	$id  = (int) ( $request['id'] ?? 0 );
-	$doc = parse_document( $request['document'] );
+function save_design( array $request ) {
+	$id     = (int) ( $request['id'] ?? 0 );
+	$status = $request['status'] ?? 'draft';
+	if ( ! in_array( $status, array( 'draft', 'live' ), true ) ) {
+		return new WP_Error( 'wpigma_status', __( 'Choose a valid design status.', 'wpigma' ), array( 'status' => 400 ) );
+	}
+	$doc = parse_document( $request['document'] ?? null );
 	if ( is_wp_error( $doc ) ) {
 		return $doc;
 	}
-	$name = sanitize_text_field( (string) $request['name'] );
+	$name = sanitize_text_field( (string) ( $request['name'] ?? '' ) );
 	if ( '' === $name || strlen( $name ) > 200 ) {
 		return new WP_Error( 'wpigma_name', __( 'Enter a design name of up to 200 bytes.', 'wpigma' ), array( 'status' => 400 ) );
 	}
-	$base = (string) $request['baseRevision'];
-	if ( $id ) {
-		$existing = get_design( $id );
+	wp_clean_theme_json_cache();
+	if ( $id || 'live' === $status ) {
+		$existing = 'live' === $status ? live_design() : get_design( $id );
 		if ( is_wp_error( $existing ) ) {
 			return $existing;
 		}
-		if ( $existing['revision'] !== $request['revision'] ) {
-			return new WP_Error( 'wpigma_conflict', __( 'This draft has changed. Reload it before saving.', 'wpigma' ), array( 'status' => 409 ) );
+		$revision = $request['revision'] ?? null;
+		if ( ! $id || $existing['id'] !== $id || $existing['revision'] !== $revision ) {
+			return new WP_Error( 'wpigma_conflict', __( 'The design changed. Reload before saving.', 'wpigma' ), array( 'status' => 409 ) );
 		}
-		$base = $existing['baseRevision'];
-	} elseif ( ! preg_match( '/^[a-f0-9]{64}$/D', $base ) ) {
-		return new WP_Error( 'wpigma_base', __( 'A valid base revision is required.', 'wpigma' ), array( 'status' => 400 ) );
+	} else {
+		// Core exposes updates, but not creation, through its Global Styles REST API.
+		// Start with a native empty draft, then use the same core write path as edits.
+		$empty = (object) array(
+			'version'                     => WP_Theme_JSON::LATEST_SCHEMA,
+			'settings'                    => new \stdClass(),
+			'styles'                      => new \stdClass(),
+			'isGlobalStylesUserThemeJSON' => true,
+		);
+		$id    = wp_insert_post(
+			wp_slash(
+				array(
+					'post_type'    => DESIGN_TYPE,
+					'post_status'  => 'draft',
+					'post_title'   => $name,
+					'post_content' => encode_document( $empty ),
+				)
+			),
+			true
+		);
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+		$terms = wp_set_object_terms( $id, get_stylesheet(), 'wp_theme' );
+		if ( is_wp_error( $terms ) ) {
+			wp_delete_post( $id, true );
+			return $terms;
+		}
 	}
-	$post_id = wp_insert_post(
-		wp_slash(
-			array(
-				'ID'           => $id,
-				'post_type'    => DESIGN_TYPE,
-				'post_status'  => 'draft',
-				'post_title'   => $name,
-				'post_content' => encode_document( $doc ),
-				'meta_input'   => array(
-					'_wpigma_theme' => get_stylesheet(),
-					'_wpigma_base'  => $base,
-				),
-			)
-		),
-		true
-	);
-	return is_wp_error( $post_id ) ? $post_id : get_design( $post_id );
+	$result = write_native_styles( $id, $doc, $name );
+	if ( is_wp_error( $result ) ) {
+		if ( empty( $request['id'] ) ) {
+			wp_delete_post( $id, true );
+		}
+		return $result;
+	}
+	return 'live' === $status ? live_design() : get_design( $id );
 }
 
-
-/** List drafts for the active theme. */
+/** List native drafts for the active theme. */
 function list_style_drafts(): array {
-	$posts  = get_posts(
-		array(
-			'post_type'   => DESIGN_TYPE,
-			'post_status' => 'draft',
-			'numberposts' => -1,
-			'orderby'     => 'modified',
-			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Drafts are stored as private posts and must be filtered by theme.
-			'meta_key'    => '_wpigma_theme',
-			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Match only the active theme's drafts.
-			'meta_value'  => get_stylesheet(),
-		)
-	);
 	$drafts = array();
-	foreach ( $posts as $post ) {
-		$draft = get_design( $post->ID );
-		if ( ! is_wp_error( $draft ) ) {
-			$drafts[] = $draft;
-		}
+	foreach ( native_design_posts( 'draft' ) as $post ) {
+		$drafts[] = native_design_record( $post, 'draft' );
 	}
 	return $drafts;
 }

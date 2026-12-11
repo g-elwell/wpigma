@@ -44,6 +44,12 @@ test( 'contextual abilities share editor state, preserve draft identity and reje
 	await assert.rejects( controller.editStyles( { ...target( second ), changes: [] } ), /context changed/i );
 	const fourth = await controller.undo( target( third ) );
 	assert.equal( fourth.dirty, false );
+	editor = { ...editor, status: 'live' };
+	const live = controller.context();
+	assert.equal( live.designStatus, 'live' );
+	await assert.rejects( controller.editStyles( { ...target( live ), changes: [] } ), /draft/i );
+	await assert.rejects( controller.undo( target( live ) ), /draft/i );
+	await controller.selectTarget( { ...target( live ), type: 'tokens' } );
 	editor = { ...editor, id: 43 };
 	await assert.rejects( controller.undo( target( fourth ) ), /context changed/i );
 } );
