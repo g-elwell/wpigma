@@ -465,6 +465,17 @@ test( 'property search opens matching groups without writing values', async ( { 
 	await search.fill( 'no-such-property' );
 	await expect( inspector.getByText( 'No matching properties.' ) ).toBeVisible();
 	await search.fill( '' );
+	const typography = inspector.getByRole( 'button', { name: 'Typography', exact: true } );
+	const border = inspector.getByRole( 'button', { name: 'Border', exact: true } );
+	await expect( typography ).toHaveAttribute( 'aria-expanded', 'false' );
+	await expect( border ).toHaveAttribute( 'aria-expanded', 'false' );
+	await typography.click();
+	await expect( inspector.getByText( 'Font Size', { exact: true } ).first() ).toBeVisible();
+	await search.fill( 'radius' );
+	await expect( inspector.getByText( 'Radius', { exact: true } ).first() ).toBeVisible();
+	await search.fill( '' );
+	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
+	await expect( border ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( inspector.getByText( 'Font Size', { exact: true } ).first() ).toBeVisible();
 } );
 
