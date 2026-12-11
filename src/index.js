@@ -669,12 +669,6 @@ function App() {
 		setFrameRequest( null );
 	};
 	const confirmationCopy = {
-		rebase: {
-			title: 'Accept current live baseline?',
-			description:
-				'This acknowledges the current live design. The draft is not merged; publishing afterwards will replace the current live overrides. Review the differences first.',
-			action: 'Accept baseline',
-		},
 		delete: {
 			title: 'Delete draft?',
 			description:
@@ -928,17 +922,8 @@ function App() {
 						variant="primary"
 						isDestructive={ confirm === 'delete' }
 						onClick={ async () => {
-							const action = confirm;
 							setConfirm( '' );
-							if ( action === 'rebase' ) {
-								if ( await actions.rebase() ) {
-									setMessage(
-										'Current live baseline accepted. The draft is unchanged.'
-									);
-								}
-							} else {
-								await actions.deleteDesign( editor );
-							}
+							await actions.deleteDesign( editor );
 						} }
 					>
 						{ confirmationCopy[ confirm ].action }

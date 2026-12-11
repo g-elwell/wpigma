@@ -4,7 +4,7 @@
 - Use @wordpress/data descriptors, selectors, resolvers and thunks. Use core-data for native entities. Components must not perform direct REST calls.
 - Keep the editable user layer independent of resolved styles. Never copy inherited values into overrides unless explicitly requested. Preserve unknown fields in workspace documents.
 - Use native PHP resolution as the authoritative renderer. Do not implement a second theme.json interpreter. Isolate optional/private WordPress API access behind adapters.
-- Saving drafts must never mutate live Global Styles. Publishing is an explicit, privileged action and must reject stale base revisions. Acknowledge conflicts deliberately, not silently.
+- A design is a native wp_global_styles post scoped by wp_theme. Save edits the explicitly selected design in its existing status. Draft saves must never mutate live styles. Publication changes post statuses, not document contents, and checks both the selected and current live revisions.
 - Use WordPress coding standards, native components, i18n and accessibility conventions. Keep custom UI CSS scoped to WPigma.
 - Add tests for changes, especially document preservation, render parity, preview isolation and publication. Treat network/build/runtime restrictions as blockers, not successful validation.
 
@@ -14,7 +14,7 @@
 
 - WPigma exposes and extends WordPress design capabilities; it must not compete with WordPress as a rendering engine, editor, theme format or published source of truth.
 - Before adding a capability, inspect installed public WordPress APIs and the core roadmap. Reuse first, extend second, introduce replaceable adapters only for real gaps. Retire redundant implementations as core evolves while protecting existing public contracts.
-- Use **draft styles**, **published styles**, **revisions**, **preview**, and native **style variations** in user-facing language. Existing storage identifiers and routes may remain for compatibility; avoid migrations solely for terminology.
+- Use **design**, **draft**, **live**, **revisions**, **preview**, and native **style variations** in user-facing language. Pre-release storage does not require migration or compatibility adapters.
 - Published output must survive plugin deactivation. Keep native Global Styles, presets, patterns and templates native. Never write theme files as a side effect of publishing styles.
 - Abilities are first-class consumers of shared domain services, not alternative implementations. Prefer server-side abilities; reserve client abilities for current selection, unsaved state and UI navigation. Register through core with clear schemas, permission callbacks, explicit targets and error contracts. Do not build a proprietary AI provider or chat system as a prerequisite.
 - Default AI mutations to drafts. Never infer write targets from preview state. Require an expected revision for edits, and block stale publication; publish only through a separate privileged, explicit action. Interactive AI publishing requires user approval.
@@ -66,8 +66,3 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 - Run `pnpm run lint:js`, `pnpm run lint:css`, `pnpm run test:unit`, `pnpm run build`, `php tests/php-smoke.php` and `composer lint` before requesting review where the environment supports them. Apply mechanical fixes with `pnpm run lint:js --fix`, `pnpm run lint:css --fix`, and `composer format`; review the diff and rerun checks. Do not add blanket lint suppressions or weaken tests to achieve a green run.
 - UI changes must pass the design review workflow (Chromium and WebKit); a no-design-input change reports a successful no-op review. Do not approve visual baseline changes implicitly.
 - Playground publishing requires successful validation and packaging. If local validation is blocked, use the PR checks and disclose the blocker; do not merge unverified changes.
-
-
-## Native design lifecycle iteration
-
-On the native-design-lifecycle branch, explicitly selected live saves are permitted through the native Global Styles REST controller. Draft-only AI contracts remain draft-only. Never infer write status from a previously selected ID: reject stale status/revision. Promotion requires the draft revision and the live revision presented at confirmation. Preserve the previous live record as a draft and scope changes to the active theme. Keep this branch in draft review until native WordPress and Playground validation, including migration and rollback, succeeds. This supersedes draft-only interactive saving on this branch, not the AI restrictions.

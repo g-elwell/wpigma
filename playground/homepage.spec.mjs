@@ -132,7 +132,6 @@ test( 'Playground default board compares native homepages and style guides', asy
 	const created = await api( '/designs', 'POST', {
 		name: 'Lifecycle candidate',
 		document: JSON.stringify( candidateDoc ),
-		baseRevision: initial.revision,
 		status: 'draft',
 	} );
 	expect( created.ok, created.message ).toBe( true );
@@ -168,7 +167,7 @@ test( 'Playground default board compares native homepages and style guides', asy
 	expect( promotion.data.designs.some( ( item ) => item.id === draft.id ) ).toBe( false );
 	const current = await read();
 	expect( current.id ).toBe( draft.id );
-	expect( JSON.parse( current.document ).styles.color.text ).toBe( '#123456' );
+	expect( JSON.parse( current.document ) ).toEqual( JSON.parse( draft.document ) );
 
 	// Saving the live record uses its actual ID, including after promotion.
 	const edit = JSON.parse( current.document );

@@ -44,11 +44,12 @@ test( 'literal block names and custom keys work; unsafe paths are rejected', asy
 	assert.throws( () => editDocument( doc(), [ 'styles', '__proto__', 'polluted' ], true ) );
 	assert.equal( {}.polluted, undefined );
 } );
-test( 'new draft uses live revision and has no native post ID', async () => {
+test( 'new draft has no native post ID or revision until saved', async () => {
 	const { fromRecord, dirty } = await modulePromise;
 	const editor = fromRecord( { id: 42, revision: 'live-hash', document: JSON.stringify( doc() ) }, 'Draft A' );
 	assert.equal( editor.id, 0 );
-	assert.equal( editor.baseRevision, 'live-hash' );
+	assert.equal( editor.revision, null );
+	assert.equal( editor.status, 'draft' );
 	assert.equal( dirty( editor ), false );
 	assert.equal( dirty( { ...editor, name: 'Draft B' } ), true );
 } );

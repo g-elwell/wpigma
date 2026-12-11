@@ -59,7 +59,6 @@ const actions = {
 						status: editor.status,
 						document: JSON.stringify( editor.document ),
 						revision: editor.revision,
-						baseRevision: editor.baseRevision,
 					},
 				} );
 				dispatch.receiveSaved( record, editor.document );
@@ -92,39 +91,6 @@ const actions = {
 				dispatch.receiveDesigns( result.designs );
 				dispatch.receiveBootstrap( {
 					...select.getBootstrap(),
-					live: result.live,
-				} );
-				return result;
-			} catch ( error ) {
-				dispatch.setError( error.message );
-			} finally {
-				dispatch.setBusy( false );
-			}
-		},
-	rebase:
-		() =>
-		async ( { select, dispatch } ) => {
-			const editor = select.getEditor();
-			if ( ! editor.id || select.isBusy() ) {
-				return;
-			}
-			dispatch.setBusy( true );
-			dispatch.setError( '' );
-			try {
-				const bootstrap = await apiFetch( {
-					path: route + '/bootstrap',
-				} );
-				const result = await apiFetch( {
-					path: route + '/designs/' + editor.id + '/rebase',
-					method: 'POST',
-					data: {
-						revision: editor.revision,
-						liveRevision: bootstrap.live.revision,
-					},
-				} );
-				dispatch.receiveSaved( result.design );
-				dispatch.receiveBootstrap( {
-					...bootstrap,
 					live: result.live,
 				} );
 				return result;
@@ -289,7 +255,6 @@ export const store = createReduxStore( 'wpigma/design', {
 						status: saved.status,
 						document: action.submitted && stableJSON( state.editor.document ) === stableJSON( action.submitted ) ? saved.document : state.editor.document,
 						revision: saved.revision,
-						baseRevision: saved.baseRevision,
 						savedDocument: saved.document,
 						savedName: saved.name,
 					},

@@ -7,14 +7,14 @@ WPigma is a WordPress-native visual and programmatic design environment. It impr
 | Concern | Authority |
 | --- | --- |
 | Theme defaults and style variations | WordPress theme |
-| Published user styles and revisions | WordPress Global Styles |
+| Live and draft designs, user styles and revisions | WordPress Global Styles |
 | Registered blocks, patterns, templates | WordPress |
-| Draft snapshots and preview state | WPigma, until native equivalents exist |
+| Preview state | WPigma, until native equivalents exist |
 | Canvas layout and private compositions | WPigma using native block markup |
 
 ## Design model
 
-A draft is a complete snapshot of the active theme's editable user layer with a base published revision and its own revision identifier. A draft reset deletes a declaration, revealing inherited defaults. Reverting to the published value is a separate operation. Preserve unknown fields, and report any core normalisation at publication. Distinguish declared origin data, resolved theme JSON and actual computed CSS; they answer different questions.
+A Pigment design is a native `wp_global_styles` post, associated with the active theme through `wp_theme`. Its native post status is `draft` or `publish`; the interface presents these as Draft and Live. Each document is the complete editable user layer and has its own revision identifier. Creation inserts a native draft with the Global Styles JSON marker, and both draft and live saves use the native REST controller. Publish checks the selected draft and current live revisions, promotes the chosen post, demotes other published posts for the active theme and invalidates native caches. Publication does not copy or rewrite the style document. No custom post type, baseline, migration, lock or resolver is needed. A draft reset deletes a declaration, revealing inherited defaults. Reverting to the published value is a separate operation. Preserve unknown fields, and report any core normalisation on save. Distinguish declared origin data, resolved theme JSON and actual computed CSS; they answer different questions.
 
 Persistent operations belong to shared PHP services. REST controllers and core abilities consume those services; browser-only abilities interact with WordPress data stores. Keep the WPigma namespace stable, but prefer native equivalents as they appear.
 
@@ -100,11 +100,6 @@ Mutations require the draft ID and page-local `expectedContext` returned by the 
 
 Source: https://make.wordpress.org/core/2026/03/24/client-side-abilities-api-in-wordpress-7-0/
 
+## Native lifecycle verification
 
-## Native design lifecycle (prototype; not approved for production)
-
-The proposed user model is one live design per theme and any number of named drafts. Newly written drafts are native `wp_global_styles` posts scoped with the core `wp_theme` taxonomy. Legacy `wpigma_design` drafts remain readable and are converted in place on explicit save/publish to retain canvas IDs. Live saves require an explicit status and revision. Publication validates against the currently displayed live revision rather than an old creation baseline, validates through the native REST controller, promotes the chosen post and demotes other published records for this theme. It does not replace the previous document. A database-backed per-theme mutex serializes WPigma mutations; compensation attempts to restore statuses on failure. This is not a database transaction and does not serialize third-party/native editor writes. An abandoned lock fails closed and needs an administrator to remove the corresponding private option after checking for ongoing writes. Native resolver caches are cleared after transitions. Draft AI APIs continue to reject live targets; canvas access permits either target. Preview cookies remain browser-scoped, not tab-scoped.
-
-Required validation before activation/merge: actual WordPress 7.1+ and Playground SQLite mutex compatibility; legacy conversion including revision restore and unknown property preservation; permission and taxonomy scoping; native Site Editor and stale open editor IDs; duplicate published records and injected partial failures; cache invalidation and deactivation; two concurrent publications/saves; user canvas and preview identity; draft-only abilities; native REST validation/sanitisation feedback. The existing design review must pass in Chromium and WebKit. No visual baseline approval or runtime parity is claimed.
-
-The draft REST guard rejects normal native REST writes to draft Global Styles IDs (including stale Site Editor IDs), permits draft reads only with edit_theme_options, and exempts only the exact in-process request used by the domain service. It does not serialize external writes to the live record or guarantee protection while the plugin is deactivated. The candidate Playground test now exercises real draft creation, draft/live targeting, stale publication, promotion, live save, rollback by repromotion and confirmation cancellation.
+The pre-release implementation uses native WordPress APIs and optimistic revision checks. Promotion precedes demotion, and success is returned only when core resolves the chosen post and exactly one published record remains for that theme. Multiple writes are not an atomic database operation; simultaneous publishers or a failed demotion can require a reload and recovery. No custom lock or REST interception is installed. Test the native Site Editor's stale-ID behaviour before considering any additional guard. Candidate Playground checks cover draft creation, target isolation, stale confirmation, promotion, direct live save, repromotion, and cancellation; review native REST permissions, caching, cross-theme isolation and deactivation before release. Existing pre-release wpigma_design data is not migrated.

@@ -110,7 +110,6 @@ export function fromRecord( record, name ) {
 		savedDocument: document,
 		savedName: name || record.name,
 		revision: name ? null : record.revision,
-		baseRevision: name ? record.revision : record.baseRevision,
 		undo: [],
 		redo: [],
 	};
