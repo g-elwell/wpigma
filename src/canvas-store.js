@@ -215,10 +215,7 @@ export const canvasStore = createReduxStore( 'wpigma/canvas', {
 					if ( select.getStatus( id ) || writes.has( id ) ) {
 						return;
 					}
-					dispatch.loaded(
-						id,
-						await loadSnapshot( id )
-					);
+					dispatch.loaded( id, await loadSnapshot( id ) );
 				} catch ( error ) {
 					dispatch.loadFailed( id, error.message );
 				}
