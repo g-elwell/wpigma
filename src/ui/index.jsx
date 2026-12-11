@@ -1292,7 +1292,7 @@ function CustomValue( {
 					) }
 				</>
 			) }
-			<div className="wpigma-value-input">
+			{ ! simpleShadow && <div className="wpigma-value-input">
 				{ useNumeric ? (
 					<TextControl
 						label={ label }
@@ -1320,7 +1320,7 @@ function CustomValue( {
 						} }
 					/>
 				) }
-			</div>
+			</div> }
 			{ numeric && (
 				<Button
 					variant="tertiary"

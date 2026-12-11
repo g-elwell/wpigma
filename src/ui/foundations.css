@@ -1,5 +1,6 @@
-/* Pigment candidate: application chrome only. Never derive these values from the edited theme.
-   The body scope also serves native WordPress dialog/popover portals. */
+/* Pigment application chrome, independent of the edited theme.
+ * The body scope also serves native WordPress dialog and popover portals.
+ */
 #wpigma-root,
  body:has(#wpigma-root) {
 	--wpigma-ink: #101014;

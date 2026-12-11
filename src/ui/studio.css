@@ -1,5 +1,6 @@
-/* Shared Pigment candidate component treatment, loaded after base layout and native controls.
-   Canvas document content is deliberately excluded from native control overrides. */
+/* Shared Pigment component treatment, loaded after native layout styles.
+ * Canvas document content is excluded from native control overrides.
+ */
 .wpigma-app {
 	border: 0;
 	color: var(--wpigma-ink);
@@ -805,7 +806,9 @@ body:has(#wpigma-root) .components-modal__header-heading {
 	cursor: not-allowed;
 }
 
-/* Layer selection belongs to the whole row, rather than its individual buttons. */
+/* Layer selection belongs to the whole row, rather than its individual
+ * buttons.
+ */
 #wpigma-root .wpigma-layer-row .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle) {
 	background-color: transparent;
 }
