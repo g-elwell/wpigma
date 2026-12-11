@@ -593,9 +593,7 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 	const selected = tokens.find( ( token ) => token.slug === slug );
 	const hasTokens = allowTokens && tokens.length > 0;
 	const [ mode, setMode ] = useState(
-		hasTokens && ( slug || ! value )
-			? 'tokens'
-			: 'custom'
+		hasTokens && ( slug || ! value ) ? 'tokens' : 'custom'
 	);
 	const [ query, setQuery ] = useState( '' );
 	const choose = ( next ) => {
@@ -1153,7 +1151,6 @@ function ShadowBuilder( { text, onChange } ) {
 	);
 }
 
-
 function splitShadowLayers( value ) {
 	if ( ! value || value === 'none' ) {
 		return [];
@@ -1188,24 +1185,92 @@ function ShadowLayers( { value, text, onChange } ) {
 			{ layers.map( ( layer, index ) => (
 				<div key={ index } className="wpigma-shadow-layer">
 					<TextControl
-						label={ __( 'Shadow layer', 'wpigma' ) + ' ' + ( index + 1 ) }
+						label={
+							__( 'Shadow layer', 'wpigma' ) + ' ' + ( index + 1 )
+						}
 						value={ layer }
-						onChange={ ( next ) => update( layers.map( ( previous, position ) => position === index ? next : previous ) ) }
+						onChange={ ( next ) =>
+							update(
+								layers.map( ( previous, position ) =>
+									position === index ? next : previous
+								)
+							)
+						}
 					/>
 					<div className="wpigma-shadow-layer-actions">
-						<Button variant="tertiary" aria-expanded={ editing === index } onClick={ () => setEditing( editing === index ? -1 : index ) }>{ __( 'Visual editor', 'wpigma' ) }</Button>
-						<Button variant="tertiary" disabled={ index === 0 } label={ __( 'Move shadow up', 'wpigma' ) } onClick={ () => {
-							const next = [ ...layers ];
-							[ next[ index - 1 ], next[ index ] ] = [ next[ index ], next[ index - 1 ] ];
-							setEditing( -1 );
-							update( next );
-						} }>↑</Button>
-						<Button variant="tertiary" isDestructive onClick={ () => { setEditing( -1 ); update( layers.filter( ( _, position ) => position !== index ) ); } }>{ __( 'Remove', 'wpigma' ) }</Button>
+						<Button
+							variant="tertiary"
+							aria-expanded={ editing === index }
+							onClick={ () =>
+								setEditing( editing === index ? -1 : index )
+							}
+						>
+							{ __( 'Visual editor', 'wpigma' ) }
+						</Button>
+						<Button
+							variant="tertiary"
+							disabled={ index === 0 }
+							label={ __( 'Move shadow up', 'wpigma' ) }
+							onClick={ () => {
+								const next = [ ...layers ];
+								[ next[ index - 1 ], next[ index ] ] = [
+									next[ index ],
+									next[ index - 1 ],
+								];
+								setEditing( -1 );
+								update( next );
+							} }
+						>
+							↑
+						</Button>
+						<Button
+							variant="tertiary"
+							isDestructive
+							onClick={ () => {
+								setEditing( -1 );
+								update(
+									layers.filter(
+										( _, position ) => position !== index
+									)
+								);
+							} }
+						>
+							{ __( 'Remove', 'wpigma' ) }
+						</Button>
 					</div>
-					{ editing === index && <><small>{ __( 'Adjusting the visual editor replaces this layer with a simple shadow.', 'wpigma' ) }</small><ShadowBuilder text={ text } onChange={ ( next ) => update( layers.map( ( previous, position ) => position === index ? next : previous ) ) } /></> }
+					{ editing === index && (
+						<>
+							<small>
+								{ __(
+									'Adjusting the visual editor replaces this layer with a simple shadow.',
+									'wpigma'
+								) }
+							</small>
+							<ShadowBuilder
+								text={ text }
+								onChange={ ( next ) =>
+									update(
+										layers.map( ( previous, position ) =>
+											position === index ? next : previous
+										)
+									)
+								}
+							/>
+						</>
+					) }
 				</div>
 			) ) }
-			<Button variant="secondary" onClick={ () => update( [ ...layers, text ? '0 2px 4px #0003' : '0 4px 12px #0003' ] ) }>{ __( 'Add shadow layer', 'wpigma' ) }</Button>
+			<Button
+				variant="secondary"
+				onClick={ () =>
+					update( [
+						...layers,
+						text ? '0 2px 4px #0003' : '0 4px 12px #0003',
+					] )
+				}
+			>
+				{ __( 'Add shadow layer', 'wpigma' ) }
+			</Button>
 		</div>
 	);
 }
@@ -1246,7 +1311,9 @@ function CustomValue( {
 			! /url\s*\(/i.test( draft ) ) &&
 		( allowTokens || ! /\bvar\s*\(/i.test( draft ) );
 	const canSlide =
-		isDimension && ! advanced && ( ! draft || ( match && match[ 2 ] === 'px' ) );
+		isDimension &&
+		! advanced &&
+		( ! draft || ( match && match[ 2 ] === 'px' ) );
 	return (
 		<div className="wpigma-value-custom">
 			<ValueSample definition={ definition } value={ draft } />
@@ -1292,35 +1359,43 @@ function CustomValue( {
 					) }
 				</>
 			) }
-			{ ! simpleShadow && <div className="wpigma-value-input">
-				{ useNumeric ? (
-					<TextControl
-						label={ label }
-						type="number"
-						step={ definition.kind === 'number' ? 1 : 'any' }
-						value={ match?.[ 1 ] ?? '' }
-						onChange={ ( next ) => setDraft( next ? next + unit : '' ) }
-					/>
-				) : (
-					<TextControl label={ label } value={ draft } onChange={ setDraft } />
-				) }
-				{ useNumeric && isDimension && (
-					<SelectControl
-						label={ __( 'Unit', 'wpigma' ) }
-						value={ unit }
-						options={ allowedUnits.map( ( option ) => ( {
-							value: option,
-							label: option || __( 'Unitless', 'wpigma' ),
-						} ) ) }
-						onChange={ ( next ) => {
-							setUnit( next );
-							if ( match ) {
-								setDraft( match[ 1 ] + next );
+			{ ! simpleShadow && (
+				<div className="wpigma-value-input">
+					{ useNumeric ? (
+						<TextControl
+							label={ label }
+							type="number"
+							step={ definition.kind === 'number' ? 1 : 'any' }
+							value={ match?.[ 1 ] ?? '' }
+							onChange={ ( next ) =>
+								setDraft( next ? next + unit : '' )
 							}
-						} }
-					/>
-				) }
-			</div> }
+						/>
+					) : (
+						<TextControl
+							label={ label }
+							value={ draft }
+							onChange={ setDraft }
+						/>
+					) }
+					{ useNumeric && isDimension && (
+						<SelectControl
+							label={ __( 'Unit', 'wpigma' ) }
+							value={ unit }
+							options={ allowedUnits.map( ( option ) => ( {
+								value: option,
+								label: option || __( 'Unitless', 'wpigma' ),
+							} ) ) }
+							onChange={ ( next ) => {
+								setUnit( next );
+								if ( match ) {
+									setDraft( match[ 1 ] + next );
+								}
+							} }
+						/>
+					) }
+				</div>
+			) }
 			{ numeric && (
 				<Button
 					variant="tertiary"
@@ -1353,7 +1428,6 @@ function CustomValue( {
 	);
 }
 
-
 function VisualChoices( { definition, value, onChange, label } ) {
 	const position = definition.css === 'background-position';
 	const alignment = definition.css === 'text-align';
@@ -1361,23 +1435,78 @@ function VisualChoices( { definition, value, onChange, label } ) {
 		return null;
 	}
 	const options = position
-		? [ 'left top', 'center top', 'right top', 'left center', 'center center', 'right center', 'left bottom', 'center bottom', 'right bottom' ]
+		? [
+				'left top',
+				'center top',
+				'right top',
+				'left center',
+				'center center',
+				'right center',
+				'left bottom',
+				'center bottom',
+				'right bottom',
+			]
 		: [ 'left', 'center', 'right', 'justify' ];
 	const labels = {
-		left: __( 'Left', 'wpigma' ), center: __( 'Centre', 'wpigma' ), right: __( 'Right', 'wpigma' ), justify: __( 'Justify', 'wpigma' ),
-		'left top': __( 'Top left', 'wpigma' ), 'center top': __( 'Top centre', 'wpigma' ), 'right top': __( 'Top right', 'wpigma' ),
-		'left center': __( 'Centre left', 'wpigma' ), 'center center': __( 'Centre', 'wpigma' ), 'right center': __( 'Centre right', 'wpigma' ),
-		'left bottom': __( 'Bottom left', 'wpigma' ), 'center bottom': __( 'Bottom centre', 'wpigma' ), 'right bottom': __( 'Bottom right', 'wpigma' ),
+		left: __( 'Left', 'wpigma' ),
+		center: __( 'Centre', 'wpigma' ),
+		right: __( 'Right', 'wpigma' ),
+		justify: __( 'Justify', 'wpigma' ),
+		'left top': __( 'Top left', 'wpigma' ),
+		'center top': __( 'Top centre', 'wpigma' ),
+		'right top': __( 'Top right', 'wpigma' ),
+		'left center': __( 'Centre left', 'wpigma' ),
+		'center center': __( 'Centre', 'wpigma' ),
+		'right center': __( 'Centre right', 'wpigma' ),
+		'left bottom': __( 'Bottom left', 'wpigma' ),
+		'center bottom': __( 'Bottom centre', 'wpigma' ),
+		'right bottom': __( 'Bottom right', 'wpigma' ),
 	};
 	return (
-		<div className={ 'wpigma-visual-choices' + ( position ? ' is-position' : ' is-alignment' ) } role="group" aria-label={ label }>
+		<div
+			className={
+				'wpigma-visual-choices' +
+				( position ? ' is-position' : ' is-alignment' )
+			}
+			role="group"
+			aria-label={ label }
+		>
 			{ options.map( ( option, index ) => (
-				<Button key={ option } label={ labels[ option ] } aria-pressed={ value === option } onClick={ () => onChange( option ) }>
+				<Button
+					key={ option }
+					label={ labels[ option ] }
+					aria-pressed={ value === option }
+					onClick={ () => onChange( option ) }
+				>
 					{ position ? (
-						<span className="wpigma-position-mark" aria-hidden="true" style={ { justifySelf: [ 'start', 'center', 'end' ][ index % 3 ], alignSelf: [ 'start', 'center', 'end' ][ Math.floor( index / 3 ) ] } } />
+						<span
+							className="wpigma-position-mark"
+							aria-hidden="true"
+							style={ {
+								justifySelf: [ 'start', 'center', 'end' ][
+									index % 3
+								],
+								alignSelf: [ 'start', 'center', 'end' ][
+									Math.floor( index / 3 )
+								],
+							} }
+						/>
 					) : (
-						<span className="wpigma-alignment-mark" aria-hidden="true" style={ { alignItems: { left: 'flex-start', center: 'center', right: 'flex-end', justify: 'stretch' }[ option ] } }>
-							<span /><span /><span />
+						<span
+							className="wpigma-alignment-mark"
+							aria-hidden="true"
+							style={ {
+								alignItems: {
+									left: 'flex-start',
+									center: 'center',
+									right: 'flex-end',
+									justify: 'stretch',
+								}[ option ],
+							} }
+						>
+							<span />
+							<span />
+							<span />
 						</span>
 					) }
 				</Button>
@@ -1410,7 +1539,10 @@ export function ValueField( {
 					value: 'var:preset|' + definition.preset + '|' + item.slug,
 				} ) )
 			: [];
-	const options = [ ...presetOptions, ...choices( definition.options || [] ) ];
+	const options = [
+		...presetOptions,
+		...choices( definition.options || [] ),
+	];
 	const hasChoices = options.length > 0;
 	const showCustom = ! hasChoices || custom;
 	let selected = String( value ?? '' );
