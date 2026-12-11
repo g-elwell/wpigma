@@ -36,7 +36,12 @@ import {
 	frameHeight,
 } from './frames';
 import { stableJSON } from './document';
-import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
+import {
+	sameBlockPath,
+	isPathAncestor,
+	uniqueBlockPath,
+	revealFrameAncestors,
+} from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
 
 const createFrameId = () =>
@@ -643,9 +648,12 @@ function BlockLayer( {
 	selection,
 	blockTypes,
 	onInspect,
+	expansion,
+	onToggle,
 } ) {
 	const hasChildren = !! block.innerBlocks?.length && path.length < 12;
-	const [ expanded, setExpanded ] = useState( path.length === 1 );
+	const key = path.join( '/' );
+	const expanded = !! expansion[ key ];
 	const inFrame = selection.type === 'block' && selection.frameId === frameId;
 	const active =
 		inFrame &&
@@ -653,11 +661,6 @@ function BlockLayer( {
 		selection.blockName === block.name;
 	const containsSelection =
 		inFrame && isPathAncestor( path, selection.blockPath );
-	useEffect( () => {
-		if ( containsSelection ) {
-			setExpanded( true );
-		}
-	}, [ containsSelection ] );
 	const name =
 		blockTypes.find( ( item ) => item.name === block.name )?.title ||
 		block.name;
@@ -677,15 +680,15 @@ function BlockLayer( {
 				active={ active }
 				containsSelection={ containsSelection }
 				expanded={ expanded }
-				onToggle={
-					hasChildren ? () => setExpanded( ! expanded ) : undefined
-				}
+				onToggle={ hasChildren ? () => onToggle( key ) : undefined }
 				onSelect={ () => onInspect( frameId, block.name, '', path ) }
 			/>
 			{ hasChildren && expanded && (
 				<BlockLayers
 					blocks={ block.innerBlocks }
 					parentPath={ path }
+					expansion={ expansion }
+					onToggle={ onToggle }
 					frameId={ frameId }
 					selection={ selection }
 					blockTypes={ blockTypes }
@@ -702,6 +705,8 @@ function BlockLayers( {
 	selection,
 	blockTypes,
 	onInspect,
+	expansion,
+	onToggle,
 } ) {
 	return (
 		<ul className="wpigma-layer-tree">
@@ -710,6 +715,8 @@ function BlockLayers( {
 					key={ index + ':' + block.name }
 					block={ block }
 					path={ [ ...parentPath, index ] }
+					expansion={ expansion }
+					onToggle={ onToggle }
 					frameId={ frameId }
 					selection={ selection }
 					blockTypes={ blockTypes }
@@ -729,16 +736,24 @@ function FrameLayer( {
 	onSelect,
 	onInspect,
 } ) {
-	const [ expanded, setExpanded ] = useState( true );
+	const [ expansion, setExpansion ] = useState( () =>
+		revealFrameAncestors( {}, selection, frame.id )
+	);
+	const expanded = !! expansion[ '' ];
+	const toggle = ( key ) =>
+		setExpansion( ( current ) => ( {
+			...current,
+			[ key ]: ! current[ key ],
+		} ) );
 	const source = useFrameSource( frame, data, home );
 	const active = selection.type === 'frame' && selection.frameId === frame.id;
 	const containsSelection =
 		selection.type === 'block' && selection.frameId === frame.id;
 	useEffect( () => {
-		if ( containsSelection ) {
-			setExpanded( true );
-		}
-	}, [ containsSelection ] );
+		setExpansion( ( current ) =>
+			revealFrameAncestors( current, selection, frame.id )
+		);
+	}, [ selection, frame.id ] );
 	return (
 		<div className="wpigma-frame-layer">
 			<LayerRow
@@ -749,13 +764,15 @@ function FrameLayer( {
 				active={ active }
 				containsSelection={ containsSelection }
 				expanded={ expanded }
-				onToggle={ () => setExpanded( ! expanded ) }
+				onToggle={ () => toggle( '' ) }
 				onSelect={ () => onSelect( frame.id ) }
 			/>
 			{ expanded &&
 				( source.blocks.length ? (
 					<BlockLayers
 						blocks={ source.blocks }
+						expansion={ expansion }
+						onToggle={ toggle }
 						frameId={ frame.id }
 						selection={ selection }
 						blockTypes={ blockTypes }

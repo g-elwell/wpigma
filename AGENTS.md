@@ -25,7 +25,7 @@
 
 See [architecture and delivery plan](docs/ARCHITECTURE.md).
 
-- Maintain a single transient `wpigma/selection` store for canvas, frame, block and design-system selection. The inspector is derived from selection; only block selections have local Design/Settings tabs. Do not reintroduce a second navigation hierarchy or a separate Assets panel. Frame creation uses the shared frame dialog; draft management belongs in the header. Distinguish an active preview from a selected object.
+- Maintain a single transient `wpigma/selection` store for canvas, frame, block and design-system selection. The inspector is derived from selection; Global and block selections expose Styles/Settings tabs; the global selection identifiers remain distinct ability navigation targets behind a single Global row. Tokens remain a separate design-system entry. Frame trees and inspector sections start collapsed, retain disclosure state in memory and reveal selected block ancestors. Do not reintroduce a second navigation hierarchy or a separate Assets panel. Frame creation uses the shared frame dialog; draft management belongs in the header. Distinguish an active preview from a selected object.
 
 ## Interface design and review
 

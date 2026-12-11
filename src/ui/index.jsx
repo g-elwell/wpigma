@@ -544,9 +544,8 @@ export function NavigationRow( { active, onClick, children } ) {
 
 export function DesignSystemNavigation( { selection, onSelect } ) {
 	const items = [
-		[ 'tokens', __( 'Design tokens', 'wpigma' ), 'palette' ],
-		[ 'global-styles', __( 'Global styles', 'wpigma' ), 'styles' ],
-		[ 'global-settings', __( 'Global settings', 'wpigma' ), 'settings' ],
+		[ 'tokens', __( 'Tokens', 'wpigma' ), 'palette' ],
+		[ 'global-styles', __( 'Global', 'wpigma' ), 'styles' ],
 	];
 	return (
 		<nav
@@ -559,8 +558,20 @@ export function DesignSystemNavigation( { selection, onSelect } ) {
 			{ items.map( ( [ type, label, icon ] ) => (
 				<NavigationRow
 					key={ type }
-					active={ selection.type === type }
-					onClick={ () => onSelect( { type } ) }
+					active={
+						selection.type === type ||
+						( type === 'global-styles' &&
+							selection.type === 'global-settings' )
+					}
+					onClick={ () =>
+						onSelect( {
+							type:
+								type === 'global-styles' &&
+								selection.type === 'global-settings'
+									? selection.type
+									: type,
+						} )
+					}
 				>
 					<ChromeIcon name={ icon } />
 					{ label }
@@ -701,6 +712,26 @@ export function PropertyRow( {
 				) }
 			</div>
 			<div className="wpigma-property-control">{ children }</div>
+		</div>
+	);
+}
+
+export function InspectorTabs( { mode, onChange } ) {
+	return (
+		<div className="wpigma-sidebar-tabs">
+			{ [
+				[ 'styles', __( 'Styles', 'wpigma' ) ],
+				[ 'settings', __( 'Settings', 'wpigma' ) ],
+			].map( ( [ value, label ] ) => (
+				<Button
+					key={ value }
+					aria-pressed={ mode === value }
+					className={ mode === value ? 'is-active' : '' }
+					onClick={ () => onChange( value ) }
+				>
+					{ label }
+				</Button>
+			) ) }
 		</div>
 	);
 }
