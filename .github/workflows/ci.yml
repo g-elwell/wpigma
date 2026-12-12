@@ -45,8 +45,10 @@ jobs:
           path: ${{ steps.pnpm-store.outputs.dir }}
           key: ${{ steps.pnpm-cache.outputs.cache-primary-key }}
       - run: pnpm run lint:js
+        id: lint-js
         if: ${{ !cancelled() }}
       - run: pnpm run lint:css
+        id: lint-css
         if: ${{ !cancelled() }}
       - name: Locate Composer download cache
         if: ${{ !cancelled() }}
@@ -68,6 +70,7 @@ jobs:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ steps.composer-restore.outputs.cache-primary-key }}
       - run: composer lint
+        id: lint-php
         if: ${{ !cancelled() && steps.composer-install.outcome == 'success' }}
 
       - run: pnpm run build
@@ -97,6 +100,56 @@ jobs:
           name: candidate-homepage-evidence
           path: playground-results
           if-no-files-found: ignore
+
+
+      # Generate reviewable mechanical fixes without writing to the PR or changing
+      # the failed build's result. The PR agent can apply them and trigger fresh CI.
+      - name: Generate lint repair patch
+        id: lint-repair
+        if: >-
+          ${{ failure() && github.event_name == 'pull_request' &&
+          (steps.lint-js.outcome == 'failure' ||
+          steps.lint-css.outcome == 'failure' ||
+          steps.lint-php.outcome == 'failure') }}
+        shell: bash
+        env:
+          JS_FAILED: ${{ steps.lint-js.outcome == 'failure' }}
+          CSS_FAILED: ${{ steps.lint-css.outcome == 'failure' }}
+          PHP_FAILED: ${{ steps.lint-php.outcome == 'failure' }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Formatters can return non-zero when unfixable errors remain.
+          # Retain their output and the original failing lint status.
+          if [[ "$JS_FAILED" == true ]]; then
+            pnpm run lint:js --fix || echo 'JavaScript autofix left errors or failed.'
+          fi
+          if [[ "$CSS_FAILED" == true ]]; then
+            pnpm run lint:css --fix || echo 'CSS autofix left errors or failed.'
+          fi
+          if [[ "$PHP_FAILED" == true ]]; then
+            composer format || echo 'PHP autofix left errors or failed.'
+          fi
+          mkdir -p "$RUNNER_TEMP/lint-repair"
+          git diff --no-ext-diff --binary -- src inc plugin.php tests > "$RUNNER_TEMP/lint-repair/repair.patch"
+          if [[ ! -s "$RUNNER_TEMP/lint-repair/repair.patch" ]]; then
+            echo 'No source autofixes available.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          printf 'PR head: %s\nCheckout: %s\n' "$PR_HEAD" "$(git rev-parse HEAD)" > "$RUNNER_TEMP/lint-repair/source.txt"
+          echo 'patch=true' >> "$GITHUB_OUTPUT"
+          echo 'Mechanical lint repair available in the lint-repair artifact. Apply to the matching PR head, review, and rerun all checks.' >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/lint-repair/source.txt"
+          # Short patches are directly accessible through the job logs.
+          if [[ $(wc -l < "$RUNNER_TEMP/lint-repair/repair.patch") -le 400 ]]; then
+            cat "$RUNNER_TEMP/lint-repair/repair.patch"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.lint-repair.outputs.patch == 'true' }}
+        with:
+          name: lint-repair
+          path: ${{ runner.temp }}/lint-repair/
+          if-no-files-found: error
+          retention-days: 7
 
   publish:
     # Publish only a fully validated plugin artifact.
