@@ -656,7 +656,6 @@ export function FrameSection( { canAdd, onAdd, children } ) {
 					onClick={ onAdd }
 				>
 					<ChromeIcon name="plus" />
-					{ __( 'Add frame', 'wpigma' ) }
 				</Button>
 			</div>
 			{ children }
