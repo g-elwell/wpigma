@@ -63,25 +63,57 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await page.setViewportSize( { width: 1000, height: 620 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
 	const frame = page.locator( '.pigment-preview-card' ).first();
-	const renderer = frame.getByRole( 'group', { name: 'Preview renderer' } );
+	await expect( page.getByRole( 'group', { name: 'Preview renderer' } ) ).toHaveCount( 0 );
+	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
+	const dialog = page.getByRole( 'dialog', { name: 'Edit frame' } );
+	const renderer = dialog.getByRole( 'group', { name: 'Preview renderer' } );
 	const editor = renderer.getByRole( 'button', { name: 'Editor', exact: true } );
 	const frontend = renderer.getByRole( 'button', { name: 'Front end', exact: true } );
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'true' );
 	await frontend.click();
 	await expect( frontend ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'false' );
-	await expect( renderer ).toHaveAttribute( 'data-renderer', 'frontend' );
-	await frontend.click();
-	await expect( frontend ).toHaveAttribute( 'aria-pressed', 'true' );
-	await editor.focus();
-	await page.keyboard.press( 'Enter' );
+	await page.keyboard.press( 'Escape' );
+	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'true' );
+	await frontend.focus();
+	await page.keyboard.press( 'Enter' );
+	await dialog.getByRole( 'button', { name: 'Save changes' } ).click();
+	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
+	await expect( frontend ).toHaveAttribute( 'aria-pressed', 'true' );
+	await page.keyboard.press( 'Escape' );
+	await page.locator( '.pigment-preview-card' ).last().getByRole( 'button', { name: 'Edit frame' } ).click();
+	await expect( renderer ).toHaveCount( 0 );
+	await page.keyboard.press( 'Escape' );
+	const zoom = page.locator( '.pigment-zoom span' );
+	const initial = parseInt( await zoom.innerText(), 10 );
 	await page.getByRole( 'button', { name: 'Zoom out' } ).click();
-	await expect( page.locator( '.pigment-zoom' ) ).toContainText( '90%' );
+	await expect( zoom ).toHaveText( Math.max( 10, initial - 10 ) + '%' );
 	await page.getByRole( 'button', { name: 'Focus', exact: true } ).click();
 	await expect( page.locator( '.pigment-preview-card' ) ).toHaveCount( 1 );
 } );
 
+
+test( 'initial canvas fits both viewport sizes and leaves manual zoom alone', { tag: '@merge' }, async ( { page } ) => {
+	for ( const width of [ 390, 1000 ] ) {
+		await page.setViewportSize( { width, height: 844 } );
+		await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
+		const stage = page.locator( '.pigment-stage' );
+		const zoom = page.locator( '.pigment-zoom span' );
+		await expect.poll( async () => stage.evaluate( ( node ) => {
+			const bounds = node.getBoundingClientRect();
+			const toolbar = node.parentElement.querySelector( '.pigment-floating-tools' ).getBoundingClientRect();
+			return [ ...node.querySelectorAll( '.pigment-preview-card' ) ].every( ( card ) => {
+				const rect = card.getBoundingClientRect();
+				return rect.left >= bounds.left && rect.right <= bounds.right && rect.bottom <= toolbar.top;
+			} );
+		} ) ).toBe( true );
+		await page.getByRole( 'button', { name: 'Zoom out' } ).click();
+		const manual = await zoom.innerText();
+		await page.setViewportSize( { width: width + 20, height: 844 } );
+		await expect( zoom ).toHaveText( manual );
+	}
+} );
 
 test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
@@ -564,11 +596,13 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 	await expect( dialog ).toBeVisible();
 	await dialog.getByRole( 'combobox', { name: 'Content' } ).fill( 'Field notes' );
 	await dialog.getByRole( 'option', { name: 'Field notes' } ).click();
+	await dialog.getByRole( 'button', { name: 'Front end', exact: true } ).click();
 	await dialog.getByRole( 'button', { name: 'Mobile', exact: true } ).click();
 	await dialog.getByRole( 'button', { name: 'Add frame', exact: true } ).click();
 	await expect( dialog ).toBeHidden();
 	await expect( page.getByTestId( 'frame-fixture-value' ) ).toContainText( '"record": "post:2"' );
 	await expect( page.getByTestId( 'frame-fixture-value' ) ).toContainText( '"width": 390' );
+	await expect( page.getByTestId( 'frame-fixture-value' ) ).toContainText( '"renderer": "frontend"' );
 } );
 
 

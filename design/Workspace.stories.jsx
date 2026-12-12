@@ -1,7 +1,8 @@
-import { useState } from '@wordpress/element';
-import { Button, Modal } from '@wordpress/components';
+import { useRef, useState } from '@wordpress/element';
 import Inspector from '../src/inspector';
 import { editDocument } from '../src/document';
+import { FrameSettings } from '../src/ui/frame-settings';
+import { fitViewport, useInitialCanvasFit } from '../src/canvas-view';
 import { DesignHeader, PublicationDialog, DesignSystemNavigation, InspectorHeading, InspectorTabs, NavigationRow, LayerRow, FrameSection, SidebarToggles, MobileTabs, WorkspaceLayout, FrameHeader, CanvasToolbar } from '../src/ui';
 
 export default { title: 'Workspace/Reference layouts', id: 'patterns-workspace' };
@@ -40,8 +41,8 @@ export const DesignTokens = { render: () => <div className="pigment-story-demo">
 export const Properties = { render: function Render() { const [ mode, setMode ] = useState( 'styles' ); return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector"><TokenInspector mode={ mode } onModeChange={ setMode } /></div></div>; } };
 
 const fixtureFrames = [
-	{ name: 'Home · desktop', left: 40, width: 480, height: 385, renderer: 'editor', source: 'blocks' },
-	{ name: 'Home · mobile', left: 555, width: 210, height: 450, renderer: 'frontend', source: 'blocks' },
+	{ name: 'Home · desktop', x: 40, y: 40, width: 480, height: 385, renderer: 'editor', source: 'style-book', heightMode: 'auto' },
+	{ name: 'Home · mobile', x: 555, y: 40, width: 240, height: 450, renderer: 'frontend', source: 'url', heightMode: 'fixed', url: 'https://example.test/' },
 ];
 
 function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
@@ -49,15 +50,17 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 	const [ zoom, setZoom ] = useState( initialZoom );
 	const [ mode, setMode ] = useState( 'canvas' );
 	const [ editing, setEditing ] = useState( null );
+	const stage = useRef();
+	useInitialCanvasFit( stage, frames, mode === 'canvas', setZoom );
 	const selected = frames.find( ( frame ) => frame.name === selection.type ) || frames[ 0 ];
 	const scale = zoom / 100;
 	return (
 		<div className="pigment-canvas">
-			<div className={ 'pigment-stage is-' + mode }>
+			<div ref={ stage } className={ 'pigment-stage is-' + mode }>
 				<div className="pigment-board">
 					{ ( mode === 'focus' ? [ selected ] : frames ).map( ( frame ) => (
-						<article key={ frame.name } className={ 'pigment-preview-card' + ( ( selection.type === frame.name || selection.type.startsWith( frame.name + '/' ) ) ? ' is-selected' : '' ) } style={ { top: 40, left: ( mode === 'focus' ? 40 : frame.left ) * scale, width: frame.width * scale } }>
-							<FrameHeader frame={ frame } onPointerDown={ ( event ) => { if ( ! event.target.closest( 'button' ) ) { onSelect( { type: frame.name } ); } } } onConfigure={ () => setEditing( frame.name ) } onToggleRenderer={ () => setFrames( ( current ) => current.map( ( item ) => item.name === frame.name ? { ...item, renderer: item.renderer === 'editor' ? 'frontend' : 'editor' } : item ) ) } />
+						<article key={ frame.name } className={ 'pigment-preview-card' + ( ( selection.type === frame.name || selection.type.startsWith( frame.name + '/' ) ) ? ' is-selected' : '' ) } style={ { top: frame.y * scale, left: ( mode === 'focus' ? 40 : frame.x ) * scale, width: frame.width * scale } }>
+							<FrameHeader frame={ frame } onPointerDown={ ( event ) => { if ( ! event.target.closest( 'button' ) ) { onSelect( { type: frame.name } ); } } } onConfigure={ () => setEditing( frame.name ) } />
 							<div className="pigment-frame-viewport" style={ { height: frame.height * scale } } onClick={ () => onSelect( { type: frame.name } ) }>
 								<div className="pigment-story-page" style={ { width: frame.width, height: frame.height, transform: 'scale(' + scale + ')', transformOrigin: 'top left', background: '#faf8f1', color: '#20252c' } }>
 									<span>Field notes / Issue 01</span><h2 onClick={ ( event ) => { if ( frame.name === fixtureFrames[ 0 ].name ) { event.stopPropagation(); onSelect( { type: frame.name + '/Hero/Heading' } ); } } }>Make room for what matters.</h2><p>Thoughtful spaces, good materials and everyday rituals.</p><div style={ { height: 150, background: '#44644a', marginTop: 24 } } />
@@ -67,9 +70,9 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 					) ) }
 				</div>
 			</div>
-			<CanvasToolbar canAdd={ false } focus={ mode === 'focus' } zoom={ zoom } hasSelection={ !! frames.find( ( frame ) => frame.name === selection.type ) } onModeChange={ setMode } onZoomChange={ setZoom } onFit={ ( onlySelection ) => setZoom( onlySelection ? 100 : 60 ) } />
+			<CanvasToolbar canAdd={ false } focus={ mode === 'focus' } zoom={ zoom } hasSelection={ !! frames.find( ( frame ) => frame.name === selection.type ) } onModeChange={ setMode } onZoomChange={ setZoom } onFit={ ( onlySelection ) => { setMode( 'canvas' ); setZoom( fitViewport( onlySelection ? [ selected ] : frames, stage.current ) ); } } />
 			<div className="pigment-canvas-footer">{ frames.length } frames · Visual fixture, not live WordPress rendering</div>
-			{ editing && <Modal title="Edit frame" onRequestClose={ () => setEditing( null ) }><p>{ editing }</p><p>Frame source and dimensions are managed by WordPress in the application.</p><Button variant="primary" onClick={ () => setEditing( null ) }>Close</Button></Modal> }
+			{ editing && <FrameSettings frame={ frames.find( ( frame ) => frame.name === editing ) } data={ { posts: [], templates: [], parts: [], patterns: [] } } blockTypes={ [] } home="https://example.test/" onClose={ () => setEditing( null ) } onApply={ ( next ) => { setFrames( ( current ) => current.map( ( frame ) => frame.name === editing ? next : frame ) ); setEditing( null ); } } /> }
 		</div>
 	);
 }

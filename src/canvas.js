@@ -32,10 +32,10 @@ import {
 	makeFrame,
 	nextPosition,
 	MAX_FRAMES,
-	fitFrames,
 	frameHeight,
 } from './frames';
 import { stableJSON } from './document';
+import { fitViewport, useInitialCanvasFit } from './canvas-view';
 import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
 
@@ -461,7 +461,6 @@ function PreviewFrame( {
 	onMove,
 	onFocus,
 	onMeasure,
-	onToggleRenderer,
 } ) {
 	const { blocks, request, missing, context } = useFrameSource(
 		frame,
@@ -567,7 +566,6 @@ function PreviewFrame( {
 		>
 			<FrameHeader
 				frame={ frame }
-				onToggleRenderer={ onToggleRenderer }
 				onConfigure={ onConfigure }
 				onDoubleClick={ ( event ) => {
 					if ( ! event.target.closest( 'button' ) ) {
@@ -1000,6 +998,21 @@ export default function Canvas( {
 		[ canvas, measurements ]
 	);
 	const [ stageWidth, setStageWidth ] = useState( 700 );
+	const [ initialZoom, setInitialZoom ] = useState( null );
+	const zoom = initialZoom ?? canvas?.zoom;
+	useInitialCanvasFit(
+		stage,
+		renderedFrames,
+		canvas?.mode === 'canvas',
+		( fittedZoom ) => {
+			// Opening a canvas must not write viewport-specific preferences to
+			// the shared, revision-checked canvas document.
+			setInitialZoom( fittedZoom );
+			if ( renderedFrames.length === 1 ) {
+				setReveal( { id: renderedFrames[ 0 ].id } );
+			}
+		}
+	);
 	const key = stableJSON( editor.document );
 	useEffect( () => {
 		const controller = new AbortController();
@@ -1085,7 +1098,7 @@ export default function Canvas( {
 		if ( canvas.mode === 'focus' ) {
 			view.scrollTo( 0, 0 );
 		} else {
-			const scale = canvas.zoom / 100;
+			const scale = zoom / 100;
 			view.scrollTo( {
 				left: Math.max(
 					0,
@@ -1100,7 +1113,7 @@ export default function Canvas( {
 			} );
 		}
 		setReveal( null );
-	}, [ reveal, canvas, renderedFrames ] );
+	}, [ reveal, canvas, renderedFrames, zoom ] );
 	if ( ! canvas ) {
 		return (
 			<div className="pigment-canvas pigment-loading">
@@ -1117,14 +1130,19 @@ export default function Canvas( {
 			</div>
 		);
 	}
-	const dispatch = ( action ) => change( editor.id, action );
+	const dispatch = ( action ) => {
+		if ( action.type === 'zoom' ) {
+			setInitialZoom( null );
+		}
+		return change( editor.id, action );
+	};
 	const focus = canvas.mode === 'focus';
 	const scale = focus
 		? Math.min(
 				1,
 				Math.max( 0.1, ( stageWidth - 32 ) / ( active?.width || 768 ) )
 			)
-		: canvas.zoom / 100;
+		: zoom / 100;
 	const newFrame = () =>
 		setConfiguring( {
 			add: true,
@@ -1167,12 +1185,7 @@ export default function Canvas( {
 			return;
 		}
 		dispatch( { type: 'mode', mode: 'canvas' } );
-		const zoom = fitFrames(
-			frames,
-			stage.current.clientWidth,
-			stage.current.clientHeight
-		);
-		dispatch( { type: 'zoom', zoom } );
+		dispatch( { type: 'zoom', zoom: fitViewport( frames, stage.current ) } );
 		if ( frames.length === 1 ) {
 			setReveal( { id: frames[ 0 ].id } );
 		} else {
@@ -1209,7 +1222,7 @@ export default function Canvas( {
 			event.preventDefault();
 			dispatch( {
 				type: 'zoom',
-				zoom: canvas.zoom + ( event.key === '-' ? -10 : 10 ),
+				zoom: zoom + ( event.key === '-' ? -10 : 10 ),
 			} );
 		}
 	};
@@ -1352,14 +1365,6 @@ export default function Canvas( {
 									onMove={ ( patch ) =>
 										update( frame.id, patch )
 									}
-									onToggleRenderer={ () =>
-										update( frame.id, {
-											renderer:
-												frame.renderer === 'editor'
-													? 'frontend'
-													: 'editor',
-										} )
-									}
 									onMeasure={ ( height ) => {
 										if ( frame.heightMode === 'fixed' ) {
 											return;
@@ -1397,7 +1402,7 @@ export default function Canvas( {
 			<CanvasToolbar
 				canAdd={ canvas.frames.length < MAX_FRAMES }
 				focus={ focus }
-				zoom={ canvas.zoom }
+				zoom={ zoom }
 				hasSelection={ !! active }
 				onAdd={ newFrame }
 				onModeChange={ ( mode ) => dispatch( { type: 'mode', mode } ) }

@@ -967,11 +967,9 @@ export function WorkspaceLayout( {
 /* Shared frame chrome. Canvas retains ownership of drag and selection state. */
 export function FrameHeader( {
 	frame,
-	onToggleRenderer,
 	onConfigure,
 	...events
 } ) {
-	const editor = frame.renderer === 'editor';
 	return (
 		<header className="pigment-frame-bar" { ...events }>
 			<span className="pigment-frame-name" title={ frame.name }>
@@ -980,43 +978,6 @@ export function FrameHeader( {
 			<span className="pigment-frame-size">
 				{ frame.width } × { frame.height }
 			</span>
-			<div
-				className="pigment-renderer-switch"
-				role="group"
-				aria-label={ __( 'Preview renderer', 'pigment' ) }
-				data-renderer={ frame.renderer }
-			>
-				<span
-					className="pigment-renderer-indicator"
-					aria-hidden="true"
-				/>
-				<Button
-					className="pigment-renderer-option"
-					aria-pressed={ editor }
-					disabled={ frame.source === 'url' }
-					onClick={ ( event ) => {
-						event.stopPropagation();
-						if ( ! editor ) {
-							onToggleRenderer();
-						}
-					} }
-				>
-					{ __( 'Editor', 'pigment' ) }
-				</Button>
-				<Button
-					className="pigment-renderer-option"
-					aria-pressed={ ! editor }
-					disabled={ frame.source === 'url' }
-					onClick={ ( event ) => {
-						event.stopPropagation();
-						if ( editor ) {
-							onToggleRenderer();
-						}
-					} }
-				>
-					{ __( 'Front end', 'pigment' ) }
-				</Button>
-			</div>
 			<Button
 				size="small"
 				label={ __( 'Edit frame', 'pigment' ) }
