@@ -35,7 +35,7 @@ test( 'unknown types and invalid dimensions are normalised and duplicate IDs dro
  const frame = makeFrame( 'one', { width: 10000, height: -1, x: -20, source: 'bogus', renderer: 'bogus' } );
  assert.equal( frame.width, 1920 ); assert.equal( frame.height, 120 ); assert.equal( frame.x, 0 ); assert.equal( frame.source, 'style-book' );
  const canvas = normalizeCanvas( { version: 1, mode: 'canvas', zoom: 0, active: 'missing', frames: [ frame, frame ] } );
- assert.equal( canvas.frames.length, 1 ); assert.equal( canvas.active, 'one' ); assert.equal( canvas.zoom, 10 );
+ assert.equal( canvas.frames.length, 1 ); assert.equal( canvas.active, 'one' ); assert.equal( canvas.zoom, 1 );
 } );
 test( 'canvas cap and URL mode constraint are enforced', async () => {
  const { makeFrame, initialCanvas, changeCanvas, MAX_FRAMES } = await modulePromise;
@@ -51,7 +51,16 @@ test( 'fit selection ignores its absolute board position and preserves viewport 
  assert.equal( fitFrames( [ frame ], 1048, 710 ), 100 );
  assert.equal( fitFrames( [ frame ], 524, 355 ), 50 );
  assert.equal( frame.width, 1000 );
- assert.equal( fitFrames( [ frame ], 1, 1 ), 10 );
+ assert.equal( fitFrames( [ frame ], 1, 1 ), 1 );
+} );
+
+test( 'the default board can fit below ten percent on a short viewport', async () => {
+	const { fitFrames, initialCanvas, changeCanvas } = await modulePromise;
+	const canvas = initialCanvas();
+	const zoom = fitFrames( canvas.frames, 852, 200 );
+	assert.ok( zoom > 0 && zoom < 10 );
+	assert.equal( changeCanvas( canvas, { type: 'zoom', zoom } ).zoom, zoom );
+	assert.equal( canvas.zoom, 35 );
 } );
 
 test( 'auto height follows the native preview measurement only at its current viewport width', async () => {

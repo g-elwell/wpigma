@@ -1,5 +1,6 @@
 /** Frame data is deliberately independent from the published design document. */
 export const MAX_FRAMES = 16;
+export const MIN_CANVAS_ZOOM = 1;
 export const sources = [
 	'style-book',
 	'block',
@@ -130,7 +131,7 @@ export function normalizeCanvas( value ) {
 	return {
 		version: 1,
 		mode: value.mode === 'canvas' ? 'canvas' : 'focus',
-		zoom: number( value.zoom, 50, 10, 100 ),
+		zoom: number( value.zoom, 50, MIN_CANVAS_ZOOM, 100 ),
 		active: frames.some( ( frame ) => frame.id === value.active )
 			? value.active
 			: frames[ 0 ]?.id || '',
@@ -204,7 +205,7 @@ export function fitFrames( frames, width, height ) {
 	const w = right - ( frames.length === 1 ? left : 0 ) + 48;
 	const h = bottom - ( frames.length === 1 ? top : 0 ) + 110;
 	return Math.max(
-		10,
+		MIN_CANVAS_ZOOM,
 		Math.min( 100, Math.floor( 100 * Math.min( width / w, height / h ) ) )
 	);
 }

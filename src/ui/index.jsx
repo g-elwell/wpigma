@@ -48,6 +48,7 @@ import {
 	supportsNativeBox,
 	NativeDuotoneField,
 } from './native';
+import { MIN_CANVAS_ZOOM } from '../frames';
 export { SearchSelect } from './native';
 
 const chromeIcons = {
@@ -1024,8 +1025,10 @@ export function CanvasToolbar( {
 				<div className="pigment-segment pigment-zoom">
 					<Button
 						label={ __( 'Zoom out', 'pigment' ) }
-						disabled={ zoom <= 10 }
-						onClick={ () => onZoomChange( zoom - 10 ) }
+						disabled={ zoom <= MIN_CANVAS_ZOOM }
+						onClick={ () =>
+							onZoomChange( Math.max( MIN_CANVAS_ZOOM, zoom - 10 ) )
+						}
 					>
 						<ChromeIcon name="minus" />
 					</Button>
@@ -1033,7 +1036,7 @@ export function CanvasToolbar( {
 					<Button
 						label={ __( 'Zoom in', 'pigment' ) }
 						disabled={ zoom >= 100 }
-						onClick={ () => onZoomChange( zoom + 10 ) }
+						onClick={ () => onZoomChange( Math.min( 100, zoom + 10 ) ) }
 					>
 						<ChromeIcon name="plus" />
 					</Button>

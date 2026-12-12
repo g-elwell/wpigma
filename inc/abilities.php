@@ -535,7 +535,7 @@ function register_canvas_abilities(): void {
 		),
 		'zoom'   => array(
 			'type'    => 'integer',
-			'minimum' => 10,
+			'minimum' => 1,
 			'maximum' => 100,
 		),
 		'active' => $string,
