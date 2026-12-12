@@ -1611,7 +1611,7 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 	.wpigma-mobile-tabs .components-button {
 		flex-direction: column;
 		gap: var(--wpigma-space-1);
-		font-size: 11px;
+		font-size: var(--wpigma-text-caption);
 		min-height: 52px;
 		height: auto;
 		min-width: 0;
@@ -1619,8 +1619,8 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 	}
 
 	.wpigma-mobile-tabs .wpigma-chrome-icon {
-		width: 20px;
-		height: 20px;
+		width: var(--wpigma-icon-large);
+		height: var(--wpigma-icon-large);
 	}
 
 	.wpigma-mobile-tabs .components-button.is-active {
@@ -1679,7 +1679,7 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 	.wpigma-sheet-label {
 		grid-column: 1;
 		grid-row: 1;
-		font-weight: 600;
+		font-weight: var(--wpigma-weight-semibold);
 	}
 
 	.wpigma-sheet-grabber.components-button {
@@ -1727,7 +1727,7 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 
 	.wpigma-layout .wpigma-canvas-footer {
 		padding-block: var(--wpigma-space-1);
-		font-size: 11px;
+		font-size: var(--wpigma-text-caption);
 		line-height: 1.4;
 	}
 

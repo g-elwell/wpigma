@@ -576,14 +576,23 @@ function App() {
 			setMobilePanel( 'inspector' );
 		}
 	};
-	const inspect = ( frameId, blockName, element, blockPath = null, revealInspector = true ) =>
-		chooseSelection( {
-			type: 'block',
-			frameId,
-			blockName,
-			element,
-			blockPath,
-		}, revealInspector );
+	const inspect = (
+		frameId,
+		blockName,
+		element,
+		blockPath = null,
+		revealInspector = true
+	) =>
+		chooseSelection(
+			{
+				type: 'block',
+				frameId,
+				blockName,
+				element,
+				blockPath,
+			},
+			revealInspector
+		);
 	const selectFrame = ( frameId, revealInspector = true ) =>
 		chooseSelection( { type: 'frame', frameId }, revealInspector );
 	const requestFrame = ( next ) => {
@@ -855,7 +864,9 @@ function App() {
 						resolved={ data.resolved }
 						blockTypes={ blocks }
 						selection={ selection }
-						onInspect={ ( id, name, element, path ) => inspect( id, name, element, path, false ) }
+						onInspect={ ( id, name, element, path ) =>
+							inspect( id, name, element, path, false )
+						}
 						onFrameSelect={ ( id ) => selectFrame( id, false ) }
 						onClear={ clearSelection }
 						request={ frameRequest }

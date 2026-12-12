@@ -790,7 +790,9 @@ export function MobileTabs( { active, onChange, onAdd, canAdd = false } ) {
 					data-mobile-tool={ value }
 					aria-pressed={ active === value }
 					className={ active === value ? 'is-active' : '' }
-					onClick={ () => onChange( active === value ? 'canvas' : value ) }
+					onClick={ () =>
+						onChange( active === value ? 'canvas' : value )
+					}
 				>
 					<ChromeIcon name={ icon } />
 					{ label }
@@ -812,7 +814,11 @@ function MobileSheetControls( { panel, height, onHeight, onDrag, onClose } ) {
 	const drag = useRef( null );
 	const moved = useRef( false );
 	const nextHeight = () =>
-		onHeight( sheetStops[ ( sheetStops.indexOf( height ) + 1 ) % sheetStops.length ] );
+		onHeight(
+			sheetStops[
+				( sheetStops.indexOf( height ) + 1 ) % sheetStops.length
+			]
+		);
 	return (
 		<div className="wpigma-mobile-sheet-controls">
 			<Button
@@ -822,8 +828,12 @@ function MobileSheetControls( { panel, height, onHeight, onDrag, onClose } ) {
 					if ( event.button !== 0 ) {
 						return;
 					}
-					const layout = event.currentTarget.closest( '.wpigma-layout' );
-					drag.current = { y: event.clientY, height: layout.clientHeight };
+					const layout =
+						event.currentTarget.closest( '.wpigma-layout' );
+					drag.current = {
+						y: event.clientY,
+						height: layout.clientHeight,
+					};
 					moved.current = false;
 					event.currentTarget.setPointerCapture( event.pointerId );
 				} }
@@ -836,15 +846,32 @@ function MobileSheetControls( { panel, height, onHeight, onDrag, onClose } ) {
 						moved.current = true;
 					}
 					if ( moved.current ) {
-						onDrag( Math.max( 25, Math.min( 95, height + delta / drag.current.height * 100 ) ) );
+						onDrag(
+							Math.max(
+								25,
+								Math.min(
+									95,
+									height + ( delta / drag.current.height ) * 100
+								)
+							)
+						);
 					}
 				} }
 				onPointerUp={ ( event ) => {
 					if ( moved.current && drag.current?.height ) {
-						const target = height + ( drag.current.y - event.clientY ) / drag.current.height * 100;
-						onHeight( sheetStops.reduce( ( best, stop ) =>
-							Math.abs( stop - target ) < Math.abs( best - target ) ? stop : best
-						) );
+						const target =
+							height +
+							( ( drag.current.y - event.clientY ) /
+								drag.current.height ) *
+								100;
+						onHeight(
+							sheetStops.reduce( ( best, stop ) =>
+								Math.abs( stop - target ) <
+								Math.abs( best - target )
+									? stop
+									: best
+							)
+						);
 					}
 					drag.current = null;
 					onDrag( null );
@@ -864,7 +891,9 @@ function MobileSheetControls( { panel, height, onHeight, onDrag, onClose } ) {
 				<span aria-hidden="true" />
 			</Button>
 			<span className="wpigma-sheet-label">
-				{ panel === 'layers' ? __( 'Layers', 'wpigma' ) : __( 'Inspector', 'wpigma' ) }
+				{ panel === 'layers'
+					? __( 'Layers', 'wpigma' )
+					: __( 'Inspector', 'wpigma' ) }
 			</span>
 			<Button className="wpigma-sheet-close" onClick={ onClose }>
 				{ __( 'Done', 'wpigma' ) }
@@ -889,19 +918,21 @@ export function WorkspaceLayout( {
 	const layout = useRef();
 	const close = () => {
 		onMobilePanelChange?.( 'canvas' );
-		layout.current?.closest( '.wpigma-app' )?.querySelector(
-			'[data-mobile-tool="canvas"]'
-		)?.focus();
+		layout.current
+			?.closest( '.wpigma-app' )
+			?.querySelector( '[data-mobile-tool="canvas"]' )
+			?.focus();
 	};
-	const controls = ( panel ) => onMobilePanelChange && (
-		<MobileSheetControls
-			panel={ panel }
-			height={ height }
-			onHeight={ setHeight }
-			onDrag={ setDragHeight }
-			onClose={ close }
-		/>
-	);
+	const controls = ( panel ) =>
+		onMobilePanelChange && (
+			<MobileSheetControls
+				panel={ panel }
+				height={ height }
+				onHeight={ setHeight }
+				onDrag={ setDragHeight }
+				onClose={ close }
+			/>
+		);
 	return (
 		<div
 			ref={ layout }
