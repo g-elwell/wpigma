@@ -2,10 +2,10 @@
 /**
  * Workspace persistence and native Global Styles integration.
  *
- * @package wpigma
+ * @package pigment
  */
 
-namespace WPigma;
+namespace Pigment;
 
 use WP_Error;
 use WP_Theme_JSON;
@@ -31,19 +31,19 @@ function encode_document( $value ): string {
  */
 function parse_document( $json ) {
 	if ( ! is_string( $json ) || strlen( $json ) > 1048576 ) {
-		return new WP_Error( 'wpigma_document_size', __( 'Design must be JSON under 1 MB.', 'wpigma' ), array( 'status' => 400 ) );
+		return new WP_Error( 'pigment_document_size', __( 'Design must be JSON under 1 MB.', 'pigment' ), array( 'status' => 400 ) );
 	}
 	try {
 		$value = json_decode( $json, false, 64, JSON_THROW_ON_ERROR );
 	} catch ( \JsonException $error ) {
-		return new WP_Error( 'wpigma_invalid_json', __( 'Invalid design JSON.', 'wpigma' ), array( 'status' => 400 ) );
+		return new WP_Error( 'pigment_invalid_json', __( 'Invalid design JSON.', 'pigment' ), array( 'status' => 400 ) );
 	}
 	if ( ! is_object( $value ) || ! isset( $value->version ) || ! is_int( $value->version ) || WP_Theme_JSON::LATEST_SCHEMA !== $value->version || ! isset( $value->settings, $value->styles ) || ! is_object( $value->settings ) || ! is_object( $value->styles ) || array_diff( array_keys( get_object_vars( $value ) ), array( 'version', 'settings', 'styles' ) ) ) {
-		return new WP_Error( 'wpigma_invalid_document', __( 'Use the current theme.json version with settings and styles objects only. Theme file metadata is not a Global Styles override.', 'wpigma' ), array( 'status' => 400 ) );
+		return new WP_Error( 'pigment_invalid_document', __( 'Use the current theme.json version with settings and styles objects only. Theme file metadata is not a Global Styles override.', 'pigment' ), array( 'status' => 400 ) );
 	}
 	// Guard the stylesheet embedding boundary even for raw JSON imports.
 	if ( preg_match( '~</?(?:style|script)(?:[\s>/]|$)~i', wp_json_encode( $value, JSON_UNESCAPED_SLASHES ) ) ) {
-		return new WP_Error( 'wpigma_unsafe_document', __( 'HTML style or script tags are not permitted in design documents.', 'wpigma' ), array( 'status' => 400 ) );
+		return new WP_Error( 'pigment_unsafe_document', __( 'HTML style or script tags are not permitted in design documents.', 'pigment' ), array( 'status' => 400 ) );
 	}
 	return $value;
 }
@@ -97,7 +97,7 @@ function native_design_record( $post, string $status ): array {
 	$revision = hash( 'sha256', encode_document( array( get_stylesheet(), $id, $status, $post->post_title ?? '', $post->post_content ?? '' ) ) );
 	return array(
 		'id'       => $id,
-		'name'     => $post->post_title ?? __( 'Live design', 'wpigma' ),
+		'name'     => $post->post_title ?? __( 'Live design', 'pigment' ),
 		'status'   => $status,
 		'document' => encode_document( $document ),
 		'revision' => $revision,
@@ -125,7 +125,7 @@ function get_design( int $id ) {
 			return native_design_record( $post, 'draft' );
 		}
 	}
-	return new WP_Error( 'wpigma_not_found', __( 'Draft not found for this theme.', 'wpigma' ), array( 'status' => 404 ) );
+	return new WP_Error( 'pigment_not_found', __( 'Draft not found for this theme.', 'pigment' ), array( 'status' => 404 ) );
 }
 
 /**
@@ -205,7 +205,7 @@ function save_design( array $request ) {
 	$id     = (int) ( $request['id'] ?? 0 );
 	$status = $request['status'] ?? 'draft';
 	if ( ! in_array( $status, array( 'draft', 'live' ), true ) ) {
-		return new WP_Error( 'wpigma_status', __( 'Choose a valid design status.', 'wpigma' ), array( 'status' => 400 ) );
+		return new WP_Error( 'pigment_status', __( 'Choose a valid design status.', 'pigment' ), array( 'status' => 400 ) );
 	}
 	$doc = parse_document( $request['document'] ?? null );
 	if ( is_wp_error( $doc ) ) {
@@ -213,7 +213,7 @@ function save_design( array $request ) {
 	}
 	$name = sanitize_text_field( (string) ( $request['name'] ?? '' ) );
 	if ( '' === $name || strlen( $name ) > 200 ) {
-		return new WP_Error( 'wpigma_name', __( 'Enter a design name of up to 200 bytes.', 'wpigma' ), array( 'status' => 400 ) );
+		return new WP_Error( 'pigment_name', __( 'Enter a design name of up to 200 bytes.', 'pigment' ), array( 'status' => 400 ) );
 	}
 	wp_clean_theme_json_cache();
 	if ( $id || 'live' === $status ) {
@@ -223,7 +223,7 @@ function save_design( array $request ) {
 		}
 		$revision = $request['revision'] ?? null;
 		if ( ! $id || $existing['id'] !== $id || $existing['revision'] !== $revision ) {
-			return new WP_Error( 'wpigma_conflict', __( 'The design changed. Reload before saving.', 'wpigma' ), array( 'status' => 409 ) );
+			return new WP_Error( 'pigment_conflict', __( 'The design changed. Reload before saving.', 'pigment' ), array( 'status' => 409 ) );
 		}
 	} else {
 		// Core exposes updates, but not creation, through its Global Styles REST API.
@@ -332,11 +332,11 @@ function declared_value( $document, array $path ): array {
  */
 function style_provenance( array $path, int $id = 0 ) {
 	if ( count( $path ) < 2 || count( $path ) > 16 || ! in_array( $path[0], array( 'styles', 'settings' ), true ) ) {
-		return new WP_Error( 'wpigma_invalid_path', __( 'Use a path under settings or styles.', 'wpigma' ), array( 'status' => 400 ) );
+		return new WP_Error( 'pigment_invalid_path', __( 'Use a path under settings or styles.', 'pigment' ), array( 'status' => 400 ) );
 	}
 	foreach ( $path as $key ) {
 		if ( ! is_string( $key ) || '' === $key || strlen( $key ) > 200 ) {
-			return new WP_Error( 'wpigma_invalid_path', __( 'Invalid style path.', 'wpigma' ), array( 'status' => 400 ) );
+			return new WP_Error( 'pigment_invalid_path', __( 'Invalid style path.', 'pigment' ), array( 'status' => 400 ) );
 		}
 	}
 	$live   = live_design();

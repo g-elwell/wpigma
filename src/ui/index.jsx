@@ -81,7 +81,7 @@ export function ChromeIcon( { name } ) {
 		<Glyph
 			aria-hidden="true"
 			focusable="false"
-			className="wpigma-chrome-icon"
+			className="pigment-chrome-icon"
 			size={ 16 }
 			strokeWidth={ 1.8 }
 		/>
@@ -90,9 +90,9 @@ export function ChromeIcon( { name } ) {
 
 export function Brand( { themeName } ) {
 	return (
-		<div className="wpigma-brand">
+		<div className="pigment-brand">
 			<svg
-				className="wpigma-mark"
+				className="pigment-mark"
 				aria-hidden="true"
 				focusable="false"
 				viewBox="0 0 100 100"
@@ -132,39 +132,39 @@ export function DesignHeader( {
 	onExportLive,
 } ) {
 	const isLive = design.status === 'live';
-	const status = isLive ? __( 'Live', 'wpigma' ) : __( 'Draft', 'wpigma' );
+	const status = isLive ? __( 'Live', 'pigment' ) : __( 'Draft', 'pigment' );
 	const previewLabel = isLive
-		? __( 'View site', 'wpigma' )
-		: __( 'Preview site', 'wpigma' );
+		? __( 'View site', 'pigment' )
+		: __( 'Preview site', 'pigment' );
 	return (
-		<header className="wpigma-header wpigma-design-header">
+		<header className="pigment-header pigment-design-header">
 			<Button
-				className="wpigma-header-back"
+				className="pigment-header-back"
 				href={ backUrl }
-				label={ __( 'Back to WordPress', 'wpigma' ) }
+				label={ __( 'Back to WordPress', 'pigment' ) }
 				disabled={ ! backUrl }
 			>
 				<ChromeIcon name="back" />
 			</Button>
 			<Brand />
-			<div className="wpigma-design-breadcrumb">
-				<span className="wpigma-design-theme" title={ themeName }>
+			<div className="pigment-design-breadcrumb">
+				<span className="pigment-design-theme" title={ themeName }>
 					{ themeName }
 				</span>
-				<span className="wpigma-design-separator" aria-hidden="true">
+				<span className="pigment-design-separator" aria-hidden="true">
 					/
 				</span>
 				<Dropdown
-					className="wpigma-design-switcher"
+					className="pigment-design-switcher"
 					popoverProps={ { placement: 'bottom-start' } }
 					renderToggle={ ( { isOpen, onToggle } ) => (
 						<Button
-							className="wpigma-design-switcher-toggle"
+							className="pigment-design-switcher-toggle"
 							aria-expanded={ isOpen }
 							onClick={ onToggle }
 						>
 							<span
-								className="wpigma-design-name"
+								className="pigment-design-name"
 								title={ design.name }
 							>
 								{ design.name }
@@ -173,29 +173,29 @@ export function DesignHeader( {
 						</Button>
 					) }
 					renderContent={ ( { onClose } ) => (
-						<div className="wpigma-draft-menu-content wpigma-design-menu">
-							<div className="wpigma-design-rename">
+						<div className="pigment-draft-menu-content pigment-design-menu">
+							<div className="pigment-design-rename">
 								<TextControl
-									label={ __( 'Design name', 'wpigma' ) }
+									label={ __( 'Design name', 'pigment' ) }
 									hideLabelFromVision
 									value={ design.name }
 									disabled={ busy }
 									onChange={ onRename }
 								/>
 							</div>
-							<div className="wpigma-design-list">
+							<div className="pigment-design-list">
 								{ [ live, ...drafts ]
 									.filter( Boolean )
 									.map( ( record ) => (
 										<Button
 											key={ record.id }
-											className="wpigma-design-choice"
+											className="pigment-design-choice"
 											aria-label={
 												record.name +
 												' ' +
 												( record.status === 'live'
-													? __( 'Live', 'wpigma' )
-													: __( 'Draft', 'wpigma' ) )
+													? __( 'Live', 'pigment' )
+													: __( 'Draft', 'pigment' ) )
 											}
 											aria-pressed={
 												design.id === record.id
@@ -206,20 +206,20 @@ export function DesignHeader( {
 												onClose();
 											} }
 										>
-											<span className="wpigma-design-choice-name">
+											<span className="pigment-design-choice-name">
 												{ record.name }
 											</span>
 											<span
 												className={
-													'wpigma-design-state' +
+													'pigment-design-state' +
 													( record.status === 'live'
 														? ' is-live'
 														: '' )
 												}
 											>
 												{ record.status === 'live'
-													? __( 'Live', 'wpigma' )
-													: __( 'Draft', 'wpigma' ) }
+													? __( 'Live', 'pigment' )
+													: __( 'Draft', 'pigment' ) }
 											</span>
 											{ design.id === record.id && (
 												<ChromeIcon name="check" />
@@ -227,12 +227,12 @@ export function DesignHeader( {
 										</Button>
 									) ) }
 							</div>
-							<div className="wpigma-draft-menu-actions wpigma-design-new">
+							<div className="pigment-draft-menu-actions pigment-design-new">
 								<Button
 									disabled={ busy || ! onNew }
 									title={ __(
 										'Start from live styles',
-										'wpigma'
+										'pigment'
 									) }
 									onClick={ () => {
 										onNew();
@@ -240,7 +240,7 @@ export function DesignHeader( {
 									} }
 								>
 									<ChromeIcon name="plus" />
-									{ __( 'New design', 'wpigma' ) }
+									{ __( 'New design', 'pigment' ) }
 								</Button>
 							</div>
 						</div>
@@ -248,15 +248,15 @@ export function DesignHeader( {
 				/>
 				<span
 					className={
-						'wpigma-design-state' + ( isLive ? ' is-live' : '' )
+						'pigment-design-state' + ( isLive ? ' is-live' : '' )
 					}
 				>
 					{ status }
 				</span>
 			</div>
-			<div className="wpigma-header-actions">
+			<div className="pigment-header-actions">
 				<Button
-					className="wpigma-site-action"
+					className="pigment-site-action"
 					disabled={ ! onPreview || busy || dirty || ! design.id }
 					onClick={ onPreview }
 					label={ previewLabel }
@@ -274,14 +274,14 @@ export function DesignHeader( {
 					}
 					onClick={ onSave }
 				>
-					{ __( 'Save', 'wpigma' ) }
+					{ __( 'Save', 'pigment' ) }
 				</Button>
 				<Dropdown
-					className="wpigma-header-more"
+					className="pigment-header-more"
 					popoverProps={ { placement: 'bottom-end' } }
 					renderToggle={ ( { isOpen, onToggle } ) => (
 						<Button
-							label={ __( 'More actions', 'wpigma' ) }
+							label={ __( 'More actions', 'pigment' ) }
 							aria-expanded={ isOpen }
 							onClick={ onToggle }
 						>
@@ -289,8 +289,8 @@ export function DesignHeader( {
 						</Button>
 					) }
 					renderContent={ ( { onClose } ) => (
-						<div className="wpigma-draft-menu-content wpigma-header-menu">
-							<div className="wpigma-menu-section">
+						<div className="pigment-draft-menu-content pigment-header-menu">
+							<div className="pigment-menu-section">
 								<Button
 									disabled={ busy || ! onDuplicate }
 									onClick={ () => {
@@ -298,7 +298,7 @@ export function DesignHeader( {
 										onClose();
 									} }
 								>
-									{ __( 'Duplicate design', 'wpigma' ) }
+									{ __( 'Duplicate design', 'pigment' ) }
 								</Button>
 								{ ! isLive && (
 									<>
@@ -316,7 +316,7 @@ export function DesignHeader( {
 										>
 											{ __(
 												'Publish design…',
-												'wpigma'
+												'pigment'
 											) }
 										</Button>
 										<Button
@@ -331,13 +331,13 @@ export function DesignHeader( {
 												onClose();
 											} }
 										>
-											{ __( 'Delete design', 'wpigma' ) }
+											{ __( 'Delete design', 'pigment' ) }
 										</Button>
 									</>
 								) }
 							</div>
 							{ sidebars }
-							<div className="wpigma-draft-menu-actions">
+							<div className="pigment-draft-menu-actions">
 								<Button
 									disabled={
 										busy ||
@@ -349,7 +349,7 @@ export function DesignHeader( {
 										onClose();
 									} }
 								>
-									{ __( 'Undo', 'wpigma' ) }
+									{ __( 'Undo', 'pigment' ) }
 								</Button>
 								<Button
 									disabled={
@@ -362,7 +362,7 @@ export function DesignHeader( {
 										onClose();
 									} }
 								>
-									{ __( 'Redo', 'wpigma' ) }
+									{ __( 'Redo', 'pigment' ) }
 								</Button>
 								<Button
 									disabled={
@@ -385,7 +385,7 @@ export function DesignHeader( {
 										onClose();
 									} }
 								>
-									{ __( 'Edit design JSON', 'wpigma' ) }
+									{ __( 'Edit design JSON', 'pigment' ) }
 								</Button>
 								<Button
 									disabled={ ! onExport }
@@ -394,7 +394,7 @@ export function DesignHeader( {
 										onClose();
 									} }
 								>
-									{ __( 'Export design JSON', 'wpigma' ) }
+									{ __( 'Export design JSON', 'pigment' ) }
 								</Button>
 								<Button
 									disabled={ ! onExportLive }
@@ -403,7 +403,7 @@ export function DesignHeader( {
 										onClose();
 									} }
 								>
-									{ __( 'Export live styles', 'wpigma' ) }
+									{ __( 'Export live styles', 'pigment' ) }
 								</Button>
 							</div>
 						</div>
@@ -424,42 +424,42 @@ export function PublicationDialog( {
 } ) {
 	return (
 		<Modal
-			title={ __( 'Publish design?', 'wpigma' ) }
+			title={ __( 'Publish design?', 'pigment' ) }
 			onRequestClose={ onClose }
 		>
 			<p>
 				{ __(
 					'This will replace the styles on your live website. Both designs will be retained.',
-					'wpigma'
+					'pigment'
 				) }
 			</p>
-			<div className="wpigma-publication-transition">
+			<div className="pigment-publication-transition">
 				<div>
 					<strong>{ live.name }</strong>
-					<span>{ __( 'Live → Draft', 'wpigma' ) }</span>
+					<span>{ __( 'Live → Draft', 'pigment' ) }</span>
 				</div>
 				<div>
 					<strong>{ design.name }</strong>
-					<span className="wpigma-design-state is-live">
-						{ __( 'Draft → Live', 'wpigma' ) }
+					<span className="pigment-design-state is-live">
+						{ __( 'Draft → Live', 'pigment' ) }
 					</span>
 				</div>
 			</div>
 			{ error && <p role="alert">{ error }</p> }
-			<div className="wpigma-publication-actions">
+			<div className="pigment-publication-actions">
 				<Button
 					variant="secondary"
 					onClick={ onClose }
 					disabled={ busy }
 				>
-					{ __( 'Cancel', 'wpigma' ) }
+					{ __( 'Cancel', 'pigment' ) }
 				</Button>
 				<Button
 					variant="primary"
 					onClick={ onPublish }
 					disabled={ busy }
 				>
-					{ __( 'Publish design', 'wpigma' ) }
+					{ __( 'Publish design', 'pigment' ) }
 				</Button>
 			</div>
 		</Modal>
@@ -468,8 +468,8 @@ export function PublicationDialog( {
 
 export function DraftStatus( { dirty, saved } ) {
 	const savedLabel = saved
-		? __( 'Saved draft', 'wpigma' )
-		: __( 'New draft', 'wpigma' );
+		? __( 'Saved draft', 'pigment' )
+		: __( 'New draft', 'pigment' );
 	let statusClass = '';
 	if ( dirty ) {
 		statusClass = ' is-dirty';
@@ -477,8 +477,8 @@ export function DraftStatus( { dirty, saved } ) {
 		statusClass = ' is-saved';
 	}
 	return (
-		<span className={ 'wpigma-draft-label' + statusClass }>
-			{ dirty ? __( 'Unsaved draft', 'wpigma' ) : savedLabel }
+		<span className={ 'pigment-draft-label' + statusClass }>
+			{ dirty ? __( 'Unsaved draft', 'pigment' ) : savedLabel }
 		</span>
 	);
 }
@@ -486,7 +486,7 @@ export function DraftStatus( { dirty, saved } ) {
 export function NavigationRow( { active, onClick, children } ) {
 	return (
 		<Button
-			className={ 'wpigma-nav-item' + ( active ? ' is-active' : '' ) }
+			className={ 'pigment-nav-item' + ( active ? ' is-active' : '' ) }
 			aria-pressed={ !! active }
 			onClick={ onClick }
 		>
@@ -497,13 +497,13 @@ export function NavigationRow( { active, onClick, children } ) {
 
 export function DesignSystemNavigation( { selection, onSelect } ) {
 	const items = [
-		[ 'tokens', __( 'Tokens', 'wpigma' ), 'tokens' ],
-		[ 'global-styles', __( 'Global', 'wpigma' ), 'global' ],
+		[ 'tokens', __( 'Tokens', 'pigment' ), 'tokens' ],
+		[ 'global-styles', __( 'Global', 'pigment' ), 'global' ],
 	];
 	return (
 		<nav
-			className="wpigma-design-system"
-			aria-label={ __( 'Design system', 'wpigma' ) }
+			className="pigment-design-system"
+			aria-label={ __( 'Design system', 'pigment' ) }
 		>
 			{ items.map( ( [ type, label, icon ] ) => (
 				<NavigationRow
@@ -553,40 +553,40 @@ export function LayerRow( {
 	if ( isFrame && expanded ) {
 		disclosureLabel = sprintf(
 			/* translators: %s: frame name. */
-			__( 'Collapse frame: %s', 'wpigma' ),
+			__( 'Collapse frame: %s', 'pigment' ),
 			name
 		);
 	} else if ( isFrame ) {
 		disclosureLabel = sprintf(
 			/* translators: %s: frame name. */
-			__( 'Expand frame: %s', 'wpigma' ),
+			__( 'Expand frame: %s', 'pigment' ),
 			name
 		);
 	} else if ( expanded ) {
 		disclosureLabel = sprintf(
 			/* translators: %s: block name. */
-			__( 'Collapse block: %s', 'wpigma' ),
+			__( 'Collapse block: %s', 'pigment' ),
 			name
 		);
 	} else {
 		disclosureLabel = sprintf(
 			/* translators: %s: block name. */
-			__( 'Expand block: %s', 'wpigma' ),
+			__( 'Expand block: %s', 'pigment' ),
 			name
 		);
 	}
 	return (
-		<li className={ isFrame ? 'wpigma-frame-layer' : undefined }>
+		<li className={ isFrame ? 'pigment-frame-layer' : undefined }>
 			<div
 				className={
-					'wpigma-layer-row' +
+					'pigment-layer-row' +
 					( active ? ' is-active' : '' ) +
 					( containsSelection ? ' contains-selection' : '' )
 				}
 			>
 				{ onToggle ? (
 					<Button
-						className="wpigma-layer-toggle"
+						className="pigment-layer-toggle"
 						label={ disclosureLabel }
 						aria-expanded={ !! expanded }
 						aria-controls={ listId }
@@ -597,10 +597,10 @@ export function LayerRow( {
 						/>
 					</Button>
 				) : (
-					<span className="wpigma-layer-indent" aria-hidden="true" />
+					<span className="pigment-layer-indent" aria-hidden="true" />
 				) }
 				<Button
-					className="wpigma-layer-name"
+					className="pigment-layer-name"
 					aria-pressed={ !! active }
 					aria-describedby={
 						containsSelection ? descriptionId : undefined
@@ -610,7 +610,7 @@ export function LayerRow( {
 				>
 					{ nativeIcon ? (
 						<span
-							className="wpigma-native-block-icon"
+							className="pigment-native-block-icon"
 							aria-hidden="true"
 						>
 							<Icon icon={ nativeIcon } size={ 16 } />
@@ -618,18 +618,18 @@ export function LayerRow( {
 					) : (
 						<ChromeIcon name={ icon } />
 					) }
-					<span className="wpigma-layer-label">{ name }</span>
+					<span className="pigment-layer-label">{ name }</span>
 				</Button>
 				{ containsSelection && (
 					<span id={ descriptionId } hidden>
-						{ __( 'Contains the selected element', 'wpigma' ) }
+						{ __( 'Contains the selected element', 'pigment' ) }
 					</span>
 				) }
 			</div>
 			{ onToggle && (
 				<ul
 					id={ listId }
-					className="wpigma-layer-tree"
+					className="pigment-layer-tree"
 					hidden={ ! expanded }
 				>
 					{ expanded && children }
@@ -642,16 +642,16 @@ export function LayerRow( {
 export function FrameSection( { canAdd, onAdd, children } ) {
 	return (
 		<section
-			className="wpigma-frame-navigator"
-			aria-label={ __( 'Frames', 'wpigma' ) }
+			className="pigment-frame-navigator"
+			aria-label={ __( 'Frames', 'pigment' ) }
 		>
-			<div className="wpigma-section-row">
-				<h2 className="wpigma-navigation-heading">
-					{ __( 'Frames', 'wpigma' ) }
+			<div className="pigment-section-row">
+				<h2 className="pigment-navigation-heading">
+					{ __( 'Frames', 'pigment' ) }
 				</h2>
 				<Button
-					className="wpigma-add-frame"
-					label={ __( 'Add frame', 'wpigma' ) }
+					className="pigment-add-frame"
+					label={ __( 'Add frame', 'pigment' ) }
 					disabled={ ! canAdd }
 					onClick={ onAdd }
 				>
@@ -672,45 +672,45 @@ export function PropertyRow( {
 	children,
 } ) {
 	const sourceLabel = {
-		inherited: __( 'Inherited', 'wpigma' ),
-		unset: __( 'Not set', 'wpigma' ),
-		override: __( 'Override', 'wpigma' ),
+		inherited: __( 'Inherited', 'pigment' ),
+		unset: __( 'Not set', 'pigment' ),
+		override: __( 'Override', 'pigment' ),
 	}[ source ];
 	return (
 		<div
 			className={
-				'wpigma-field ' + ( wide ? 'is-complex' : 'is-compact' )
+				'pigment-field ' + ( wide ? 'is-complex' : 'is-compact' )
 			}
 		>
-			<div className="wpigma-field-heading">
-				<div className="wpigma-property-label">
+			<div className="pigment-field-heading">
+				<div className="pigment-property-label">
 					<strong>{ name }</strong>
-					<span className={ 'wpigma-property-source is-' + source }>
+					<span className={ 'pigment-property-source is-' + source }>
 						{ sourceLabel }
 					</span>
 				</div>
 				{ onReset && (
 					<Button
-						className="wpigma-property-reset"
+						className="pigment-property-reset"
 						variant="tertiary"
-						label={ __( 'Reset', 'wpigma' ) + ': ' + name }
+						label={ __( 'Reset', 'pigment' ) + ': ' + name }
 						onClick={ onReset }
 					>
 						<ChromeIcon name="reset" />
 					</Button>
 				) }
 			</div>
-			<div className="wpigma-property-control">{ children }</div>
+			<div className="pigment-property-control">{ children }</div>
 		</div>
 	);
 }
 
 export function InspectorTabs( { mode, onChange } ) {
 	return (
-		<div className="wpigma-sidebar-tabs">
+		<div className="pigment-sidebar-tabs">
 			{ [
-				[ 'styles', __( 'Styles', 'wpigma' ) ],
-				[ 'settings', __( 'Settings', 'wpigma' ) ],
+				[ 'styles', __( 'Styles', 'pigment' ) ],
+				[ 'settings', __( 'Settings', 'pigment' ) ],
 			].map( ( [ value, label ] ) => (
 				<Button
 					key={ value }
@@ -727,7 +727,7 @@ export function InspectorTabs( { mode, onChange } ) {
 
 export function InspectorHeading( { title, description } ) {
 	return (
-		<div className="wpigma-inspector-heading">
+		<div className="pigment-inspector-heading">
 			<h2>{ title }</h2>
 			{ description && <small>{ description }</small> }
 		</div>
@@ -742,29 +742,29 @@ export function SidebarToggles( {
 } ) {
 	return (
 		<div
-			className="wpigma-sidebar-toggles"
+			className="pigment-sidebar-toggles"
 			role="group"
-			aria-label={ __( 'Sidebars', 'wpigma' ) }
+			aria-label={ __( 'Sidebars', 'pigment' ) }
 		>
-			<p className="wpigma-design-menu-heading">
-				{ __( 'View', 'wpigma' ) }
+			<p className="pigment-design-menu-heading">
+				{ __( 'View', 'pigment' ) }
 			</p>
 			<Button
-				label={ __( 'Layers', 'wpigma' ) }
+				label={ __( 'Layers', 'pigment' ) }
 				aria-pressed={ ! leftCollapsed }
 				onClick={ onToggleLeft }
 			>
 				<ChromeIcon name="layers" />
-				<span>{ __( 'Layers', 'wpigma' ) }</span>
+				<span>{ __( 'Layers', 'pigment' ) }</span>
 				{ ! leftCollapsed && <ChromeIcon name="check" /> }
 			</Button>
 			<Button
-				label={ __( 'Inspector', 'wpigma' ) }
+				label={ __( 'Inspector', 'pigment' ) }
 				aria-pressed={ ! rightCollapsed }
 				onClick={ onToggleRight }
 			>
 				<ChromeIcon name="inspector" />
-				<span>{ __( 'Inspector', 'wpigma' ) }</span>
+				<span>{ __( 'Inspector', 'pigment' ) }</span>
 				{ ! rightCollapsed && <ChromeIcon name="check" /> }
 			</Button>
 		</div>
@@ -773,16 +773,16 @@ export function SidebarToggles( {
 
 export function MobileTabs( { active, onChange, onAdd, canAdd = false } ) {
 	const items = [
-		[ 'layers', __( 'Layers', 'wpigma' ), 'layers' ],
-		[ 'canvas', __( 'Canvas', 'wpigma' ), 'frame' ],
-		[ 'inspector', __( 'Inspect', 'wpigma' ), 'styles' ],
+		[ 'layers', __( 'Layers', 'pigment' ), 'layers' ],
+		[ 'canvas', __( 'Canvas', 'pigment' ), 'frame' ],
+		[ 'inspector', __( 'Inspect', 'pigment' ), 'styles' ],
 	];
 	return (
 		<div
-			className="wpigma-mobile-tabs"
+			className="pigment-mobile-tabs"
 			data-has-add={ !! onAdd }
 			role="group"
-			aria-label={ __( 'Workspace tools', 'wpigma' ) }
+			aria-label={ __( 'Workspace tools', 'pigment' ) }
 		>
 			{ items.map( ( [ value, label, icon ] ) => (
 				<Button
@@ -801,7 +801,7 @@ export function MobileTabs( { active, onChange, onAdd, canAdd = false } ) {
 			{ onAdd && (
 				<Button disabled={ ! canAdd } onClick={ onAdd }>
 					<ChromeIcon name="plus" />
-					{ __( 'Add frame', 'wpigma' ) }
+					{ __( 'Add frame', 'pigment' ) }
 				</Button>
 			) }
 		</div>
@@ -820,16 +820,16 @@ function MobileSheetControls( { panel, height, onHeight, onDrag, onClose } ) {
 			]
 		);
 	return (
-		<div className="wpigma-mobile-sheet-controls">
+		<div className="pigment-mobile-sheet-controls">
 			<Button
-				className="wpigma-sheet-grabber"
-				label={ __( 'Resize panel', 'wpigma' ) }
+				className="pigment-sheet-grabber"
+				label={ __( 'Resize panel', 'pigment' ) }
 				onPointerDown={ ( event ) => {
 					if ( event.button !== 0 ) {
 						return;
 					}
 					const layout =
-						event.currentTarget.closest( '.wpigma-layout' );
+						event.currentTarget.closest( '.pigment-layout' );
 					drag.current = {
 						y: event.clientY,
 						height: layout.clientHeight,
@@ -891,13 +891,13 @@ function MobileSheetControls( { panel, height, onHeight, onDrag, onClose } ) {
 			>
 				<span aria-hidden="true" />
 			</Button>
-			<span className="wpigma-sheet-label">
+			<span className="pigment-sheet-label">
 				{ panel === 'layers'
-					? __( 'Layers', 'wpigma' )
-					: __( 'Inspector', 'wpigma' ) }
+					? __( 'Layers', 'pigment' )
+					: __( 'Inspector', 'pigment' ) }
 			</span>
-			<Button className="wpigma-sheet-close" onClick={ onClose }>
-				{ __( 'Done', 'wpigma' ) }
+			<Button className="pigment-sheet-close" onClick={ onClose }>
+				{ __( 'Done', 'pigment' ) }
 			</Button>
 		</div>
 	);
@@ -920,7 +920,7 @@ export function WorkspaceLayout( {
 	const close = () => {
 		onMobilePanelChange?.( 'canvas' );
 		layout.current
-			?.closest( '.wpigma-app' )
+			?.closest( '.pigment-app' )
 			?.querySelector( '[data-mobile-tool="canvas"]' )
 			?.focus();
 	};
@@ -938,7 +938,7 @@ export function WorkspaceLayout( {
 		<div
 			ref={ layout }
 			className={
-				'wpigma-layout' +
+				'pigment-layout' +
 				( leftCollapsed ? ' is-left-collapsed' : '' ) +
 				( rightCollapsed ? ' is-right-collapsed' : '' )
 			}
@@ -947,15 +947,15 @@ export function WorkspaceLayout( {
 			style={ {
 				'--left-preferred': panelWidths.left + 'px',
 				'--right-preferred': panelWidths.right + 'px',
-				'--wpigma-sheet-height': ( dragHeight ?? height ) + '%',
+				'--pigment-sheet-height': ( dragHeight ?? height ) + '%',
 			} }
 		>
-			<aside className="wpigma-left">
+			<aside className="pigment-left">
 				{ controls( 'layers' ) }
 				{ left }
 			</aside>
 			{ canvas }
-			<aside className="wpigma-inspector">
+			<aside className="pigment-inspector">
 				{ controls( 'inspector' ) }
 				{ inspector }
 			</aside>
@@ -973,25 +973,25 @@ export function FrameHeader( {
 } ) {
 	const editor = frame.renderer === 'editor';
 	return (
-		<header className="wpigma-frame-bar" { ...events }>
-			<span className="wpigma-frame-name" title={ frame.name }>
+		<header className="pigment-frame-bar" { ...events }>
+			<span className="pigment-frame-name" title={ frame.name }>
 				{ frame.name }
 			</span>
-			<span className="wpigma-frame-size">
+			<span className="pigment-frame-size">
 				{ frame.width } × { frame.height }
 			</span>
 			<div
-				className="wpigma-renderer-switch"
+				className="pigment-renderer-switch"
 				role="group"
-				aria-label={ __( 'Preview renderer', 'wpigma' ) }
+				aria-label={ __( 'Preview renderer', 'pigment' ) }
 				data-renderer={ frame.renderer }
 			>
 				<span
-					className="wpigma-renderer-indicator"
+					className="pigment-renderer-indicator"
 					aria-hidden="true"
 				/>
 				<Button
-					className="wpigma-renderer-option"
+					className="pigment-renderer-option"
 					aria-pressed={ editor }
 					disabled={ frame.source === 'url' }
 					onClick={ ( event ) => {
@@ -1001,10 +1001,10 @@ export function FrameHeader( {
 						}
 					} }
 				>
-					{ __( 'Editor', 'wpigma' ) }
+					{ __( 'Editor', 'pigment' ) }
 				</Button>
 				<Button
-					className="wpigma-renderer-option"
+					className="pigment-renderer-option"
 					aria-pressed={ ! editor }
 					disabled={ frame.source === 'url' }
 					onClick={ ( event ) => {
@@ -1014,12 +1014,12 @@ export function FrameHeader( {
 						}
 					} }
 				>
-					{ __( 'Front end', 'wpigma' ) }
+					{ __( 'Front end', 'pigment' ) }
 				</Button>
 			</div>
 			<Button
 				size="small"
-				label={ __( 'Edit frame', 'wpigma' ) }
+				label={ __( 'Edit frame', 'pigment' ) }
 				onClick={ onConfigure }
 			>
 				<ChromeIcon name="more" />
@@ -1039,30 +1039,30 @@ export function CanvasToolbar( {
 	onFit,
 } ) {
 	return (
-		<div className="wpigma-floating-tools">
+		<div className="pigment-floating-tools">
 			<Button variant="primary" disabled={ ! canAdd } onClick={ onAdd }>
-				<ChromeIcon name="plus" /> { __( 'Add frame', 'wpigma' ) }
+				<ChromeIcon name="plus" /> { __( 'Add frame', 'pigment' ) }
 			</Button>
-			<div className="wpigma-segment">
+			<div className="pigment-segment">
 				<Button
 					aria-pressed={ focus }
 					className={ focus ? 'is-active' : '' }
 					onClick={ () => onModeChange( 'focus' ) }
 				>
-					{ __( 'Focus', 'wpigma' ) }
+					{ __( 'Focus', 'pigment' ) }
 				</Button>
 				<Button
 					aria-pressed={ ! focus }
 					className={ ! focus ? 'is-active' : '' }
 					onClick={ () => onModeChange( 'canvas' ) }
 				>
-					{ __( 'Canvas', 'wpigma' ) }
+					{ __( 'Canvas', 'pigment' ) }
 				</Button>
 			</div>
 			{ ! focus && (
-				<div className="wpigma-segment wpigma-zoom">
+				<div className="pigment-segment pigment-zoom">
 					<Button
-						label={ __( 'Zoom out', 'wpigma' ) }
+						label={ __( 'Zoom out', 'pigment' ) }
 						disabled={ zoom <= 10 }
 						onClick={ () => onZoomChange( zoom - 10 ) }
 					>
@@ -1070,27 +1070,27 @@ export function CanvasToolbar( {
 					</Button>
 					<span>{ zoom }%</span>
 					<Button
-						label={ __( 'Zoom in', 'wpigma' ) }
+						label={ __( 'Zoom in', 'pigment' ) }
 						disabled={ zoom >= 100 }
 						onClick={ () => onZoomChange( zoom + 10 ) }
 					>
 						<ChromeIcon name="plus" />
 					</Button>
 					<Button
-						title={ __( 'Fit all frames (Shift + 1)', 'wpigma' ) }
+						title={ __( 'Fit all frames (Shift + 1)', 'pigment' ) }
 						onClick={ () => onFit( false ) }
 					>
-						{ __( 'Fit', 'wpigma' ) }
+						{ __( 'Fit', 'pigment' ) }
 					</Button>
 					<Button
 						disabled={ ! hasSelection }
 						title={ __(
 							'Fit selected frame (Shift + 2)',
-							'wpigma'
+							'pigment'
 						) }
 						onClick={ () => onFit( true ) }
 					>
-						{ __( 'Fit selection', 'wpigma' ) }
+						{ __( 'Fit selection', 'pigment' ) }
 					</Button>
 				</div>
 			) }
@@ -1122,7 +1122,7 @@ function isLiteralColour( value ) {
 
 function ColourSwatch( { colour } ) {
 	return (
-		<span className="wpigma-colour-swatch" aria-hidden="true">
+		<span className="pigment-colour-swatch" aria-hidden="true">
 			{ isLiteralColour( colour ) && (
 				<ColorIndicator colorValue={ colour } />
 			) }
@@ -1144,15 +1144,15 @@ function CustomColour( { initialValue, onApply, allowExpressions } ) {
 		? value
 		: '#000000';
 	return (
-		<div className="wpigma-colour-custom">
+		<div className="pigment-colour-custom">
 			<ColorPicker color={ hex } onChange={ setDraft } enableAlpha />
 			<TextControl
-				label={ __( 'CSS colour', 'wpigma' ) }
+				label={ __( 'CSS colour', 'pigment' ) }
 				value={ draft }
 				onChange={ setDraft }
 				help={ __(
 					'Enter a colour or use the picker above.',
-					'wpigma'
+					'pigment'
 				) }
 			/>
 			<Button
@@ -1160,7 +1160,7 @@ function CustomColour( { initialValue, onApply, allowExpressions } ) {
 				disabled={ ! valid }
 				onClick={ () => onApply( value ) }
 			>
-				{ __( 'Apply colour', 'wpigma' ) }
+				{ __( 'Apply colour', 'pigment' ) }
 			</Button>
 		</div>
 	);
@@ -1184,48 +1184,48 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 			.includes( query.trim().toLowerCase() )
 	);
 	return (
-		<div className="wpigma-colour-chooser">
+		<div className="pigment-colour-chooser">
 			{ hasTokens && (
 				<div
-					className="wpigma-colour-modes"
+					className="pigment-colour-modes"
 					role="group"
-					aria-label={ __( 'Colour source', 'wpigma' ) }
+					aria-label={ __( 'Colour source', 'pigment' ) }
 				>
 					<Button
 						aria-pressed={ mode === 'tokens' }
 						onClick={ () => setMode( 'tokens' ) }
 					>
-						{ __( 'Tokens', 'wpigma' ) }
+						{ __( 'Tokens', 'pigment' ) }
 					</Button>
 					<Button
 						aria-pressed={ mode === 'custom' }
 						onClick={ () => setMode( 'custom' ) }
 					>
-						{ __( 'Custom', 'wpigma' ) }
+						{ __( 'Custom', 'pigment' ) }
 					</Button>
 				</div>
 			) }
 			{ hasTokens && mode === 'tokens' && (
 				<>
 					<SearchControl
-						label={ __( 'Search colour tokens', 'wpigma' ) }
+						label={ __( 'Search colour tokens', 'pigment' ) }
 						hideLabelFromVision
-						placeholder={ __( 'Search tokens…', 'wpigma' ) }
+						placeholder={ __( 'Search tokens…', 'pigment' ) }
 						value={ query }
 						onChange={ setQuery }
 					/>
-					<div className="wpigma-colour-options">
+					<div className="pigment-colour-options">
 						{ matches.map( ( token ) => (
 							<Button
 								key={ token.slug }
-								className="wpigma-colour-option"
+								className="pigment-colour-option"
 								aria-pressed={ slug === token.slug }
 								onClick={ () =>
 									choose( 'var:preset|color|' + token.slug )
 								}
 							>
 								<ColourSwatch colour={ token.color } />
-								<span className="wpigma-colour-option-label">
+								<span className="pigment-colour-option-label">
 									<strong>
 										{ token.name || token.slug }
 									</strong>
@@ -1234,8 +1234,11 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 							</Button>
 						) ) }
 						{ ! matches.length && (
-							<p className="wpigma-muted">
-								{ __( 'No matching colour tokens.', 'wpigma' ) }
+							<p className="pigment-muted">
+								{ __(
+									'No matching colour tokens.',
+									'pigment'
+								) }
 							</p>
 						) }
 					</div>
@@ -1253,7 +1256,7 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 	);
 }
 
-/* Controlled colour field for WPigma chrome. Literal-only inline mode is
+/* Controlled colour field for Pigment chrome. Literal-only inline mode is
  * used when defining a palette or duotone, not when referencing a token. */
 export function ColourField( {
 	label,
@@ -1267,15 +1270,15 @@ export function ColourField( {
 	const [ anchor, setAnchor ] = useState( null );
 	const slug = colourReference( value );
 	const token = tokens.find( ( item ) => item.slug === slug );
-	let display = value || __( 'Not set', 'wpigma' );
-	let description = __( 'Custom colour', 'wpigma' );
+	let display = value || __( 'Not set', 'pigment' );
+	let description = __( 'Custom colour', 'pigment' );
 	if ( slug ) {
 		display = token?.name || slug;
 		description = token
-			? __( 'Linked token', 'wpigma' )
-			: __( 'Missing token', 'wpigma' );
+			? __( 'Linked token', 'pigment' )
+			: __( 'Missing token', 'pigment' );
 	} else if ( ! value ) {
-		description = __( 'Choose colour', 'wpigma' );
+		description = __( 'Choose colour', 'pigment' );
 	}
 	const close = () => setAnchor( null );
 	const chooser = (
@@ -1289,7 +1292,7 @@ export function ColourField( {
 	);
 	if ( inline ) {
 		return (
-			<fieldset className="wpigma-colour-inline" disabled={ disabled }>
+			<fieldset className="pigment-colour-inline" disabled={ disabled }>
 				<legend>{ label }</legend>
 				{ chooser }
 			</fieldset>
@@ -1297,9 +1300,9 @@ export function ColourField( {
 	}
 	const narrow = window.matchMedia( '(max-width: 900px)' ).matches;
 	return (
-		<div className="wpigma-colour-field">
+		<div className="pigment-colour-field">
 			<Button
-				className="wpigma-colour-trigger"
+				className="pigment-colour-trigger"
 				variant="secondary"
 				aria-label={ label }
 				aria-expanded={ !! anchor }
@@ -1310,7 +1313,7 @@ export function ColourField( {
 				}
 			>
 				<ColourSwatch colour={ slug ? token?.color : value } />
-				<span className="wpigma-colour-option-label">
+				<span className="pigment-colour-option-label">
 					<strong>{ display }</strong>
 					<small>{ description }</small>
 				</span>
@@ -1319,7 +1322,7 @@ export function ColourField( {
 			{ anchor && narrow && (
 				<Modal
 					title={ label }
-					className="wpigma-colour-modal"
+					className="pigment-colour-modal"
 					onRequestClose={ close }
 				>
 					{ chooser }
@@ -1329,7 +1332,7 @@ export function ColourField( {
 				<Popover
 					anchor={ anchor }
 					placement="bottom-start"
-					className="wpigma-colour-popover"
+					className="pigment-colour-popover"
 					onClose={ close }
 					focusOnMount="firstElement"
 				>
@@ -1668,7 +1671,7 @@ function ValueSample( { definition, value } ) {
 	return (
 		<span
 			aria-hidden="true"
-			className="wpigma-value-sample"
+			className="pigment-value-sample"
 			style={ style }
 		>
 			{ content }
@@ -1691,17 +1694,17 @@ function ShadowBuilder( { text, onChange, initial: shadow } ) {
 		);
 	};
 	return (
-		<div className="wpigma-value-custom">
+		<div className="pigment-value-custom">
 			{ [ 'x', 'y', 'blur', ...( text ? [] : [ 'spread' ] ) ].map(
 				( key ) => (
 					<RangeControl
 						key={ key }
 						label={
 							{
-								x: __( 'Horizontal offset', 'wpigma' ),
-								y: __( 'Vertical offset', 'wpigma' ),
-								blur: __( 'Blur', 'wpigma' ),
-								spread: __( 'Spread', 'wpigma' ),
+								x: __( 'Horizontal offset', 'pigment' ),
+								y: __( 'Vertical offset', 'pigment' ),
+								blur: __( 'Blur', 'pigment' ),
+								spread: __( 'Spread', 'pigment' ),
 							}[ key ]
 						}
 						min={
@@ -1714,7 +1717,7 @@ function ShadowBuilder( { text, onChange, initial: shadow } ) {
 				)
 			) }
 			<ColourField
-				label={ __( 'Shadow colour', 'wpigma' ) }
+				label={ __( 'Shadow colour', 'pigment' ) }
 				value={ shadow.colour }
 				allowTokens={ false }
 				inline
@@ -1783,12 +1786,14 @@ function ShadowLayers( { value, text, onChange } ) {
 		onChange( next.join( ', ' ) || 'none' );
 	};
 	return (
-		<div className="wpigma-shadow-layers">
+		<div className="pigment-shadow-layers">
 			{ layers.map( ( layer, index ) => (
-				<div key={ index } className="wpigma-shadow-layer">
+				<div key={ index } className="pigment-shadow-layer">
 					<TextControl
 						label={
-							__( 'Shadow layer', 'wpigma' ) + ' ' + ( index + 1 )
+							__( 'Shadow layer', 'pigment' ) +
+							' ' +
+							( index + 1 )
 						}
 						value={ layer }
 						onChange={ ( next ) =>
@@ -1799,7 +1804,7 @@ function ShadowLayers( { value, text, onChange } ) {
 							)
 						}
 					/>
-					<div className="wpigma-shadow-layer-actions">
+					<div className="pigment-shadow-layer-actions">
 						<Button
 							variant="tertiary"
 							aria-expanded={ editing === index }
@@ -1808,12 +1813,12 @@ function ShadowLayers( { value, text, onChange } ) {
 								setEditing( editing === index ? -1 : index )
 							}
 						>
-							{ __( 'Visual editor', 'wpigma' ) }
+							{ __( 'Visual editor', 'pigment' ) }
 						</Button>
 						<Button
 							variant="tertiary"
 							disabled={ index === 0 }
-							label={ __( 'Move shadow up', 'wpigma' ) }
+							label={ __( 'Move shadow up', 'pigment' ) }
 							onClick={ () => {
 								const next = [ ...layers ];
 								[ next[ index - 1 ], next[ index ] ] = [
@@ -1838,7 +1843,7 @@ function ShadowLayers( { value, text, onChange } ) {
 								);
 							} }
 						>
-							{ __( 'Remove', 'wpigma' ) }
+							{ __( 'Remove', 'pigment' ) }
 						</Button>
 					</div>
 					{ editing === index && simpleShadowValue( layer, text ) && (
@@ -1865,7 +1870,7 @@ function ShadowLayers( { value, text, onChange } ) {
 					] )
 				}
 			>
-				{ __( 'Add shadow layer', 'wpigma' ) }
+				{ __( 'Add shadow layer', 'pigment' ) }
 			</Button>
 		</div>
 	);
@@ -1906,11 +1911,11 @@ function CustomValue( {
 		! advanced &&
 		( ! draft || ( match && match[ 2 ] === 'px' ) );
 	return (
-		<div className="wpigma-value-custom">
+		<div className="pigment-value-custom">
 			<ValueSample definition={ definition } value={ draft } />
 			{ canSlide && definition.css === 'border-radius' && (
 				<RangeControl
-					label={ __( 'Corner radius (px)', 'wpigma' ) }
+					label={ __( 'Corner radius (px)', 'pigment' ) }
 					withInputField={ false }
 					value={ match ? Number( match[ 1 ] ) : 0 }
 					min={ 0 }
@@ -1939,7 +1944,7 @@ function CustomValue( {
 						aria-expanded={ simpleShadow }
 						onClick={ () => setSimpleShadow( ! simpleShadow ) }
 					>
-						{ __( 'Edit shadow layers…', 'wpigma' ) }
+						{ __( 'Edit shadow layers…', 'pigment' ) }
 					</Button>
 					{ simpleShadow && (
 						<ShadowLayers
@@ -1951,7 +1956,7 @@ function CustomValue( {
 				</>
 			) }
 			{ ! simpleShadow && (
-				<div className="wpigma-value-input">
+				<div className="pigment-value-input">
 					{ useNumeric ? (
 						<NativeNumber
 							label={ label }
@@ -1981,8 +1986,8 @@ function CustomValue( {
 					} }
 				>
 					{ advanced
-						? __( 'Use number and unit', 'wpigma' )
-						: __( 'Enter CSS expression…', 'wpigma' ) }
+						? __( 'Use number and unit', 'pigment' )
+						: __( 'Enter CSS expression…', 'pigment' ) }
 				</Button>
 			) }
 			<Button
@@ -1990,10 +1995,10 @@ function CustomValue( {
 				disabled={ ! valid }
 				onClick={ () => onChange( draft.trim() ) }
 			>
-				{ __( 'Apply value', 'wpigma' ) }
+				{ __( 'Apply value', 'pigment' ) }
 			</Button>
 			{ !! draft && ! valid && (
-				<small>{ __( 'Enter a valid CSS value.', 'wpigma' ) }</small>
+				<small>{ __( 'Enter a valid CSS value.', 'pigment' ) }</small>
 			) }
 		</div>
 	);
@@ -2013,14 +2018,14 @@ function VisualChoices( { definition, value, onChange, label } ) {
 		return null;
 	}
 	const labels = {
-		left: __( 'Left', 'wpigma' ),
-		center: __( 'Centre', 'wpigma' ),
-		right: __( 'Right', 'wpigma' ),
-		justify: __( 'Justify', 'wpigma' ),
+		left: __( 'Left', 'pigment' ),
+		center: __( 'Centre', 'pigment' ),
+		right: __( 'Right', 'pigment' ),
+		justify: __( 'Justify', 'pigment' ),
 	};
 	return (
 		<div
-			className="wpigma-visual-choices is-alignment"
+			className="pigment-visual-choices is-alignment"
 			role="group"
 			aria-label={ label }
 		>
@@ -2032,7 +2037,7 @@ function VisualChoices( { definition, value, onChange, label } ) {
 					onClick={ () => onChange( option ) }
 				>
 					<span
-						className="wpigma-alignment-mark"
+						className="pigment-alignment-mark"
 						aria-hidden="true"
 						style={ {
 							alignItems: {
@@ -2104,7 +2109,7 @@ export function ValueField( {
 			'text-decoration',
 		].includes( definition.css );
 	return (
-		<div className="wpigma-value-field">
+		<div className="pigment-value-field">
 			<ValueSample
 				definition={ definition }
 				value={ literalValue( value, definition, tokens ) }
@@ -2147,7 +2152,7 @@ export function ValueField( {
 						name:
 							options.find(
 								( option ) => option.value === selected
-							)?.label || __( 'Choose…', 'wpigma' ),
+							)?.label || __( 'Choose…', 'pigment' ),
 					} }
 					onChange={ ( { selectedItem } ) => {
 						if ( selectedItem?.key ) {
@@ -2166,7 +2171,7 @@ export function ValueField( {
 					options={ [
 						{
 							value: '',
-							label: __( 'Choose…', 'wpigma' ),
+							label: __( 'Choose…', 'pigment' ),
 							disabled: true,
 						},
 						...options,
@@ -2188,8 +2193,8 @@ export function ValueField( {
 							onClick={ () => setCustom( ! custom ) }
 						>
 							{ custom
-								? __( 'Hide custom value', 'wpigma' )
-								: __( 'Custom value…', 'wpigma' ) }
+								? __( 'Hide custom value', 'pigment' )
+								: __( 'Custom value…', 'pigment' ) }
 						</Button>
 					) }
 					{ showCustom && (
@@ -2216,16 +2221,16 @@ const sideKeys = [ 'top', 'right', 'bottom', 'left' ];
 const cornerKeys = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
 const sideLabel = ( key ) =>
 	( {
-		top: __( 'Top', 'wpigma' ),
-		right: __( 'Right', 'wpigma' ),
-		bottom: __( 'Bottom', 'wpigma' ),
-		left: __( 'Left', 'wpigma' ),
-		topLeft: __( 'Top left', 'wpigma' ),
-		topRight: __( 'Top right', 'wpigma' ),
-		bottomRight: __( 'Bottom right', 'wpigma' ),
-		bottomLeft: __( 'Bottom left', 'wpigma' ),
-		horizontal: __( 'Horizontal', 'wpigma' ),
-		vertical: __( 'Vertical', 'wpigma' ),
+		top: __( 'Top', 'pigment' ),
+		right: __( 'Right', 'pigment' ),
+		bottom: __( 'Bottom', 'pigment' ),
+		left: __( 'Left', 'pigment' ),
+		topLeft: __( 'Top left', 'pigment' ),
+		topRight: __( 'Top right', 'pigment' ),
+		bottomRight: __( 'Bottom right', 'pigment' ),
+		bottomLeft: __( 'Bottom left', 'pigment' ),
+		horizontal: __( 'Horizontal', 'pigment' ),
+		vertical: __( 'Vertical', 'pigment' ),
 	} )[ key ];
 
 export function BoxField( props ) {
@@ -2240,7 +2245,7 @@ export function BoxField( props ) {
 		return <AdvancedBoxField { ...props } />;
 	}
 	return (
-		<div className="wpigma-value-field">
+		<div className="pigment-value-field">
 			{ advanced ? (
 				<AdvancedBoxField { ...props } />
 			) : (
@@ -2263,8 +2268,8 @@ export function BoxField( props ) {
 				onClick={ () => setAdvanced( ! advanced ) }
 			>
 				{ advanced
-					? __( 'Use visual control', 'wpigma' )
-					: __( 'Advanced box values', 'wpigma' ) }
+					? __( 'Use visual control', 'pigment' )
+					: __( 'Advanced box values', 'pigment' ) }
 			</Button>
 		</div>
 	);
@@ -2315,8 +2320,8 @@ function AdvancedBoxField( {
 	const nameFor = ( key ) => {
 		if ( definition.axes ) {
 			return key === 'top'
-				? __( 'Row gap', 'wpigma' )
-				: __( 'Column gap', 'wpigma' );
+				? __( 'Row gap', 'pigment' )
+				: __( 'Column gap', 'pigment' );
 		}
 		return sideLabel( key );
 	};
@@ -2332,25 +2337,29 @@ function AdvancedBoxField( {
 		/>
 	);
 	return (
-		<div className="wpigma-box-field">
-			<div className="wpigma-box-modes" role="group" aria-label={ label }>
+		<div className="pigment-box-field">
+			<div
+				className="pigment-box-modes"
+				role="group"
+				aria-label={ label }
+			>
 				<Button
 					aria-pressed={ ! split }
 					onClick={ () => setSplit( false ) }
 				>
-					{ __( 'Together', 'wpigma' ) }
+					{ __( 'Together', 'pigment' ) }
 				</Button>
 				<Button
 					aria-pressed={ split }
 					onClick={ () => setSplit( true ) }
 				>
 					{ radius
-						? __( 'Corners', 'wpigma' )
-						: __( 'Individual', 'wpigma' ) }
+						? __( 'Corners', 'pigment' )
+						: __( 'Individual', 'pigment' ) }
 				</Button>
 			</div>
 			{ split ? (
-				<div className="wpigma-box-grid">
+				<div className="pigment-box-grid">
 					{ keys.map( ( key ) => (
 						<div key={ key }>
 							<small>{ nameFor( key ) }</small>
@@ -2402,7 +2411,7 @@ export function UnitsField( { value, onChange } ) {
 		] ),
 	];
 	return (
-		<div className="wpigma-unit-options">
+		<div className="pigment-unit-options">
 			{ units.map( ( unit ) => (
 				<Button
 					key={ unit }
@@ -2441,8 +2450,8 @@ export function ImageValueField( { label, value, onChange, selectImage } ) {
 			return;
 		}
 		const frame = window.wp.media( {
-			title: __( 'Select background image', 'wpigma' ),
-			button: { text: __( 'Use image', 'wpigma' ) },
+			title: __( 'Select background image', 'pigment' ),
+			button: { text: __( 'Use image', 'pigment' ) },
 			library: { type: 'image' },
 			multiple: false,
 		} );
@@ -2455,17 +2464,17 @@ export function ImageValueField( { label, value, onChange, selectImage } ) {
 		frame.open();
 	};
 	return (
-		<div className="wpigma-value-field">
+		<div className="pigment-value-field">
 			{ ( selectImage || window.wp?.media ) && (
 				<Button variant="secondary" onClick={ browse }>
-					{ __( 'Choose from media library', 'wpigma' ) }
+					{ __( 'Choose from media library', 'pigment' ) }
 				</Button>
 			) }
 			<TextControl
 				label={ label }
 				value={ draft }
 				onChange={ setDraft }
-				help={ __( 'Image URL or site-relative path.', 'wpigma' ) }
+				help={ __( 'Image URL or site-relative path.', 'pigment' ) }
 			/>
 			<Button
 				variant="secondary"
@@ -2477,7 +2486,7 @@ export function ImageValueField( { label, value, onChange, selectImage } ) {
 					} )
 				}
 			>
-				{ __( 'Apply image', 'wpigma' ) }
+				{ __( 'Apply image', 'pigment' ) }
 			</Button>
 		</div>
 	);
@@ -2499,10 +2508,10 @@ export function StructuredSettingsField( {
 		} );
 	if ( kind === 'setting-choice' ) {
 		const options = [
-			{ label: __( 'Disabled', 'wpigma' ), value: 'false' },
-			{ label: __( 'Enabled', 'wpigma' ), value: 'true' },
+			{ label: __( 'Disabled', 'pigment' ), value: 'false' },
+			{ label: __( 'Enabled', 'pigment' ), value: 'true' },
 			{
-				label: __( 'Subsequent paragraphs', 'wpigma' ),
+				label: __( 'Subsequent paragraphs', 'pigment' ),
 				value: 'subsequent',
 			},
 		];
@@ -2512,7 +2521,7 @@ export function StructuredSettingsField( {
 				value={ String( value ?? '' ) }
 				options={ [
 					{
-						label: __( 'Choose…', 'wpigma' ),
+						label: __( 'Choose…', 'pigment' ),
 						value: '',
 						disabled: true,
 					},
@@ -2529,10 +2538,10 @@ export function StructuredSettingsField( {
 		);
 	}
 	return (
-		<div className="wpigma-value-field">
+		<div className="pigment-value-field">
 			{ isFluid && (
 				<ToggleControl
-					label={ __( 'Enable fluid typography', 'wpigma' ) }
+					label={ __( 'Enable fluid typography', 'pigment' ) }
 					checked={
 						value === true ||
 						!! ( value && typeof value === 'object' )
@@ -2554,15 +2563,15 @@ export function StructuredSettingsField( {
 									{
 										minFontSize: __(
 											'Minimum font size',
-											'wpigma'
+											'pigment'
 										),
 										minViewportWidth: __(
 											'Minimum viewport',
-											'wpigma'
+											'pigment'
 										),
 										maxViewportWidth: __(
 											'Maximum viewport',
-											'wpigma'
+											'pigment'
 										),
 									}[ key ]
 								}
@@ -2574,20 +2583,20 @@ export function StructuredSettingsField( {
 					) : (
 						<>
 							<SelectControl
-								label={ __( 'Scale operator', 'wpigma' ) }
+								label={ __( 'Scale operator', 'pigment' ) }
 								value={ current.operator || '' }
 								options={ [
 									{
-										label: __( 'Choose…', 'wpigma' ),
+										label: __( 'Choose…', 'pigment' ),
 										value: '',
 										disabled: true,
 									},
 									{
-										label: __( 'Multiply', 'wpigma' ),
+										label: __( 'Multiply', 'pigment' ),
 										value: '*',
 									},
 									{
-										label: __( 'Add', 'wpigma' ),
+										label: __( 'Add', 'pigment' ),
 										value: '+',
 									},
 								] }
@@ -2606,12 +2615,12 @@ export function StructuredSettingsField( {
 											{
 												increment: __(
 													'Increment',
-													'wpigma'
+													'pigment'
 												),
-												steps: __( 'Steps', 'wpigma' ),
+												steps: __( 'Steps', 'pigment' ),
 												mediumStep: __(
 													'Middle size',
-													'wpigma'
+													'pigment'
 												),
 											}[ key ]
 										}
@@ -2633,11 +2642,11 @@ export function StructuredSettingsField( {
 								)
 							) }
 							<SelectControl
-								label={ __( 'Unit', 'wpigma' ) }
+								label={ __( 'Unit', 'pigment' ) }
 								value={ current.unit || '' }
 								options={ [
 									{
-										label: __( 'Choose…', 'wpigma' ),
+										label: __( 'Choose…', 'pigment' ),
 										value: '',
 										disabled: true,
 									},

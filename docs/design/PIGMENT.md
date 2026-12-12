@@ -8,7 +8,7 @@ Pigment is a WordPress-native environment for inspecting, drafting, previewing a
 
 ## Brand
 
-- Display name: Pigment. Retain existing technical identifiers, plugin slug, namespaces, stores and routes until a separately scoped naming decision.
+- Display name: Pigment. Use Pigment consistently in technical identifiers, plugin slug, namespaces, stores and routes.
 - Logomark: one continuous asymmetrical, solid pigment drop suggesting a P; no overlapping circles, gradient or internal detail. The approved visual board is the source of truth for the mark silhouette, wordmark proportions and graphic treatment. The [candidate vector](pigment-mark.svg) follows the primary lockup silhouette from that board using smoothed Bézier curves, rather than a new interpretation. Use the same silhouette in ultramarine, ink and white. Validate actual 16/20/24/32px rendering and optical alignment before finalising.
 - Wordmark: capital P, bold Switzer, compact spacing; use a regular text lockup until final vector lettering is available. Do not trace AI-rendered text or construction diagrams as production assets.
 - Switzer is preferred for both brand and UI. Confirm the ITF Free Font License permits public repository/plugin redistribution or obtain explicit permission before committing font files. Do not rely on a third-party font CDN. Keep the existing local system stack as the interim fallback; do not silently substitute a different permanent brand typeface.

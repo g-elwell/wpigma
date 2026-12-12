@@ -75,7 +75,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         id: package
         with:
-          name: wpigma-plugin
+          name: pigment-plugin
           path: '*.zip'
           if-no-files-found: error
 
@@ -88,7 +88,7 @@ jobs:
             echo 'No homepage preview inputs changed.'
             exit 0
           fi
-          python3 playground/build-bundle.py wpigma.zip "$RUNNER_TEMP/playground.zip"
+          python3 playground/build-bundle.py pigment.zip "$RUNNER_TEMP/playground.zip"
           pnpm exec playwright install --with-deps chromium
           PLAYGROUND_CANDIDATE_BUNDLE="$RUNNER_TEMP/playground.zip" pnpm exec playwright test --config playground/playwright.config.mjs
       - uses: actions/upload-artifact@v4
@@ -109,9 +109,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: wpigma-plugin
+          name: pigment-plugin
       - name: Package Playground bundle
-        run: python3 playground/build-bundle.py wpigma.zip "$RUNNER_TEMP/playground.zip"
+        run: python3 playground/build-bundle.py pigment.zip "$RUNNER_TEMP/playground.zip"
       - name: Publish preview branch
         env:
           SOURCE_SHA: ${{ github.sha }}

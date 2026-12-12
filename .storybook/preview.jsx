@@ -11,5 +11,5 @@ import '../design/catalogue.css';
 
 export default {
 	parameters: { layout: 'fullscreen', controls: { expanded: true }, options: { storySort: { order: [ 'Foundations', 'Primitives', 'Property fields', 'Compositions', 'Workspace' ] } } },
-	decorators: [ ( Story ) => <SlotFillProvider><div id="wpigma-root" className="wpigma-ui-scope"><Story /><Popover.Slot /></div></SlotFillProvider> ],
+	decorators: [ ( Story ) => <SlotFillProvider><div id="pigment-root" className="pigment-ui-scope"><Story /><Popover.Slot /></div></SlotFillProvider> ],
 };

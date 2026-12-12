@@ -14,12 +14,12 @@ json.loads(blueprint.read_text())
 with ZipFile(args.plugin_zip) as plugin:
     files = set(plugin.namelist())
     required = {'plugin.php', 'build/index.js', 'build/index.css', 'build/index.asset.php'}
-    if not any(all(prefix + name in files for name in required) for prefix in ('wpigma/', '')):
-        raise SystemExit('Plugin ZIP must contain WPigma PHP and compiled assets.')
+    if not any(all(prefix + name in files for name in required) for prefix in ('pigment/', '')):
+        raise SystemExit('Plugin ZIP must contain Pigment PHP and compiled assets.')
     if plugin.testzip():
         raise SystemExit('Invalid plugin ZIP.')
 args.output.parent.mkdir(parents=True, exist_ok=True)
 with ZipFile(args.output, 'w', ZIP_DEFLATED) as bundle:
     bundle.write(blueprint, 'blueprint.json')
-    bundle.write(args.plugin_zip, 'wpigma.zip')
+    bundle.write(args.plugin_zip, 'pigment.zip')
 print(args.output)

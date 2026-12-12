@@ -15,70 +15,70 @@ export function getDefaultPreview() {
 	return [
 		createBlock( 'core/group', { layout: { type: 'constrained' } }, [
 			createBlock( 'core/heading', {
-				content: __( 'Heading 1', 'wpigma' ),
+				content: __( 'Heading 1', 'pigment' ),
 				level: 1,
 			} ),
 			createBlock( 'core/heading', {
-				content: __( 'Heading 2', 'wpigma' ),
+				content: __( 'Heading 2', 'pigment' ),
 				level: 2,
 			} ),
 			createBlock( 'core/heading', {
-				content: __( 'Heading 3', 'wpigma' ),
+				content: __( 'Heading 3', 'pigment' ),
 				level: 3,
 			} ),
 			createBlock( 'core/heading', {
-				content: __( 'Heading 4', 'wpigma' ),
+				content: __( 'Heading 4', 'pigment' ),
 				level: 4,
 			} ),
 			createBlock( 'core/heading', {
-				content: __( 'Heading 5', 'wpigma' ),
+				content: __( 'Heading 5', 'pigment' ),
 				level: 5,
 			} ),
 			createBlock( 'core/heading', {
-				content: __( 'Heading 6', 'wpigma' ),
+				content: __( 'Heading 6', 'pigment' ),
 				level: 6,
 			} ),
 			createBlock( 'core/paragraph', {
 				content: __(
 					'A paragraph of body text with <strong>bold text</strong>, <em>emphasis</em> and <a href="#">an example link</a>. The quick brown fox jumps over the lazy dog.',
-					'wpigma'
+					'pigment'
 				),
 			} ),
 			createBlock( 'core/buttons', {}, [
 				createBlock( 'core/button', {
-					text: __( 'Primary action', 'wpigma' ),
+					text: __( 'Primary action', 'pigment' ),
 					url: '#',
 				} ),
 				createBlock( 'core/button', {
-					text: __( 'Secondary action', 'wpigma' ),
+					text: __( 'Secondary action', 'pigment' ),
 					url: '#',
 					className: 'is-style-outline',
 				} ),
 			] ),
 			createBlock( 'core/list', {}, [
 				createBlock( 'core/list-item', {
-					content: __( 'First unordered item', 'wpigma' ),
+					content: __( 'First unordered item', 'pigment' ),
 				} ),
 				createBlock( 'core/list-item', {
-					content: __( 'Second unordered item', 'wpigma' ),
+					content: __( 'Second unordered item', 'pigment' ),
 				} ),
 			] ),
 			createBlock( 'core/list', { ordered: true }, [
 				createBlock( 'core/list-item', {
-					content: __( 'First ordered item', 'wpigma' ),
+					content: __( 'First ordered item', 'pigment' ),
 				} ),
 				createBlock( 'core/list-item', {
-					content: __( 'Second ordered item', 'wpigma' ),
+					content: __( 'Second ordered item', 'pigment' ),
 				} ),
 			] ),
 			createBlock(
 				'core/quote',
-				{ citation: __( 'Example citation', 'wpigma' ) },
+				{ citation: __( 'Example citation', 'pigment' ) },
 				[
 					createBlock( 'core/paragraph', {
 						content: __(
 							'Design is a way to communicate.',
-							'wpigma'
+							'pigment'
 						),
 					} ),
 				]

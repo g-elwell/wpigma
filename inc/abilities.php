@@ -2,20 +2,20 @@
 /**
  * WordPress-native server abilities for style discovery and draft authoring.
  *
- * @package wpigma
+ * @package pigment
  */
 
-namespace WPigma;
+namespace Pigment;
 
 use WP_Error;
 
 /** Register the design ability category. */
 function register_ability_category(): void {
 	wp_register_ability_category(
-		'wpigma-design',
+		'pigment-design',
 		array(
-			'label'       => __( 'WordPress design', 'wpigma' ),
-			'description' => __( 'Inspect native styles, safely edit unpublished style drafts and manage personal design canvases.', 'wpigma' ),
+			'label'       => __( 'WordPress design', 'pigment' ),
+			'description' => __( 'Inspect native styles, safely edit unpublished style drafts and manage personal design canvases.', 'pigment' ),
 		)
 	);
 }
@@ -85,11 +85,11 @@ function apply_style_changes( $document, array $changes ) {
 		$path      = $change['path'] ?? array();
 		$operation = $change['operation'] ?? '';
 		if ( count( $path ) < 2 || count( $path ) > 16 || ! in_array( $path[0], array( 'settings', 'styles' ), true ) || ! in_array( $operation, array( 'set', 'reset' ), true ) ) {
-			return new WP_Error( 'wpigma_invalid_change', __( 'Use a settings or styles object path and a set or reset operation.', 'wpigma' ), array( 'status' => 400 ) );
+			return new WP_Error( 'pigment_invalid_change', __( 'Use a settings or styles object path and a set or reset operation.', 'pigment' ), array( 'status' => 400 ) );
 		}
 		foreach ( $path as $key ) {
 			if ( ! is_string( $key ) || '' === $key || strlen( $key ) > 200 || in_array( $key, array( '__proto__', 'constructor', 'prototype' ), true ) ) {
-				return new WP_Error( 'wpigma_invalid_path', __( 'Invalid style path.', 'wpigma' ), array( 'status' => 400 ) );
+				return new WP_Error( 'pigment_invalid_path', __( 'Invalid style path.', 'pigment' ), array( 'status' => 400 ) );
 			}
 		}
 		$leaf = array_pop( $path );
@@ -102,7 +102,7 @@ function apply_style_changes( $document, array $changes ) {
 				$node->{$key} = new \stdClass();
 			}
 			if ( ! is_object( $node->{$key} ) ) {
-				return new WP_Error( 'wpigma_invalid_path', __( 'Cannot traverse a scalar or array. Replace the complete value instead.', 'wpigma' ), array( 'status' => 400 ) );
+				return new WP_Error( 'pigment_invalid_path', __( 'Cannot traverse a scalar or array. Replace the complete value instead.', 'pigment' ), array( 'status' => 400 ) );
 			}
 			$node = $node->{$key};
 		}
@@ -111,12 +111,12 @@ function apply_style_changes( $document, array $changes ) {
 			continue;
 		}
 		if ( ! isset( $change['valueJson'] ) || ! is_string( $change['valueJson'] ) ) {
-			return new WP_Error( 'wpigma_invalid_value', __( 'Set requires a JSON-encoded value.', 'wpigma' ), array( 'status' => 400 ) );
+			return new WP_Error( 'pigment_invalid_value', __( 'Set requires a JSON-encoded value.', 'pigment' ), array( 'status' => 400 ) );
 		}
 		try {
 			$node->{$leaf} = json_decode( $change['valueJson'], false, 64, JSON_THROW_ON_ERROR );
 		} catch ( \JsonException $error ) {
-			return new WP_Error( 'wpigma_invalid_value', __( 'Invalid JSON value.', 'wpigma' ), array( 'status' => 400 ) );
+			return new WP_Error( 'pigment_invalid_value', __( 'Invalid JSON value.', 'pigment' ), array( 'status' => 400 ) );
 		}
 	}
 	return parse_document( encode_document( $copy ) );
@@ -134,7 +134,7 @@ function ability_update_styles( array $input ) {
 		return $design;
 	}
 	if ( $design['revision'] !== $input['expectedRevision'] ) {
-		return new WP_Error( 'wpigma_conflict', __( 'Reload the draft before applying changes.', 'wpigma' ), array( 'status' => 409 ) );
+		return new WP_Error( 'pigment_conflict', __( 'Reload the draft before applying changes.', 'pigment' ), array( 'status' => 409 ) );
 	}
 	$document = parse_document( $design['document'] );
 	if ( is_wp_error( $document ) ) {
@@ -183,29 +183,29 @@ function register_abilities(): void {
 		'required'   => array( 'id', 'name', 'document', 'revision', 'status' ),
 	);
 	$common       = array(
-		'category'            => 'wpigma-design',
+		'category'            => 'pigment-design',
 		'permission_callback' => __NAMESPACE__ . '\\design_ability_permissions',
 		'meta'                => array( 'show_in_rest' => true ),
 	);
 	wp_register_ability(
-		'wpigma/get-theme-context',
+		'pigment/get-theme-context',
 		array_merge(
 			$common,
 			array(
-				'label'            => __( 'Discover theme capabilities', 'wpigma' ),
-				'description'      => __( 'Discover active theme, native schema, registered blocks, inherited defaults and published styles. The context is a JSON string from the same service as the WPigma editor.', 'wpigma' ),
+				'label'            => __( 'Discover theme capabilities', 'pigment' ),
+				'description'      => __( 'Discover active theme, native schema, registered blocks, inherited defaults and published styles. The context is a JSON string from the same service as the Pigment editor.', 'pigment' ),
 				'output_schema'    => $string,
 				'execute_callback' => static fn() => encode_document( theme_context() ),
 			)
 		)
 	);
 	wp_register_ability(
-		'wpigma/get-style-provenance',
+		'pigment/get-style-provenance',
 		array_merge(
 			$common,
 			array(
-				'label'            => __( 'Inspect style declarations', 'wpigma' ),
-				'description'      => __( 'Inspect a settings or styles path in native default, block, theme and selected user layers. Returns separate declarations, published comparison and native resolved value, not browser CSS cascade. Each value is JSON encoded; present distinguishes absent from null.', 'wpigma' ),
+				'label'            => __( 'Inspect style declarations', 'pigment' ),
+				'description'      => __( 'Inspect a settings or styles path in native default, block, theme and selected user layers. Returns separate declarations, published comparison and native resolved value, not browser CSS cascade. Each value is JSON encoded; present distinguishes absent from null.', 'pigment' ),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -268,12 +268,12 @@ function register_abilities(): void {
 		)
 	);
 	wp_register_ability(
-		'wpigma/get-preview-url',
+		'pigment/get-preview-url',
 		array_merge(
 			$common,
 			array(
-				'label'            => __( 'Get site preview link', 'wpigma' ),
-				'description'      => __( 'Return a link that the current authenticated browser user can open to start previewing a saved draft. Does not start a preview or change published styles. Requires a browser login session.', 'wpigma' ),
+				'label'            => __( 'Get site preview link', 'pigment' ),
+				'description'      => __( 'Return a link that the current authenticated browser user can open to start previewing a saved draft. Does not start a preview or change published styles. Requires a browser login session.', 'pigment' ),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array( 'draftId' => $id ),
@@ -290,7 +290,7 @@ function register_abilities(): void {
 						return $draft;
 					}
 					if ( ! site_preview_available() || ! wp_get_session_token() ) {
-						return new WP_Error( 'wpigma_preview_unavailable', __( 'Site preview requires a supported cache configuration and browser login.', 'wpigma' ), array( 'status' => 403 ) );
+						return new WP_Error( 'pigment_preview_unavailable', __( 'Site preview requires a supported cache configuration and browser login.', 'pigment' ), array( 'status' => 403 ) );
 					}
 					return site_preview_action_url( 'start', $draft['id'] );
 				},
@@ -298,12 +298,12 @@ function register_abilities(): void {
 		)
 	);
 	wp_register_ability(
-		'wpigma/get-styles',
+		'pigment/get-styles',
 		array_merge(
 			$common,
 			array(
-				'label'            => __( 'Read styles', 'wpigma' ),
-				'description'      => __( 'Read persisted published styles or a saved draft and the native resolved configuration. Both documents are JSON strings. Never writes styles.', 'wpigma' ),
+				'label'            => __( 'Read styles', 'pigment' ),
+				'description'      => __( 'Read persisted published styles or a saved draft and the native resolved configuration. Both documents are JSON strings. Never writes styles.', 'pigment' ),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -333,12 +333,12 @@ function register_abilities(): void {
 		)
 	);
 	wp_register_ability(
-		'wpigma/list-style-drafts',
+		'pigment/list-style-drafts',
 		array_merge(
 			$common,
 			array(
-				'label'            => __( 'List style drafts', 'wpigma' ),
-				'description'      => __( 'Find saved style drafts for the active theme, with revision identifiers.', 'wpigma' ),
+				'label'            => __( 'List style drafts', 'pigment' ),
+				'description'      => __( 'Find saved style drafts for the active theme, with revision identifiers.', 'pigment' ),
 				'output_schema'    => array(
 					'type'  => 'array',
 					'items' => $draft_output,
@@ -348,12 +348,12 @@ function register_abilities(): void {
 		)
 	);
 	wp_register_ability(
-		'wpigma/create-style-draft',
+		'pigment/create-style-draft',
 		array_merge(
 			$common,
 			array(
-				'label'            => __( 'Create style draft', 'wpigma' ),
-				'description'      => __( 'Create a named draft snapshot of published user styles. Does not change the live website.', 'wpigma' ),
+				'label'            => __( 'Create style draft', 'pigment' ),
+				'description'      => __( 'Create a named draft snapshot of published user styles. Does not change the live website.', 'pigment' ),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -372,12 +372,12 @@ function register_abilities(): void {
 		)
 	);
 	wp_register_ability(
-		'wpigma/update-styles',
+		'pigment/update-styles',
 		array_merge(
 			$common,
 			array(
-				'label'            => __( 'Update draft styles', 'wpigma' ),
-				'description'      => __( 'Apply a batch of targeted set/reset changes to a saved draft. Reset removes an override; never writes published styles. Read the draft revision before editing. Replace preset arrays as a whole.', 'wpigma' ),
+				'label'            => __( 'Update draft styles', 'pigment' ),
+				'description'      => __( 'Apply a batch of targeted set/reset changes to a saved draft. Reset removes an override; never writes published styles. Read the draft revision before editing. Replace preset arrays as a whole.', 'pigment' ),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -434,7 +434,7 @@ function ability_update_canvas( array $input ) {
 		return $snapshot;
 	}
 	if ( $snapshot['revision'] !== $input['expectedRevision'] ) {
-		return new WP_Error( 'wpigma_canvas_conflict', __( 'Reload the canvas before editing.', 'wpigma' ), array( 'status' => 409 ) );
+		return new WP_Error( 'pigment_canvas_conflict', __( 'Reload the canvas before editing.', 'pigment' ), array( 'status' => 409 ) );
 	}
 	$updated = apply_canvas_changes( $snapshot['canvas'], $input['changes'] );
 	if ( is_wp_error( $updated ) ) {
@@ -447,13 +447,13 @@ function ability_update_canvas( array $input ) {
 			// AI-authored markup must pass native post-content sanitisation, even for administrators.
 			// Reject rather than silently rewriting a composition.
 			if ( strlen( $frame['markup'] ) > 262144 || filter_block_content( wp_kses_post( $frame['markup'] ), 'post' ) !== $frame['markup'] ) {
-				return new WP_Error( 'wpigma_composition_invalid', __( 'Composition markup exceeds 256 KB or contains content rejected by WordPress sanitisation.', 'wpigma' ), array( 'status' => 400 ) );
+				return new WP_Error( 'pigment_composition_invalid', __( 'Composition markup exceeds 256 KB or contains content rejected by WordPress sanitisation.', 'pigment' ), array( 'status' => 400 ) );
 			}
 		}
 		if ( 'url' === $frame['source'] && ( ( $previous['source'] ?? '' ) !== $frame['source'] || ( $previous['url'] ?? '' ) !== $frame['url'] || ( $previous['renderer'] ?? '' ) !== $frame['renderer'] ) ) {
 			$url = preview_url( $frame['url'] );
 			if ( is_wp_error( $url ) || 'frontend' !== $frame['renderer'] ) {
-				return new WP_Error( 'wpigma_canvas_url', __( 'URL frames require a public same-site URL and frontend renderer.', 'wpigma' ), array( 'status' => 400 ) );
+				return new WP_Error( 'pigment_canvas_url', __( 'URL frames require a public same-site URL and frontend renderer.', 'pigment' ), array( 'status' => 400 ) );
 			}
 		}
 	}
@@ -568,18 +568,18 @@ function register_canvas_abilities(): void {
 		'required'   => array( 'canvas', 'revision', 'stored' ),
 	);
 	$common   = array(
-		'category'            => 'wpigma-design',
+		'category'            => 'pigment-design',
 		'permission_callback' => __NAMESPACE__ . '\\design_ability_permissions',
 		'output_schema'       => $output,
 		'meta'                => array( 'show_in_rest' => true ),
 	);
 	wp_register_ability(
-		'wpigma/get-canvas',
+		'pigment/get-canvas',
 		array_merge(
 			$common,
 			array(
-				'label'            => __( 'Read design canvas', 'wpigma' ),
-				'description'      => __( 'Read your personal canvas for a saved style draft, including frame IDs, source references, native composition markup, viewport sizes and revision. Does not read unsaved browser state.', 'wpigma' ),
+				'label'            => __( 'Read design canvas', 'pigment' ),
+				'description'      => __( 'Read your personal canvas for a saved style draft, including frame IDs, source references, native composition markup, viewport sizes and revision. Does not read unsaved browser state.', 'pigment' ),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array( 'draftId' => $id ),
@@ -595,12 +595,12 @@ function register_canvas_abilities(): void {
 		)
 	);
 	wp_register_ability(
-		'wpigma/update-canvas',
+		'pigment/update-canvas',
 		array_merge(
 			$common,
 			array(
-				'label'            => __( 'Update design canvas', 'wpigma' ),
-				'description'      => __( 'Read the canvas revision first. Apply an ordered batch of add-frame, update-frame, remove-frame or set-view operations. Frame IDs are stable; update only the provided properties. To create or edit a private composition, use source composition and native WordPress block markup. All frames share the selected saved draft styles. Never writes posts, patterns, templates or published styles.', 'wpigma' ),
+				'label'            => __( 'Update design canvas', 'pigment' ),
+				'description'      => __( 'Read the canvas revision first. Apply an ordered batch of add-frame, update-frame, remove-frame or set-view operations. Frame IDs are stable; update only the provided properties. To create or edit a private composition, use source composition and native WordPress block markup. All frames share the selected saved draft styles. Never writes posts, patterns, templates or published styles.', 'pigment' ),
 				'input_schema'     => array(
 					'type'                 => 'object',
 					'properties'           => array(

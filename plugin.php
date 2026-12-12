@@ -7,18 +7,18 @@
  * Requires PHP: 8.0
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: wpigma
+ * Text Domain: pigment
  *
- * @package wpigma
+ * @package pigment
  */
 
-namespace WPigma;
+namespace Pigment;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPIGMA_FILE', __FILE__ );
+define( 'PIGMENT_FILE', __FILE__ );
 require_once __DIR__ . '/inc/designs.php';
 require_once __DIR__ . '/inc/abilities.php';
 require_once __DIR__ . '/inc/canvas.php';
@@ -29,8 +29,8 @@ require_once __DIR__ . '/inc/admin.php';
 
 add_action( 'init', __NAMESPACE__ . '\\enable_preview', 0 );
 add_action( 'parse_request', __NAMESPACE__ . '\\enable_site_preview', 0 );
-add_action( 'admin_post_wpigma_start_site_preview', __NAMESPACE__ . '\\start_site_preview' );
-add_action( 'admin_post_wpigma_stop_site_preview', __NAMESPACE__ . '\\stop_site_preview' );
+add_action( 'admin_post_pigment_start_site_preview', __NAMESPACE__ . '\\start_site_preview' );
+add_action( 'admin_post_pigment_stop_site_preview', __NAMESPACE__ . '\\stop_site_preview' );
 add_action(
 	'rest_api_init',
 	static function () {

@@ -1,6 +1,6 @@
 # Native property field audit
 
-Basis: WPigma's bootstrap exposes WP_Theme_JSON::VALID_STYLES / VALID_SETTINGS (inc/designs.php). Reviewed the WordPress trunk constants and PRESETS_METADATA and the theme.json v3 living reference. These are allowlists, not typed JSON schema; a null marker is not a boolean. The runtime server schema remains authoritative.
+Basis: Pigment's bootstrap exposes WP_Theme_JSON::VALID_STYLES / VALID_SETTINGS (inc/designs.php). Reviewed the WordPress trunk constants and PRESETS_METADATA and the theme.json v3 living reference. These are allowlists, not typed JSON schema; a null marker is not a boolean. The runtime server schema remains authoritative.
 
 | Property family | Shared editor | Native values |
 |---|---|---|

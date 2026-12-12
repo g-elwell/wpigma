@@ -1,8 +1,8 @@
 import { applyLocalStyleChanges, dirty } from './document';
 
-const design = 'wpigma/design';
-const canvas = 'wpigma/canvas';
-const selection = 'wpigma/selection';
+const design = 'pigment/design';
+const canvas = 'pigment/canvas';
+const selection = 'pigment/selection';
 const targets = [
 	'canvas',
 	'frame',
@@ -149,7 +149,7 @@ export function createEditorAbilityController( registry, session ) {
  * @param {Function} __       Translation function.
  */
 export function registerEditorAbilities( api, registry, __ ) {
-	const category = 'wpigma-editor';
+	const category = 'pigment-editor';
 	const session =
 		Date.now().toString( 36 ) + Math.random().toString( 36 ).slice( 2 );
 	const controller = createEditorAbilityController( registry, session );
@@ -219,10 +219,10 @@ export function registerEditorAbilities( api, registry, __ ) {
 		additionalProperties: false,
 	} );
 	api.registerAbilityCategory( category, {
-		label: __( 'Pigment editor', 'wpigma' ),
+		label: __( 'Pigment editor', 'pigment' ),
 		description: __(
 			'Inspect and edit the current browser draft without publishing.',
-			'wpigma'
+			'pigment'
 		),
 	} );
 	const common = {
@@ -232,22 +232,22 @@ export function registerEditorAbilities( api, registry, __ ) {
 	};
 	api.registerAbility( {
 		...common,
-		name: 'wpigma/get-editor-context',
-		label: __( 'Read editor context', 'wpigma' ),
+		name: 'pigment/get-editor-context',
+		label: __( 'Read editor context', 'pigment' ),
 		description: __(
 			'Read the current browser draft, unsaved native style document, selection and loaded frame summaries. Selection is not the active preview. Use contextVersion as expectedContext for local changes. Does not read or refresh persisted server state.',
-			'wpigma'
+			'pigment'
 		),
 		callback: controller.context,
 		meta: { annotations: { readonly: true } },
 	} );
 	api.registerAbility( {
 		...common,
-		name: 'wpigma/select-editor-target',
-		label: __( 'Select editor target', 'wpigma' ),
+		name: 'pigment/select-editor-target',
+		label: __( 'Select editor target', 'pigment' ),
 		description: __(
 			'Change the current inspector selection to a loaded frame, canvas, tokens, global styles or global settings. Does not change the active preview, pan the canvas or persist data.',
-			'wpigma'
+			'pigment'
 		),
 		input_schema: input(
 			{ type: { type: 'string', enum: targets }, frameId: string },
@@ -257,11 +257,11 @@ export function registerEditorAbilities( api, registry, __ ) {
 	} );
 	api.registerAbility( {
 		...common,
-		name: 'wpigma/edit-local-styles',
-		label: __( 'Edit unsaved draft styles', 'wpigma' ),
+		name: 'pigment/edit-local-styles',
+		label: __( 'Edit unsaved draft styles', 'pigment' ),
 		description: __(
 			'Apply explicit settings or styles object-path set/reset operations to the current browser draft as one undoable edit. Read editor context first. Set uses JSON-encoded values. Replace preset arrays as a whole. Does not save or publish.',
-			'wpigma'
+			'pigment'
 		),
 		input_schema: input(
 			{
@@ -295,11 +295,11 @@ export function registerEditorAbilities( api, registry, __ ) {
 	} );
 	api.registerAbility( {
 		...common,
-		name: 'wpigma/undo-editor-change',
-		label: __( 'Undo local style change', 'wpigma' ),
+		name: 'pigment/undo-editor-change',
+		label: __( 'Undo local style change', 'pigment' ),
 		description: __(
 			'Undo the most recent unsaved style edit using the existing editor undo history. Read the current context first. Does not save or publish.',
-			'wpigma'
+			'pigment'
 		),
 		input_schema: input(),
 		callback: controller.undo,

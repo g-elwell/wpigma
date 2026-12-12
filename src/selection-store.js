@@ -1,7 +1,7 @@
 import { createReduxStore, register } from '@wordpress/data';
 import { canvasSelection, normalizeSelection } from './selection';
 
-export const selectionStore = createReduxStore( 'wpigma/selection', {
+export const selectionStore = createReduxStore( 'pigment/selection', {
 	reducer( state = { draftId: null, selection: canvasSelection }, action ) {
 		if ( action.type !== 'SELECT' ) {
 			return state;

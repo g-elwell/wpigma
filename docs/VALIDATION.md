@@ -12,7 +12,7 @@
 ## Required before a release
 
 1. Install dependencies over the network, generate and commit the npm lockfile, run the canonical `wp-scripts build`, JS/CSS lint and WPCS; resolve all failures. Validate dependency tags and WordPress 7.1/7.2 compatibility.
-2. Run on a clean WordPress block theme. Open Appearance → WPigma; verify no PHP/JS errors, native block registration and canvas rendering.
+2. Run on a clean WordPress block theme. Open Appearance → Pigment; verify no PHP/JS errors, native block registration and canvas rendering.
 3. Change colour, typography, spacing, tokens, global element, block, responsive state and interaction state. Compare native editor and actual front-end screenshots with the same published styles. Check reset removes the override, not just reassigns the default. Verify font assets, custom blocks, block variations and dynamic blocks.
 4. Create two drafts, reload the admin page, switch and duplicate. Confirm the native Global Styles record is unchanged after save/delete/preview. Publish one and verify changes survive plugin deactivation. Check native revisions. Test stale draft and live revision conflicts; verify explicit baseline acknowledgement enables intentional replacement. Conflict checks are optimistic, not atomic against every concurrent external writer.
 5. Open actual front-end previews of homepage and posts with desktop and mobile widths. Test token expiry, anonymous requests, a different user, a changed theme, malicious paths, CDN/page-cache bypass, persistent object caches, and simultaneous preview sessions. Ensure unauthorised responses and published pages never disclose draft styles. Test custom CSS sanitisation under restricted roles.

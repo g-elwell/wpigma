@@ -153,7 +153,7 @@ function JSONField( { title, value, onChange } ) {
 	);
 	const [ error, setError ] = useState( '' );
 	return (
-		<div className="wpigma-json-field">
+		<div className="pigment-json-field">
 			<TextareaControl
 				label={ title }
 				value={ text }
@@ -176,7 +176,7 @@ function JSONField( { title, value, onChange } ) {
 					}
 				} }
 			>
-				{ __( 'Apply JSON', 'wpigma' ) }
+				{ __( 'Apply JSON', 'pigment' ) }
 			</Button>
 		</div>
 	);
@@ -252,9 +252,9 @@ function Field( {
 			);
 		} else {
 			control = (
-				<div className="wpigma-value-field">
+				<div className="pigment-value-field">
 					<ColourField
-						label={ __( 'Colour', 'wpigma' ) }
+						label={ __( 'Colour', 'pigment' ) }
 						value={ value?.color }
 						tokens={ presets.color || [] }
 						onChange={ ( next ) =>
@@ -262,7 +262,7 @@ function Field( {
 						}
 					/>
 					<ValueField
-						label={ __( 'Width', 'wpigma' ) }
+						label={ __( 'Width', 'pigment' ) }
 						definition={ fieldDefinition(
 							'styles',
 							'border',
@@ -275,7 +275,7 @@ function Field( {
 						}
 					/>
 					<ValueField
-						label={ __( 'Style', 'wpigma' ) }
+						label={ __( 'Style', 'pigment' ) }
 						definition={ fieldDefinition(
 							'styles',
 							'border',
@@ -376,8 +376,8 @@ function Field( {
 			[ 'top', 'right', 'bottom', 'left' ].includes( name ) )
 	) {
 		control = (
-			<details className="wpigma-property-complex">
-				<summary>{ __( 'Edit value (JSON)', 'wpigma' ) }</summary>
+			<details className="pigment-property-complex">
+				<summary>{ __( 'Edit value (JSON)', 'pigment' ) }</summary>
 				<JSONField
 					key={ JSON.stringify( value ) }
 					title={ nameLabel }
@@ -429,70 +429,70 @@ function Field( {
 const tokenTypes = [
 	{
 		path: [ 'color', 'palette' ],
-		name: __( 'Colours', 'wpigma' ),
+		name: __( 'Colours', 'pigment' ),
 		field: 'color',
 		initial: '#336699',
 	},
 	{
 		path: [ 'color', 'gradients' ],
-		name: __( 'Gradients', 'wpigma' ),
+		name: __( 'Gradients', 'pigment' ),
 		field: 'gradient',
 		initial: 'linear-gradient(90deg, #000, #fff)',
 	},
 	{
 		path: [ 'typography', 'fontSizes' ],
-		name: __( 'Font sizes', 'wpigma' ),
+		name: __( 'Font sizes', 'pigment' ),
 		field: 'size',
 		initial: '1rem',
 	},
 	{
 		path: [ 'typography', 'fontFamilies' ],
-		name: __( 'Font families', 'wpigma' ),
+		name: __( 'Font families', 'pigment' ),
 		field: 'fontFamily',
 		initial: 'system-ui',
 	},
 	{
 		path: [ 'spacing', 'spacingSizes' ],
-		name: __( 'Spacing', 'wpigma' ),
+		name: __( 'Spacing', 'pigment' ),
 		field: 'size',
 		initial: '1rem',
 	},
 	{
 		path: [ 'shadow', 'presets' ],
-		name: __( 'Shadows', 'wpigma' ),
+		name: __( 'Shadows', 'pigment' ),
 		field: 'shadow',
 		initial: '0 4px 12px #0003',
 	},
 	{
 		path: [ 'color', 'duotone' ],
-		name: __( 'Duotone', 'wpigma' ),
+		name: __( 'Duotone', 'pigment' ),
 		field: 'colors',
 		initial: [ '#222222', '#ffffff' ],
 	},
 	{
 		path: [ 'border', 'radiusSizes' ],
-		name: __( 'Border radii', 'wpigma' ),
+		name: __( 'Border radii', 'pigment' ),
 		field: 'size',
 		initial: '8px',
 		definition: { kind: 'radius', css: 'border-radius' },
 	},
 	{
 		path: [ 'dimensions', 'dimensionSizes' ],
-		name: __( 'Dimensions', 'wpigma' ),
+		name: __( 'Dimensions', 'pigment' ),
 		field: 'size',
 		initial: '100px',
 		definition: { kind: 'dimension', css: 'width' },
 	},
 	{
 		path: [ 'dimensions', 'aspectRatios' ],
-		name: __( 'Aspect ratios', 'wpigma' ),
+		name: __( 'Aspect ratios', 'pigment' ),
 		field: 'ratio',
 		initial: '16/9',
 		definition: { kind: 'preset', css: 'aspect-ratio' },
 	},
 	{
 		path: [ 'typography', 'textShadowPresets' ],
-		name: __( 'Text shadows', 'wpigma' ),
+		name: __( 'Text shadows', 'pigment' ),
 		field: 'textShadow',
 		initial: '1px 1px 2px #0003',
 		definition: { kind: 'preset', css: 'text-shadow' },
@@ -500,10 +500,10 @@ const tokenTypes = [
 ];
 const originLabel = ( origin ) =>
 	( {
-		default: __( 'WordPress default', 'wpigma' ),
-		blocks: __( 'Block defaults', 'wpigma' ),
-		theme: __( 'Theme (resolved)', 'wpigma' ),
-		custom: __( 'Design override', 'wpigma' ),
+		default: __( 'WordPress default', 'pigment' ),
+		blocks: __( 'Block defaults', 'pigment' ),
+		theme: __( 'Theme (resolved)', 'pigment' ),
+		custom: __( 'Design override', 'pigment' ),
 	} )[ origin ];
 const displayToken = ( value ) =>
 	Array.isArray( value ) ? value.join( ' / ' ) : String( value ?? '' );
@@ -529,18 +529,21 @@ function TokenPreview( { type, item } ) {
 		content = <span style={ { fontSize: size, lineHeight: 1.1 } }>Aa</span>;
 	} else if ( type.field === 'size' ) {
 		content = (
-			<span className="wpigma-spacing-sample" style={ { width: size } } />
+			<span
+				className="pigment-spacing-sample"
+				style={ { width: size } }
+			/>
 		);
 	} else if ( type.field === 'shadow' ) {
 		content = (
 			<span
-				className="wpigma-shadow-sample"
+				className="pigment-shadow-sample"
 				style={ { boxShadow: value } }
 			/>
 		);
 	} else if ( type.field === 'colors' ) {
 		content = (
-			<span className="wpigma-duotone-sample">
+			<span className="pigment-duotone-sample">
 				{ ( Array.isArray( value ) ? value : [] ).map(
 					( color, index ) => (
 						<span
@@ -555,7 +558,7 @@ function TokenPreview( { type, item } ) {
 	return (
 		<span
 			aria-hidden="true"
-			className={ 'wpigma-token-preview is-' + type.path.join( '-' ) }
+			className={ 'pigment-token-preview is-' + type.path.join( '-' ) }
 			style={ style }
 		>
 			{ content }
@@ -597,18 +600,18 @@ function Tokens( { type, document, base, onChange, panel } ) {
 		save( updatePreset( list, item.slug, { ...item, ...changes } ) );
 	return (
 		<PanelBody title={ type.name } { ...panel }>
-			<div className="wpigma-token-section-meta">
+			<div className="pigment-token-section-meta">
 				<span>
-					{ rows.length } { __( 'tokens', 'wpigma' ) }
+					{ rows.length } { __( 'tokens', 'pigment' ) }
 				</span>
-				<span>{ __( 'Select to edit', 'wpigma' ) }</span>
+				<span>{ __( 'Select to edit', 'pigment' ) }</span>
 			</div>
-			<div className="wpigma-palette-grid wpigma-token-grid">
+			<div className="pigment-palette-grid pigment-token-grid">
 				{ rows.map( ( entry ) => (
 					<Button
 						key={ entry.item.slug }
 						className={
-							'wpigma-palette-tile ' +
+							'pigment-palette-tile ' +
 							( selected === entry.item.slug
 								? 'is-selected'
 								: '' )
@@ -630,7 +633,7 @@ function Tokens( { type, document, base, onChange, panel } ) {
 						>
 							{ displayToken( entry.item[ type.field ] ) }
 						</small>
-						<small className="wpigma-token-origin">
+						<small className="pigment-token-origin">
 							{ originLabel( entry.origin ) }
 						</small>
 					</Button>
@@ -640,31 +643,31 @@ function Tokens( { type, document, base, onChange, panel } ) {
 				<TokenEditor
 					{ ...( narrow
 						? {
-								title: __( 'Edit token', 'wpigma' ),
+								title: __( 'Edit token', 'pigment' ),
 								onRequestClose: close,
-								className: 'wpigma-token-sheet',
+								className: 'pigment-token-sheet',
 							}
 						: {
 								anchor,
 								placement: 'left-start',
 								onClose: close,
-								className: 'wpigma-token-popover',
+								className: 'pigment-token-popover',
 							} ) }
 				>
-					<div className="wpigma-token wpigma-token-detail">
-						<div className="wpigma-token-title">
+					<div className="pigment-token pigment-token-detail">
+						<div className="pigment-token-title">
 							<strong>{ item.name || item.slug }</strong>
 							<code>{ item.slug }</code>
 							<Button
-								className="wpigma-token-close"
-								label={ __( 'Close token editor', 'wpigma' ) }
+								className="pigment-token-close"
+								label={ __( 'Close token editor', 'pigment' ) }
 								onClick={ close }
 							>
 								×
 							</Button>
 						</div>
 						<TextControl
-							label={ __( 'Name', 'wpigma' ) }
+							label={ __( 'Name', 'pigment' ) }
 							value={ item.name || '' }
 							onChange={ ( name ) => change( { name } ) }
 						/>
@@ -676,7 +679,7 @@ function Tokens( { type, document, base, onChange, panel } ) {
 								<ColourField
 									key={ index }
 									label={
-										__( 'Colour', 'wpigma' ) +
+										__( 'Colour', 'pigment' ) +
 										' ' +
 										( index + 1 )
 									}
@@ -697,7 +700,7 @@ function Tokens( { type, document, base, onChange, panel } ) {
 							) ) }
 						{ type.field === 'color' && (
 							<ColourField
-								label={ __( 'Value', 'wpigma' ) }
+								label={ __( 'Value', 'pigment' ) }
 								value={ item.color }
 								allowTokens={ false }
 								inline
@@ -706,7 +709,7 @@ function Tokens( { type, document, base, onChange, panel } ) {
 						) }
 						{ ! [ 'color', 'colors' ].includes( type.field ) && (
 							<ValueField
-								label={ __( 'Value', 'wpigma' ) }
+								label={ __( 'Value', 'pigment' ) }
 								value={ item[ type.field ] }
 								definition={
 									type.definition || {
@@ -731,14 +734,16 @@ function Tokens( { type, document, base, onChange, panel } ) {
 								}
 							/>
 						) }
-						<div className="wpigma-token-layers">
-							<strong>{ __( 'Source layers', 'wpigma' ) }</strong>
+						<div className="pigment-token-layers">
+							<strong>
+								{ __( 'Source layers', 'pigment' ) }
+							</strong>
 							{ [ ...row.layers ].reverse().map( ( layer ) => (
 								<div key={ layer.origin }>
 									<span>
 										{ originLabel( layer.origin ) }
 										{ layer.origin === row.origin
-											? ' · ' + __( 'Current', 'wpigma' )
+											? ' · ' + __( 'Current', 'pigment' )
 											: '' }
 									</span>
 									<code>
@@ -761,16 +766,19 @@ function Tokens( { type, document, base, onChange, panel } ) {
 								} }
 							>
 								{ inherited
-									? __( 'Reset to inherited value', 'wpigma' )
-									: __( 'Remove token', 'wpigma' ) }
+									? __(
+											'Reset to inherited value',
+											'pigment'
+										)
+									: __( 'Remove token', 'pigment' ) }
 							</Button>
 						) }
 					</div>
 				</TokenEditor>
 			) }
-			<div className="wpigma-token-create">
+			<div className="pigment-token-create">
 				<TextControl
-					label={ __( 'New preset slug', 'wpigma' ) }
+					label={ __( 'New preset slug', 'pigment' ) }
 					value={ slug }
 					onChange={ setSlug }
 				/>
@@ -785,7 +793,7 @@ function Tokens( { type, document, base, onChange, panel } ) {
 								)
 							) {
 								throw new Error(
-									__( 'This slug already exists.', 'wpigma' )
+									__( 'This slug already exists.', 'pigment' )
 								);
 							}
 							save(
@@ -804,7 +812,7 @@ function Tokens( { type, document, base, onChange, panel } ) {
 					} }
 				>
 					<ChromeIcon name="plus" />
-					{ __( 'Add token', 'wpigma' ) }
+					{ __( 'Add token', 'pigment' ) }
 				</Button>
 			</div>
 			{ error && (
@@ -905,7 +913,7 @@ export default function Inspector( {
 						/>
 					) ) }
 				<PanelBody
-					title={ __( 'Custom variables', 'wpigma' ) }
+					title={ __( 'Custom variables', 'pigment' ) }
 					{ ...panel( 'custom' ) }
 				>
 					<Field
@@ -952,17 +960,17 @@ export default function Inspector( {
 	);
 	return (
 		<>
-			<div className="wpigma-property-search">
+			<div className="pigment-property-search">
 				<SearchControl
-					label={ __( 'Search properties', 'wpigma' ) }
+					label={ __( 'Search properties', 'pigment' ) }
 					value={ search }
 					onChange={ setSearch }
 					__nextHasNoMarginBottom
 				/>
 			</div>
 			{ query && ! groups.length && ! leaves.length && (
-				<p className="wpigma-muted wpigma-property-search">
-					{ __( 'No matching properties.', 'wpigma' ) }
+				<p className="pigment-muted pigment-property-search">
+					{ __( 'No matching properties.', 'pigment' ) }
 				</p>
 			) }
 			{ groups.map( ( [ group, fields ] ) => (
@@ -994,7 +1002,7 @@ export default function Inspector( {
 			) ) }
 			{ leaves.length > 0 && (
 				<PanelBody
-					title={ __( 'Additional properties', 'wpigma' ) }
+					title={ __( 'Additional properties', 'pigment' ) }
 					{ ...panel( 'additional', !! query ) }
 				>
 					{ leaves
@@ -1023,12 +1031,12 @@ export default function Inspector( {
 				</PanelBody>
 			) }
 			<PanelBody
-				title={ __( 'Advanced target JSON', 'wpigma' ) }
+				title={ __( 'Advanced target JSON', 'pigment' ) }
 				{ ...panel( 'advanced' ) }
 			>
 				<JSONField
 					key={ JSON.stringify( readPath( document, prefix ) ) }
-					title={ __( 'Overrides only', 'wpigma' ) }
+					title={ __( 'Overrides only', 'pigment' ) }
 					value={ readPath( document, prefix ) || {} }
 					onChange={ ( next ) => {
 						if ( ! isObject( next ) ) {

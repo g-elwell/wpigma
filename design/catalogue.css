@@ -1,4 +1,4 @@
-.wpigma-catalogue-demo { padding: 16px; }
-.wpigma-catalogue-panel { box-sizing: border-box; min-width: 0; background: var(--wpigma-surface); border: 1px solid var(--wpigma-border); padding: var(--wpigma-space-3); }
-.wpigma-catalogue-value-label { margin-top: 16px; font-size: var(--wpigma-text-small); color: var(--wpigma-muted); }
-.wpigma-catalogue-value { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; color: var(--wpigma-muted); }
+.pigment-catalogue-demo { padding: 16px; }
+.pigment-catalogue-panel { box-sizing: border-box; min-width: 0; background: var(--pigment-surface); border: 1px solid var(--pigment-border); padding: var(--pigment-space-3); }
+.pigment-catalogue-value-label { margin-top: 16px; font-size: var(--pigment-text-small); color: var(--pigment-muted); }
+.pigment-catalogue-value { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; color: var(--pigment-muted); }

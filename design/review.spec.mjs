@@ -8,10 +8,10 @@ for ( const item of manifest ) {
 		const errors = [];
 		page.on( 'pageerror', ( error ) => errors.push( error.message ) );
 		await page.goto( '/iframe.html?id=' + item.id + '&viewMode=story' );
-		await expect( page.locator( '#storybook-root .wpigma-ui-scope' ) ).toBeVisible();
+		await expect( page.locator( '#storybook-root .pigment-ui-scope' ) ).toBeVisible();
 		// Storybook always mounts its error UI. Only a visible error is a failure.
 		await expect( page.locator( '#error-message:visible, .sb-errordisplay:visible' ) ).toHaveCount( 0 );
-		await expect( page.locator( '#storybook-root .wpigma-ui-scope' ) ).not.toBeEmpty();
+		await expect( page.locator( '#storybook-root .pigment-ui-scope' ) ).not.toBeEmpty();
 		await page.evaluate( () => document.fonts.ready );
 		expect( errors ).toEqual( [] );
 		await page.screenshot( { path: info.outputPath( item.id + '.png' ), animations: 'disabled', fullPage: true } );
@@ -25,10 +25,10 @@ test( 'navigation and real token inspector', { tag: '@merge' }, async ( { page }
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
 	await page.getByRole( 'button', { name: 'Global', exact: true } ).click();
-	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
+	await expect( page.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
 	await page.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
-	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
-	await page.locator( '.wpigma-inspector' ).getByRole( 'button', { name: 'Colours', exact: true } ).click();
+	await expect( page.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Tokens', exact: true } ) ).toBeVisible();
+	await page.locator( '.pigment-inspector' ).getByRole( 'button', { name: 'Colours', exact: true } ).click();
 	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
 	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
 } );
@@ -45,7 +45,7 @@ test( 'desktop review keeps a desktop viewport on mobile', async ( { page } ) =>
 	await page.goto( '/review/view.html?id=patterns-workspace--desktop' );
 	const frame = page.locator( '#stage iframe' );
 	await expect( frame ).toBeVisible();
-	await expect( page.frameLocator( '#stage iframe' ).locator( '.wpigma-ui-scope' ) ).toBeVisible();
+	await expect( page.frameLocator( '#stage iframe' ).locator( '.pigment-ui-scope' ) ).toBeVisible();
 	expect( await frame.evaluate( ( element ) => element.contentWindow.innerWidth ) ).toBe( 1440 );
 	await page.getByRole( 'button', { name: '100%' } ).click();
 	await expect( page.getByRole( 'button', { name: '100%' } ) ).toHaveAttribute( 'aria-pressed', 'true' );
@@ -62,7 +62,7 @@ test( 'every indexed story is covered by the review manifest', { tag: '@merge' }
 test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 620 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
-	const frame = page.locator( '.wpigma-preview-card' ).first();
+	const frame = page.locator( '.pigment-preview-card' ).first();
 	const renderer = frame.getByRole( 'group', { name: 'Preview renderer' } );
 	const editor = renderer.getByRole( 'button', { name: 'Editor', exact: true } );
 	const frontend = renderer.getByRole( 'button', { name: 'Front end', exact: true } );
@@ -77,40 +77,40 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await page.keyboard.press( 'Enter' );
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'true' );
 	await page.getByRole( 'button', { name: 'Zoom out' } ).click();
-	await expect( page.locator( '.wpigma-zoom' ) ).toContainText( '90%' );
+	await expect( page.locator( '.pigment-zoom' ) ).toContainText( '90%' );
 	await page.getByRole( 'button', { name: 'Focus', exact: true } ).click();
-	await expect( page.locator( '.wpigma-preview-card' ) ).toHaveCount( 1 );
+	await expect( page.locator( '.pigment-preview-card' ) ).toHaveCount( 1 );
 } );
 
 
 test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
-	const left = page.locator( '.wpigma-left' );
-	const right = page.locator( '.wpigma-inspector' );
+	const left = page.locator( '.pigment-left' );
+	const right = page.locator( '.pigment-inspector' );
 	await expect( left ).toBeVisible();
 	await expect( right ).toBeVisible();
-	await expect( page.locator( '.wpigma-brand strong' ) ).toHaveText( 'Pigment' );
-	await expect( page.locator( 'svg.wpigma-mark' ) ).toBeVisible();
-	const measures = await page.locator( '.wpigma-layout' ).evaluate( ( el ) => {
-		const l = el.querySelector( '.wpigma-left' );
-		const r = el.querySelector( '.wpigma-inspector' );
-		const canvas = el.querySelector( '.wpigma-canvas' );
-		return { canvas: getComputedStyle( canvas ).backgroundColor, radius: getComputedStyle( l ).borderRadius, gutter: canvas.getBoundingClientRect().left - l.getBoundingClientRect().right, content: getComputedStyle( el.querySelector( '.wpigma-story-page' ) ).backgroundColor, control: getComputedStyle( l ).getPropertyValue( '--wpigma-control-height' ).trim(), right: r.getBoundingClientRect().width };
+	await expect( page.locator( '.pigment-brand strong' ) ).toHaveText( 'Pigment' );
+	await expect( page.locator( 'svg.pigment-mark' ) ).toBeVisible();
+	const measures = await page.locator( '.pigment-layout' ).evaluate( ( el ) => {
+		const l = el.querySelector( '.pigment-left' );
+		const r = el.querySelector( '.pigment-inspector' );
+		const canvas = el.querySelector( '.pigment-canvas' );
+		return { canvas: getComputedStyle( canvas ).backgroundColor, radius: getComputedStyle( l ).borderRadius, gutter: canvas.getBoundingClientRect().left - l.getBoundingClientRect().right, content: getComputedStyle( el.querySelector( '.pigment-story-page' ) ).backgroundColor, control: getComputedStyle( l ).getPropertyValue( '--pigment-control-height' ).trim(), right: r.getBoundingClientRect().width };
 	} );
 	expect( measures.canvas ).toBe( 'rgb(240, 241, 244)' );
 	expect( measures.radius ).toBe( '0px' );
 	expect( measures.gutter ).toBeCloseTo( 0, 0 );
 	expect( measures.content ).toBe( 'rgb(250, 248, 241)' );
 	expect( measures.control ).toBe( '32px' );
-	const header = page.locator( '.wpigma-header' );
+	const header = page.locator( '.pigment-header' );
 	await expect( header.getByRole( 'group', { name: 'Sidebars' } ) ).toHaveCount( 0 );
 	const more = header.getByRole( 'button', { name: 'More actions' } );
 	await more.click();
 	const toggles = page.getByRole( 'group', { name: 'Sidebars' } );
 	const layers = toggles.getByRole( 'button', { name: 'Layers', exact: true } );
 	const inspector = toggles.getByRole( 'button', { name: 'Inspector', exact: true } );
-	await expect( page.locator( '.wpigma-shell-tools' ) ).toHaveCount( 0 );
+	await expect( page.locator( '.pigment-shell-tools' ) ).toHaveCount( 0 );
 	await expect( layers ).toHaveAttribute( 'aria-pressed', 'true' );
 	await layers.click();
 	await expect( layers ).toHaveAttribute( 'aria-pressed', 'false' );
@@ -127,7 +127,7 @@ test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } 
 	await expect( right ).toBeVisible();
 	await page.keyboard.press( 'Escape' );
 	await page.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
-	await page.locator( '.wpigma-inspector' ).getByRole( 'button', { name: 'Colours', exact: true } ).click();
+	await page.locator( '.pigment-inspector' ).getByRole( 'button', { name: 'Colours', exact: true } ).click();
 	await page.getByRole( 'button', { name: /Ink/ } ).first().click();
 	await expect( page.getByText( 'Source layers' ) ).toBeVisible();
 } );
@@ -136,7 +136,7 @@ test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } 
 test( 'midnight navigation has independent colours and meaningful state indicators', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
-	const nav = page.locator( '.wpigma-left' );
+	const nav = page.locator( '.pigment-left' );
 	const selected = nav.getByRole( 'button', { name: 'Global', exact: true } );
 	const tokens = nav.getByRole( 'button', { name: 'Tokens', exact: true } );
 	await expect( nav ).toHaveCSS( 'background-color', 'rgb(13, 16, 38)' );
@@ -159,9 +159,9 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	await expect( add.locator( 'svg' ) ).toBeVisible();
 	const marker = nav.getByRole( 'img', { name: 'Active preview' } );
 	await expect( marker ).toHaveCount( 0 );
-	await expect( page.locator( '.wpigma-header' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
-	await expect( page.locator( '.wpigma-inspector' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
-	const stage = page.locator( '.wpigma-stage' );
+	await expect( page.locator( '.pigment-header' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
+	await expect( page.locator( '.pigment-inspector' ) ).toHaveCSS( 'background-color', 'rgb(255, 255, 255)' );
+	const stage = page.locator( '.pigment-stage' );
 	await expect( stage ).toHaveCSS( 'background-image', /^url\(".*\/canvas-pattern(?:-[^/]+)?\.svg"\)$/ );
 	await expect( stage ).toHaveCSS( 'background-repeat', 'repeat' );
 	await expect( stage ).toHaveCSS( 'background-size', '240px 192px' );
@@ -181,28 +181,28 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 			outline: svg.querySelectorAll( 'use[fill="none"][stroke]' ).length,
 		};
 	} );
-	const brandMark = await page.locator( 'svg.wpigma-mark path' ).getAttribute( 'd' );
+	const brandMark = await page.locator( 'svg.pigment-mark path' ).getAttribute( 'd' );
 	expect( pattern ).toEqual( { width: 240, height: 192, mark: brandMark, solid: 15, outline: 15 } );
-	await expect( page.locator( '.wpigma-story-page' ).first() ).toHaveCSS( 'background-color', 'rgb(250, 248, 241)' );
+	await expect( page.locator( '.pigment-story-page' ).first() ).toHaveCSS( 'background-color', 'rgb(250, 248, 241)' );
 	await nav.getByRole( 'button', { name: 'Home · mobile', exact: true } ).click();
-	await expect( nav.locator( '.wpigma-frame-layer' ).last().locator( '.wpigma-layer-row' ) ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
+	await expect( nav.locator( '.pigment-frame-layer' ).last().locator( '.pigment-layer-row' ) ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
 	await tokens.click();
 	await expect( tokens ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
-	await expect( nav.locator( '.wpigma-layer-row.is-active, .wpigma-layer-row.contains-selection' ) ).toHaveCount( 0 );
+	await expect( nav.locator( '.pigment-layer-row.is-active, .pigment-layer-row.contains-selection' ) ).toHaveCount( 0 );
 } );
 
 test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
-	await expect( page.locator( '.wpigma-sidebar-toggles' ) ).toBeHidden();
-	await page.locator( '.wpigma-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
+	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
 	const row = page.getByRole( 'button', { name: 'Global', exact: true } );
 	await expect( row ).toBeVisible();
 	expect( ( await row.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
 	await row.click();
-	const inspector = page.locator( '.wpigma-inspector' );
+	const inspector = page.locator( '.pigment-inspector' );
 	await expect( inspector.getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
-	const canvas = page.locator( '.wpigma-canvas' );
+	const canvas = page.locator( '.pigment-canvas' );
 	await expect( canvas ).toBeVisible();
 	const initial = await inspector.boundingBox();
 	await inspector.getByRole( 'button', { name: 'Resize panel' } ).click();
@@ -210,7 +210,7 @@ test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge'
 	await inspector.getByRole( 'button', { name: 'Done', exact: true } ).click();
 	await expect( inspector ).toBeHidden();
 	await expect( canvas ).toBeVisible();
-	await expect( page.locator( '.wpigma-mobile-tabs' ).getByRole( 'button', { name: 'Canvas', exact: true } ) ).toBeFocused();
+	await expect( page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Canvas', exact: true } ) ).toBeFocused();
 } );
 
 test( 'native dialog retains focus and can be dismissed', { tag: '@merge' }, async ( { page } ) => {
@@ -227,38 +227,38 @@ test( 'native dialog retains focus and can be dismissed', { tag: '@merge' }, asy
 test( 'shared layer disclosure preserves selection and nested block opens inspector', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
-	const nav = page.locator( '.wpigma-left' );
-	const frame = nav.locator( '.wpigma-frame-layer' ).first();
+	const nav = page.locator( '.pigment-left' );
+	const frame = nav.locator( '.pigment-frame-layer' ).first();
 	await expect( frame.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ) ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( frame.getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
 	await expect( nav.getByRole( 'button', { name: 'Global', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
 	await frame.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ).click();
 	await expect( frame.getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
-	await frame.locator( '.wpigma-layer-tree li' ).filter( { has: page.getByRole( 'button', { name: 'Hero', exact: true } ) } ).getByRole( 'button', { name: 'Expand block: Hero' } ).click();
+	await frame.locator( '.pigment-layer-tree li' ).filter( { has: page.getByRole( 'button', { name: 'Hero', exact: true } ) } ).getByRole( 'button', { name: 'Expand block: Hero' } ).click();
 	const heading = frame.getByRole( 'button', { name: 'Heading', exact: true } );
 	await heading.click();
 	await expect( heading ).toHaveAttribute( 'aria-pressed', 'true' );
-	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Heading', exact: true } ) ).toBeVisible();
+	await expect( page.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Heading', exact: true } ) ).toBeVisible();
 } );
 test( 'frame selection and disclosure are independent and accessible', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
-	const nav = page.locator( '.wpigma-left' );
-	const frame = nav.locator( '.wpigma-frame-layer' ).first();
-	const row = frame.locator( '.wpigma-layer-row' ).first();
+	const nav = page.locator( '.pigment-left' );
+	const frame = nav.locator( '.pigment-frame-layer' ).first();
+	const row = frame.locator( '.pigment-layer-row' ).first();
 	const select = frame.getByRole( 'button', { name: 'Home · desktop', exact: true } );
 	const disclosure = frame.getByRole( 'button', { name: /^(Expand|Collapse) frame: Home · desktop$/ } );
-	const childList = frame.locator( 'ul.wpigma-layer-tree' ).first();
+	const childList = frame.locator( 'ul.pigment-layer-tree' ).first();
 	await expect( disclosure ).toHaveAttribute( 'aria-controls', await childList.getAttribute( 'id' ) );
 	await expect( childList ).toBeHidden();
-	await expect( nav.locator( '.wpigma-frame-list > li' ) ).toHaveCount( 2 );
+	await expect( nav.locator( '.pigment-frame-list > li' ) ).toHaveCount( 2 );
 	await select.click();
 	await expect( select ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( row ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
 	await expect( disclosure ).toHaveAttribute( 'aria-expanded', 'false' );
-	await expect( page.locator( '.wpigma-preview-card' ).first() ).toHaveClass( /is-selected/ );
+	await expect( page.locator( '.pigment-preview-card' ).first() ).toHaveClass( /is-selected/ );
 	await nav.getByRole( 'button', { name: 'Global', exact: true } ).click();
-	await page.locator( '.wpigma-preview-card' ).first().locator( '.wpigma-frame-name' ).click();
+	await page.locator( '.pigment-preview-card' ).first().locator( '.pigment-frame-name' ).click();
 	await expect( select ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( row ).toHaveCSS( 'background-color', 'rgb(52, 58, 83)' );
 	await expect( disclosure ).toHaveAttribute( 'aria-expanded', 'false' );
@@ -269,7 +269,7 @@ test( 'frame selection and disclosure are independent and accessible', { tag: '@
 	await expect( select ).toHaveAttribute( 'aria-pressed', 'true' );
 	await page.keyboard.press( 'Space' );
 	await expect( childList ).toBeHidden();
-	await page.locator( '.wpigma-story-page h2' ).first().click();
+	await page.locator( '.pigment-story-page h2' ).first().click();
 	await expect( disclosure ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( select ).toHaveAttribute( 'aria-pressed', 'false' );
 	await expect( select ).toHaveAccessibleDescription( 'Contains the selected element' );
@@ -277,7 +277,7 @@ test( 'frame selection and disclosure are independent and accessible', { tag: '@
 	await disclosure.click();
 	await frame.getByRole( 'button', { name: 'Expand block: Hero' } ).click();
 	await expect( frame.getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
-	const leaf = nav.locator( '.wpigma-frame-layer' ).last();
+	const leaf = nav.locator( '.pigment-frame-layer' ).last();
 	await expect( leaf.locator( '[aria-expanded]' ) ).toHaveCount( 0 );
 	await expect( leaf.getByRole( 'button', { name: 'Home · mobile', exact: true } ) ).toBeVisible();
 	await expect( nav.getByRole( 'img', { name: 'Active preview' } ) ).toHaveCount( 0 );
@@ -286,8 +286,8 @@ test( 'frame selection and disclosure are independent and accessible', { tag: '@
 test( 'global tabs and inspector disclosures retain session state', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
-	const inspector = page.locator( '.wpigma-inspector' );
-	const nav = page.locator( '.wpigma-design-system' );
+	const inspector = page.locator( '.pigment-inspector' );
+	const nav = page.locator( '.pigment-design-system' );
 	const styles = inspector.getByRole( 'button', { name: 'Styles', exact: true } );
 	const settings = inspector.getByRole( 'button', { name: 'Settings', exact: true } );
 	const typography = inspector.getByRole( 'button', { name: 'Typography', exact: true } );
@@ -304,8 +304,8 @@ test( 'global tabs and inspector disclosures retain session state', async ( { pa
 	await expect( inspector.getByRole( 'button', { name: 'Colours', exact: true } ) ).toHaveAttribute( 'aria-expanded', 'false' );
 	await nav.getByRole( 'button', { name: 'Global', exact: true } ).click();
 	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
-	await page.locator( '.wpigma-story-page h2' ).first().click();
-	await expect( page.locator( '.wpigma-left' ).getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
+	await page.locator( '.pigment-story-page h2' ).first().click();
+	await expect( page.locator( '.pigment-left' ).getByRole( 'button', { name: 'Heading', exact: true } ) ).toHaveCount( 0 );
 	await expect( page.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ) ).toHaveAttribute( 'aria-expanded', 'false' );
 	await expect( styles ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( typography ).toHaveAttribute( 'aria-expanded', 'true' );
@@ -316,19 +316,19 @@ test( 'global tabs and inspector disclosures retain session state', async ( { pa
 test( 'property source distinguishes unset, inherited and override and can reset', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
-	const inspector = page.locator( '.wpigma-inspector' );
+	const inspector = page.locator( '.pigment-inspector' );
 	await inspector.getByRole( 'button', { name: 'Typography', exact: true } ).click();
-	const size = inspector.locator( '.wpigma-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
-	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Inherited' );
+	const size = inspector.locator( '.pigment-field' ).filter( { has: page.getByText( 'Font Size', { exact: true } ) } ).first();
+	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
 	await size.getByRole( 'spinbutton' ).fill( '24' );
 	await size.getByRole( 'button', { name: 'Apply value' } ).click();
-	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Override' );
+	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Override' );
 	await size.getByRole( 'button', { name: 'Reset: Font Size' } ).click();
-	await expect( size.locator( '.wpigma-property-source' ) ).toHaveText( 'Inherited' );
+	await expect( size.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
 	await size.getByRole( 'button', { name: 'Custom value…' } ).click();
 	await expect( size.getByRole( 'spinbutton' ) ).toHaveValue( '16' );
-	await expect( inspector.locator( '.wpigma-property-source.is-unset' ).first() ).toBeVisible();
+	await expect( inspector.locator( '.pigment-property-source.is-unset' ).first() ).toBeVisible();
 } );
 
 test( 'Pigment button colours remain legible at rest, hover and keyboard focus', async ( { page } ) => {
@@ -365,7 +365,7 @@ test( 'colour field preserves references and separates custom edits from token d
 	await trigger.click();
 	const chooser = page.getByRole( 'dialog', { name: 'Text colour' } );
 	await chooser.getByRole( 'searchbox', { name: 'Search colour tokens' } ).fill( 'moss' );
-	await expect( chooser.locator( '.wpigma-colour-option' ) ).toHaveCount( 2 );
+	await expect( chooser.locator( '.pigment-colour-option' ) ).toHaveCount( 2 );
 	await chooser.getByRole( 'button', { name: /Moss alternative/ } ).click();
 	await expect( page.getByTestId( 'text-value' ) ).toHaveText( 'var:preset|color|moss-alt' );
 	await expect( trigger ).toContainText( 'Moss alternative' );
@@ -378,7 +378,7 @@ test( 'colour field preserves references and separates custom edits from token d
 	await expect( page.getByTestId( 'text-value' ) ).toHaveText( '#aabbcc80' );
 	await expect( trigger ).toContainText( 'Custom colour' );
 	await expect( page.getByRole( 'button', { name: 'Missing colour' } ) ).toContainText( 'Missing token' );
-	const literal = page.locator( '.wpigma-colour-inline' );
+	const literal = page.locator( '.pigment-colour-inline' );
 	await expect( literal.getByRole( 'button', { name: 'Tokens', exact: true } ) ).toHaveCount( 0 );
 	await literal.getByRole( 'textbox', { name: 'CSS colour', exact: true } ).fill( 'var(--wp--preset--color--ink)' );
 	await expect( literal.getByRole( 'button', { name: 'Apply colour' } ) ).toBeDisabled();
@@ -398,17 +398,17 @@ test( 'mobile colour field uses a dialog and selects a token', async ( { page } 
 test( 'global styles inspector uses the shared colour picker and native reset', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
-	const inspector = page.locator( '.wpigma-inspector' );
+	const inspector = page.locator( '.pigment-inspector' );
 	await inspector.getByRole( 'button', { name: 'Color', exact: true } ).click();
-	const field = inspector.locator( '.wpigma-field' ).filter( { has: page.getByRole( 'button', { name: 'Text', exact: true } ) } );
+	const field = inspector.locator( '.pigment-field' ).filter( { has: page.getByRole( 'button', { name: 'Text', exact: true } ) } );
 	await field.getByRole( 'button', { name: 'Text', exact: true } ).click();
 	const dialog = page.getByRole( 'dialog', { name: 'Text' } );
 	await dialog.getByRole( 'button', { name: 'Tokens', exact: true } ).click();
 	await dialog.getByRole( 'button', { name: /Moss/ } ).click();
-	await expect( field.locator( '.wpigma-property-source' ) ).toHaveText( 'Override' );
+	await expect( field.locator( '.pigment-property-source' ) ).toHaveText( 'Override' );
 	await expect( field.getByRole( 'button', { name: 'Text', exact: true } ) ).toContainText( 'Moss' );
 	await field.getByRole( 'button', { name: 'Reset: Text', exact: true } ).click();
-	await expect( field.locator( '.wpigma-property-source' ) ).toHaveText( 'Inherited' );
+	await expect( field.locator( '.pigment-property-source' ) ).toHaveText( 'Inherited' );
 } );
 
 test( 'shared fields select native presets and edit corners and dimensions deliberately', async ( { page } ) => {
@@ -523,7 +523,7 @@ test( 'native spacing and radius controls stage changes before application', asy
 test( 'property search opens matching groups without writing values', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
-	const inspector = page.locator( '.wpigma-inspector' );
+	const inspector = page.locator( '.pigment-inspector' );
 	const search = inspector.getByRole( 'searchbox', { name: 'Search properties' } );
 	await search.fill( 'radius' );
 	await expect( inspector.getByText( 'Radius', { exact: true } ).first() ).toBeVisible();
@@ -575,16 +575,16 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 test( 'design switcher separates selected and live designs and confirms promotion', { tag: '@merge' }, async ( { page }, testInfo ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
-	const switcher = page.locator( '.wpigma-design-switcher-toggle' );
-	const breadcrumb = page.locator( '.wpigma-design-breadcrumb' );
+	const switcher = page.locator( '.pigment-design-switcher-toggle' );
+	const breadcrumb = page.locator( '.pigment-design-breadcrumb' );
 	const more = page.getByRole( 'button', { name: 'More actions' } );
 	await expect( switcher ).toHaveText( 'Editorial refresh' );
 	await expect( breadcrumb ).toContainText( 'Draft' );
-	await expect( breadcrumb.locator( '.wpigma-design-theme' ) ).toHaveText( 'Twenty Twenty-Five' );
-	await breadcrumb.locator( '.wpigma-design-theme' ).click();
+	await expect( breadcrumb.locator( '.pigment-design-theme' ) ).toHaveText( 'Twenty Twenty-Five' );
+	await breadcrumb.locator( '.pigment-design-theme' ).click();
 	await expect( switcher ).toHaveAttribute( 'aria-expanded', 'false' );
 	await switcher.click();
-	const menu = page.locator( '.wpigma-design-menu' );
+	const menu = page.locator( '.pigment-design-menu' );
 	await expect( menu.getByRole( 'textbox', { name: 'Design name' } ) ).toHaveValue( 'Editorial refresh' );
 	await expect( menu.getByRole( 'button', { name: 'New design', exact: true } ) ).toBeEnabled();
 	await expect( menu.getByRole( 'button', { name: 'Duplicate design' } ) ).toHaveCount( 0 );
@@ -624,28 +624,28 @@ test( 'design switcher separates selected and live designs and confirms promotio
 test( 'design header does not wrap at mobile widths', async ( { page } ) => {
 	await page.setViewportSize( { width: 320, height: 800 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
-	const header = page.locator( '.wpigma-design-header' );
+	const header = page.locator( '.pigment-design-header' );
 	await expect( header ).toHaveCSS( 'flex-wrap', 'nowrap' );
 	expect( ( await header.boundingBox() ).height ).toBeLessThan( 80 );
 	expect( await header.evaluate( ( element ) => element.scrollWidth ) ).toBeLessThanOrEqual( 320 );
 	expect( ( await header.getByRole( 'button', { name: 'Save', exact: true } ).boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
 	await header.getByRole( 'button', { name: 'More actions' } ).click();
 	await expect( page.getByRole( 'button', { name: 'Preview site', exact: true } ).last() ).toBeVisible();
-	await expect( page.locator( '.wpigma-sidebar-toggles' ) ).toBeHidden();
+	await expect( page.locator( '.pigment-sidebar-toggles' ) ).toBeHidden();
 } );
 
 
 test( 'Pigment loads local Inter and uses one consistent application icon family', async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 900 } );
 	await page.goto( '/iframe.html?id=foundations-interface--icons&viewMode=story' );
-	await expect( page.locator( '.wpigma-chrome-icon' ) ).toHaveCount( 22 );
-	const icons = await page.locator( '.wpigma-chrome-icon' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => ( { width: getComputedStyle( node ).width, height: getComputedStyle( node ).height, stroke: parseFloat( getComputedStyle( node ).strokeWidth ), hidden: node.getAttribute( 'aria-hidden' ), lucide: node.classList.contains( 'lucide' ) } ) ) );
+	await expect( page.locator( '.pigment-chrome-icon' ) ).toHaveCount( 22 );
+	const icons = await page.locator( '.pigment-chrome-icon' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => ( { width: getComputedStyle( node ).width, height: getComputedStyle( node ).height, stroke: parseFloat( getComputedStyle( node ).strokeWidth ), hidden: node.getAttribute( 'aria-hidden' ), lucide: node.classList.contains( 'lucide' ) } ) ) );
 	for ( const icon of icons ) {
 		expect( icon ).toEqual( { width: '16px', height: '16px', stroke: 1.8, hidden: 'true', lucide: true } );
 	}
 	const fonts = await page.evaluate( async () => {
 		await document.fonts.ready;
-		return { loaded: ( await document.fonts.load( '400 13px "Inter Variable"' ) ).length, family: getComputedStyle( document.querySelector( '.wpigma-story-demo' ) ).fontFamily };
+		return { loaded: ( await document.fonts.load( '400 13px "Inter Variable"' ) ).length, family: getComputedStyle( document.querySelector( '.pigment-story-demo' ) ).fontFamily };
 	} );
 	expect( fonts.loaded ).toBeGreaterThan( 0 );
 	expect( fonts.family ).toContain( 'Inter Variable' );
