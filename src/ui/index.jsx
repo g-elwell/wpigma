@@ -901,7 +901,7 @@ export function CanvasToolbar( {
 	return (
 		<div className="wpigma-floating-tools">
 			<Button variant="primary" disabled={ ! canAdd } onClick={ onAdd }>
-				<ChromeIcon name="plus" />
+				<ChromeIcon name="plus" /> { __( 'Add frame', 'wpigma' ) }
 			</Button>
 			<div className="wpigma-segment">
 				<Button
