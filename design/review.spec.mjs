@@ -21,7 +21,7 @@ for ( const item of manifest ) {
 		}
 	} );
 }
-test( 'navigation and real token inspector', async ( { page } ) => {
+test( 'navigation and real token inspector', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
 	await page.getByRole( 'button', { name: 'Global', exact: true } ).click();
@@ -52,14 +52,14 @@ test( 'desktop review keeps a desktop viewport on mobile', async ( { page } ) =>
 	expect( await page.locator( '#viewport' ).evaluate( ( element ) => element.scrollWidth ) ).toBeGreaterThan( 390 );
 } );
 
-test( 'every indexed story is covered by the review manifest', async ( { request } ) => {
+test( 'every indexed story is covered by the review manifest', { tag: '@merge' }, async ( { request } ) => {
 	const response = await request.get( '/index.json' );
 	expect( response.ok() ).toBeTruthy();
 	const { entries } = await response.json();
 	expect( manifest.map( ( item ) => item.id ).sort() ).toEqual( Object.values( entries ).filter( ( entry ) => entry.type === 'story' ).map( ( entry ) => entry.id ).sort() );
 } );
 
-test( 'shared frame header and canvas toolbar are interactive', async ( { page } ) => {
+test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1000, height: 620 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
 	const frame = page.locator( '.wpigma-preview-card' ).first();
@@ -133,7 +133,7 @@ test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } 
 } );
 
 
-test( 'midnight navigation has independent colours and meaningful state indicators', async ( { page } ) => {
+test( 'midnight navigation has independent colours and meaningful state indicators', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const nav = page.locator( '.wpigma-left' );
@@ -203,7 +203,7 @@ test( 'Pigment mobile navigation preserves touch targets', async ( { page } ) =>
 	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
 } );
 
-test( 'native dialog retains focus and can be dismissed', async ( { page } ) => {
+test( 'native dialog retains focus and can be dismissed', { tag: '@merge' }, async ( { page } ) => {
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--overlays&viewMode=story' );
 	const trigger = page.getByRole( 'button', { name: 'Review publication' } );
 	await trigger.click();
@@ -230,7 +230,7 @@ test( 'shared layer disclosure preserves selection and nested block opens inspec
 	await expect( heading ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Heading', exact: true } ) ).toBeVisible();
 } );
-test( 'frame selection and disclosure are independent and accessible', async ( { page } ) => {
+test( 'frame selection and disclosure are independent and accessible', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const nav = page.locator( '.wpigma-left' );
@@ -303,7 +303,7 @@ test( 'global tabs and inspector disclosures retain session state', async ( { pa
 	await expect( settings ).toHaveAttribute( 'aria-pressed', 'true' );
 } );
 
-test( 'property source distinguishes unset, inherited and override and can reset', async ( { page } ) => {
+test( 'property source distinguishes unset, inherited and override and can reset', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--studio-properties&viewMode=story' );
 	const inspector = page.locator( '.wpigma-inspector' );
@@ -347,7 +347,7 @@ test( 'Pigment button colours remain legible at rest, hover and keyboard focus',
 	await expect( button( 'Disabled' ) ).toBeDisabled();
 } );
 
-test( 'colour field preserves references and separates custom edits from token definitions', async ( { page } ) => {
+test( 'colour field preserves references and separates custom edits from token definitions', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 1100, height: 1100 } );
 	await page.goto( '/iframe.html?id=foundations-interface-tokens--colour-fields&viewMode=story' );
 	const trigger = page.getByRole( 'button', { name: 'Text colour', exact: true } );
@@ -547,7 +547,7 @@ test( 'catalogue groups and filters stories without losing legacy routes', async
 	await expect( page.getByText( 'No matching stories.' ) ).toBeVisible();
 } );
 
-test( 'actual frame dialog selects synthetic content and applies the viewport', async ( { page } ) => {
+test( 'actual frame dialog selects synthetic content and applies the viewport', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 840, height: 900 } );
 	await page.goto( '/iframe.html?id=compositions-inspector-and-frames--frame-dialog&viewMode=story' );
 	const dialog = page.getByRole( 'dialog', { name: 'Add frame' } );
@@ -562,7 +562,7 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 } );
 
 
-test( 'design switcher separates selected and live designs and confirms promotion', async ( { page }, testInfo ) => {
+test( 'design switcher separates selected and live designs and confirms promotion', { tag: '@merge' }, async ( { page }, testInfo ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--desktop&viewMode=story' );
 	const switcher = page.locator( '.wpigma-design-switcher-toggle' );
