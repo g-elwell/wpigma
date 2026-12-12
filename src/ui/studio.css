@@ -173,17 +173,6 @@
 	font-size: var(--pigment-text);
 }
 
-.pigment-canvas-footer {
-	background: var(--pigment-surface);
-	color: var(--pigment-muted);
-	padding: var(--pigment-space-1) var(--pigment-space-3);
-}
-
-.pigment-canvas-footer {
-	background: transparent;
-	border-color: transparent;
-}
-
 .pigment-frame-placeholder {
 	font-size: var(--pigment-text-heading);
 	padding: var(--pigment-space-4);
@@ -846,7 +835,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 	position: relative;
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	flex: 0 0 auto;
+	margin-bottom: var(--pigment-space-4);
 	align-items: stretch;
 	isolation: isolate;
 	padding: var(--pigment-space-half);
@@ -872,7 +861,7 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 	transform: translateX(100%);
 }
 
-#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button {
+body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button {
 	height: auto;
 	min-height: var(--pigment-control-compact);
 	padding: var(--pigment-space-half) var(--pigment-space-2);
@@ -884,22 +873,22 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 	box-shadow: none;
 }
 
-#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button[aria-pressed="true"] {
+body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button[aria-pressed="true"] {
 	color: var(--pigment-ink);
 	font-weight: var(--pigment-weight-medium);
 	background-color: transparent;
 }
 
-#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button:not(:disabled):not([aria-pressed="true"]):hover {
+body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button:not(:disabled):not([aria-pressed="true"]):hover {
 	color: var(--pigment-ink);
 	background-color: transparent;
 }
 
-#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button:focus-visible {
+body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button:focus-visible {
 	outline-offset: -2px;
 }
 
-#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button:disabled {
+body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button:disabled {
 	color: var(--pigment-disabled-ink);
 }
 
@@ -907,11 +896,10 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 
 	.pigment-frame-bar {
 		min-height: var(--pigment-touch-height);
-		flex-wrap: wrap;
 		height: auto;
 	}
 
-	#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button {
+	body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.components-button {
 		min-height: var(--pigment-touch-height);
 	}
 }
@@ -927,17 +915,6 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 
 	.pigment-frame-bar .pigment-frame-size {
 		display: none;
-	}
-}
-
-@container (max-width: 210px) {
-
-	.pigment-frame-bar {
-		flex-wrap: wrap;
-	}
-
-	.pigment-frame-bar .pigment-frame-name {
-		flex-basis: 100%;
 	}
 }
 
@@ -1725,11 +1702,6 @@ body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog
 		gap: var(--pigment-space-1);
 	}
 
-	.pigment-layout .pigment-canvas-footer {
-		padding-block: var(--pigment-space-1);
-		font-size: var(--pigment-text-caption);
-		line-height: 1.4;
-	}
 
 	.pigment-design-header {
 		padding-inline: max(var(--pigment-space-1), env(safe-area-inset-left)) max(var(--pigment-space-1), env(safe-area-inset-right));

@@ -27,7 +27,7 @@ function canvas_key( int $id ): string {
  * @return array|WP_Error Validated canvas or an error.
  */
 function validate_canvas( $canvas ) {
-	if ( ! is_array( $canvas ) || ( $canvas['version'] ?? null ) !== 1 || ! in_array( $canvas['mode'] ?? '', array( 'focus', 'canvas' ), true ) || ! is_int( $canvas['zoom'] ?? null ) || $canvas['zoom'] < 10 || $canvas['zoom'] > 100 || ! is_string( $canvas['active'] ?? null ) || ! is_array( $canvas['frames'] ?? null ) || array_values( $canvas['frames'] ) !== $canvas['frames'] || count( $canvas['frames'] ) > 16 || strlen( wp_json_encode( $canvas ) ) > 1048576 ) {
+	if ( ! is_array( $canvas ) || ( $canvas['version'] ?? null ) !== 1 || ! in_array( $canvas['mode'] ?? '', array( 'focus', 'canvas' ), true ) || ! is_int( $canvas['zoom'] ?? null ) || $canvas['zoom'] < 1 || $canvas['zoom'] > 100 || ! is_string( $canvas['active'] ?? null ) || ! is_array( $canvas['frames'] ?? null ) || array_values( $canvas['frames'] ) !== $canvas['frames'] || count( $canvas['frames'] ) > 16 || strlen( wp_json_encode( $canvas ) ) > 1048576 ) {
 		return new WP_Error( 'pigment_canvas_invalid', __( 'Invalid canvas or canvas exceeds 1 MB.', 'pigment' ), array( 'status' => 400 ) );
 	}
 	$ids = array();
@@ -68,7 +68,7 @@ function validate_canvas( $canvas ) {
 function initial_canvas(): array {
 	return array(
 		'version' => 1,
-		'mode'    => 'canvas',
+		'mode'    => 'focus',
 		'zoom'    => 35,
 		'active'  => 'homepage',
 		'frames'  => array(

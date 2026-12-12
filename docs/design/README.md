@@ -10,7 +10,7 @@ Shared production components live in src/ui. The story layout uses the real shar
 
 For exploratory design work, create distinct stories under an Explorations title, register viewport dimensions if necessary, capture variations, and request review before changing shared components. Prefer the WordPress design system skill and native public APIs, then project design rules; use external design critique skills as optional aids.
 
-The preview compiles all first-party JSX (including the Storybook decorator) with the automatic React runtime. Chromium and WebKit smoke tests cover every indexed story; a working gallery shell alone is not a passing preview. Shared frame headers and canvas toolbars are used in both production and review fixtures. Baselines are browser-specific under design/baselines/.
+The preview compiles all first-party JSX (including the Storybook decorator) with the automatic React runtime. Chromium and WebKit smoke tests cover every indexed story; a working gallery shell alone is not a passing preview. Shared frame headers, frame settings, focus-first navigation and canvas toolbars are used in both production and review fixtures. Baselines are browser-specific under design/baselines/.
 
 ## Pigment iteration
 

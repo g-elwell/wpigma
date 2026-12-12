@@ -577,8 +577,8 @@ function App() {
 	}, [ panelWidths ] );
 	const chooseSelection = ( item, revealInspector = true ) => {
 		selectItem( draftId, item );
-		setRightCollapsed( false );
 		if ( revealInspector ) {
+			setRightCollapsed( false );
 			setMobilePanel( 'inspector' );
 		}
 	};
@@ -854,11 +854,11 @@ function App() {
 							selection={ selection }
 							onRequest={ requestFrame }
 							onFrameSelect={ ( id ) => {
-								selectFrame( id );
+								selectFrame( id, false );
 								setFrameRequest( { type: 'reveal', id } );
 							} }
 							onInspect={ ( id, name, element, path ) => {
-								inspect( id, name, element, path );
+								inspect( id, name, element, path, false );
 								setFrameRequest( { type: 'reveal', id } );
 							} }
 						/>

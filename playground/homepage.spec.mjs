@@ -43,6 +43,19 @@ test( 'Playground default board compares native homepages and style guides', asy
 		has: admin.locator( '.pigment-frame-name', { hasText: name } ),
 	} );
 	const card = cardNamed( /^Homepage – Desktop$/ );
+	// The board opens in Focus; verify navigation before comparing all frames.
+	const toolbar = admin.locator( '.pigment-floating-tools' );
+	const navigation = toolbar.getByRole( 'group', { name: 'Frame navigation' } );
+	await expect( toolbar.getByRole( 'button', { name: 'Focus', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( [ 'Homepage – Desktop' ] );
+	await expect( navigation ).toContainText( '1 / 5' );
+	// Playground's outer dock can overlap the floating toolbar. Exercise real
+	// keyboard activation instead of bypassing pointer hit-testing.
+	await navigation.getByRole( 'button', { name: 'Next frame' } ).press( 'Enter' );
+	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( [ 'Homepage – Tablet' ] );
+	await navigation.getByRole( 'button', { name: 'Previous frame' } ).press( 'Enter' );
+	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( [ 'Homepage – Desktop' ] );
+	await toolbar.getByRole( 'button', { name: 'Canvas', exact: true } ).press( 'Enter' );
 	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( [
 		'Homepage – Desktop', 'Homepage – Tablet', 'Homepage – Mobile',
 		'Style guide – Editor', 'Style guide – Front end',

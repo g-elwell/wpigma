@@ -22,6 +22,7 @@ import {
 	Check,
 	Component,
 	ChevronDown,
+	ChevronLeft,
 	ChevronRight,
 	Ellipsis,
 	ExternalLink,
@@ -48,6 +49,7 @@ import {
 	supportsNativeBox,
 	NativeDuotoneField,
 } from './native';
+import { MIN_CANVAS_ZOOM } from '../frames';
 export { SearchSelect } from './native';
 
 const chromeIcons = {
@@ -65,6 +67,7 @@ const chromeIcons = {
 	external: ExternalLink,
 	check: Check,
 	chevronDown: ChevronDown,
+	chevronLeft: ChevronLeft,
 	chevronRight: ChevronRight,
 	frame: Frame,
 	block: Square,
@@ -965,13 +968,7 @@ export function WorkspaceLayout( {
 }
 
 /* Shared frame chrome. Canvas retains ownership of drag and selection state. */
-export function FrameHeader( {
-	frame,
-	onToggleRenderer,
-	onConfigure,
-	...events
-} ) {
-	const editor = frame.renderer === 'editor';
+export function FrameHeader( { frame, onConfigure, ...events } ) {
 	return (
 		<header className="pigment-frame-bar" { ...events }>
 			<span className="pigment-frame-name" title={ frame.name }>
@@ -980,43 +977,6 @@ export function FrameHeader( {
 			<span className="pigment-frame-size">
 				{ frame.width } × { frame.height }
 			</span>
-			<div
-				className="pigment-renderer-switch"
-				role="group"
-				aria-label={ __( 'Preview renderer', 'pigment' ) }
-				data-renderer={ frame.renderer }
-			>
-				<span
-					className="pigment-renderer-indicator"
-					aria-hidden="true"
-				/>
-				<Button
-					className="pigment-renderer-option"
-					aria-pressed={ editor }
-					disabled={ frame.source === 'url' }
-					onClick={ ( event ) => {
-						event.stopPropagation();
-						if ( ! editor ) {
-							onToggleRenderer();
-						}
-					} }
-				>
-					{ __( 'Editor', 'pigment' ) }
-				</Button>
-				<Button
-					className="pigment-renderer-option"
-					aria-pressed={ ! editor }
-					disabled={ frame.source === 'url' }
-					onClick={ ( event ) => {
-						event.stopPropagation();
-						if ( editor ) {
-							onToggleRenderer();
-						}
-					} }
-				>
-					{ __( 'Front end', 'pigment' ) }
-				</Button>
-			</div>
 			<Button
 				size="small"
 				label={ __( 'Edit frame', 'pigment' ) }
@@ -1031,6 +991,9 @@ export function FrameHeader( {
 export function CanvasToolbar( {
 	canAdd,
 	focus,
+	frameIndex = -1,
+	frameCount = 0,
+	onCycleFrame,
 	zoom,
 	hasSelection,
 	onAdd,
@@ -1059,12 +1022,46 @@ export function CanvasToolbar( {
 					{ __( 'Canvas', 'pigment' ) }
 				</Button>
 			</div>
+			{ focus && frameCount > 0 && (
+				<div
+					className="pigment-segment pigment-zoom"
+					role="group"
+					aria-label={ __( 'Frame navigation', 'pigment' ) }
+				>
+					<Button
+						label={ __( 'Previous frame', 'pigment' ) }
+						disabled={ frameCount < 2 }
+						onClick={ () => onCycleFrame( -1 ) }
+					>
+						<ChromeIcon name="chevronLeft" />
+					</Button>
+					<span aria-live="polite">
+						{ sprintf(
+							/* translators: %1$d: Current frame number, %2$d: Total frames. */
+							__( '%1$d / %2$d', 'pigment' ),
+							frameIndex + 1,
+							frameCount
+						) }
+					</span>
+					<Button
+						label={ __( 'Next frame', 'pigment' ) }
+						disabled={ frameCount < 2 }
+						onClick={ () => onCycleFrame( 1 ) }
+					>
+						<ChromeIcon name="chevronRight" />
+					</Button>
+				</div>
+			) }
 			{ ! focus && (
 				<div className="pigment-segment pigment-zoom">
 					<Button
 						label={ __( 'Zoom out', 'pigment' ) }
-						disabled={ zoom <= 10 }
-						onClick={ () => onZoomChange( zoom - 10 ) }
+						disabled={ zoom <= MIN_CANVAS_ZOOM }
+						onClick={ () =>
+							onZoomChange(
+								Math.max( MIN_CANVAS_ZOOM, zoom - 10 )
+							)
+						}
 					>
 						<ChromeIcon name="minus" />
 					</Button>
@@ -1072,7 +1069,9 @@ export function CanvasToolbar( {
 					<Button
 						label={ __( 'Zoom in', 'pigment' ) }
 						disabled={ zoom >= 100 }
-						onClick={ () => onZoomChange( zoom + 10 ) }
+						onClick={ () =>
+							onZoomChange( Math.min( 100, zoom + 10 ) )
+						}
 					>
 						<ChromeIcon name="plus" />
 					</Button>

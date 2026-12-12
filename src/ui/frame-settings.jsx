@@ -53,7 +53,10 @@ export function FrameSettings( {
 	onApply,
 	onClose,
 } ) {
-	const [ draft, setDraft ] = useState( frame );
+	const [ draft, setDraft ] = useState( () => ( {
+		...frame,
+		renderer: frame.source === 'url' ? 'frontend' : frame.renderer,
+	} ) );
 	const update = ( patch ) =>
 		setDraft( ( current ) => ( { ...current, ...patch } ) );
 	const records = sourceRecords( draft.source, data );
@@ -85,6 +88,32 @@ export function FrameSettings( {
 					} );
 				} }
 			/>
+			{ draft.source !== 'url' && (
+				<div
+					className="pigment-renderer-switch"
+					role="group"
+					aria-label={ __( 'Preview renderer', 'pigment' ) }
+					data-renderer={ draft.renderer }
+				>
+					<span
+						className="pigment-renderer-indicator"
+						aria-hidden="true"
+					/>
+					{ [
+						[ 'editor', __( 'Editor', 'pigment' ) ],
+						[ 'frontend', __( 'Front end', 'pigment' ) ],
+					].map( ( [ renderer, label ] ) => (
+						<Button
+							key={ renderer }
+							className="pigment-renderer-option"
+							aria-pressed={ draft.renderer === renderer }
+							onClick={ () => update( { renderer } ) }
+						>
+							{ label }
+						</Button>
+					) ) }
+				</div>
+			) }
 			{ draft.source === 'block' && (
 				<SearchSelect
 					key="block"

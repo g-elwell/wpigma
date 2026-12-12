@@ -63,23 +63,74 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await page.setViewportSize( { width: 1000, height: 620 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
 	const frame = page.locator( '.pigment-preview-card' ).first();
-	const renderer = frame.getByRole( 'group', { name: 'Preview renderer' } );
+	await expect( page.getByRole( 'group', { name: 'Preview renderer' } ) ).toHaveCount( 0 );
+	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
+	const dialog = page.getByRole( 'dialog', { name: 'Edit frame' } );
+	const renderer = dialog.getByRole( 'group', { name: 'Preview renderer' } );
 	const editor = renderer.getByRole( 'button', { name: 'Editor', exact: true } );
 	const frontend = renderer.getByRole( 'button', { name: 'Front end', exact: true } );
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'true' );
 	await frontend.click();
 	await expect( frontend ).toHaveAttribute( 'aria-pressed', 'true' );
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'false' );
-	await expect( renderer ).toHaveAttribute( 'data-renderer', 'frontend' );
-	await frontend.click();
-	await expect( frontend ).toHaveAttribute( 'aria-pressed', 'true' );
-	await editor.focus();
-	await page.keyboard.press( 'Enter' );
+	await page.keyboard.press( 'Escape' );
+	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
 	await expect( editor ).toHaveAttribute( 'aria-pressed', 'true' );
+	await frontend.focus();
+	await page.keyboard.press( 'Enter' );
+	await dialog.getByRole( 'button', { name: 'Save changes' } ).click();
+	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
+	await expect( frontend ).toHaveAttribute( 'aria-pressed', 'true' );
+	await page.keyboard.press( 'Escape' );
+	await page.getByRole( 'button', { name: 'Next frame' } ).click();
+	await page.locator( '.pigment-preview-card' ).first().getByRole( 'button', { name: 'Edit frame' } ).click();
+	await expect( renderer ).toHaveCount( 0 );
+	await page.keyboard.press( 'Escape' );
+	await page.getByRole( 'button', { name: 'Canvas', exact: true } ).click();
+	const zoom = page.locator( '.pigment-zoom span' );
+	const initial = parseInt( await zoom.innerText(), 10 );
 	await page.getByRole( 'button', { name: 'Zoom out' } ).click();
-	await expect( page.locator( '.pigment-zoom' ) ).toContainText( '90%' );
+	await expect( zoom ).toHaveText( Math.max( 1, initial - 10 ) + '%' );
 	await page.getByRole( 'button', { name: 'Focus', exact: true } ).click();
 	await expect( page.locator( '.pigment-preview-card' ) ).toHaveCount( 1 );
+} );
+
+
+test( 'focus is initial on desktop and mobile and frames cycle in both directions', { tag: '@merge' }, async ( { page } ) => {
+	for ( const [ width, height ] of [ [ 390, 844 ], [ 1000, 844 ], [ 852, 393 ] ] ) {
+		await page.setViewportSize( { width, height } );
+		await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
+		const stage = page.locator( '.pigment-stage' );
+		const navigation = page.getByRole( 'group', { name: 'Frame navigation' } );
+		await expect( stage ).toHaveClass( /is-focus/ );
+		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 1 );
+		await expect( navigation ).toContainText( '1 / 2' );
+		await expect.poll( async () => stage.evaluate( ( node ) => node.querySelector( '.pigment-preview-card' ).getBoundingClientRect().width <= node.clientWidth ) ).toBe( true );
+		await navigation.getByRole( 'button', { name: 'Previous frame' } ).click();
+		await expect( navigation ).toContainText( '2 / 2' );
+		await expect( stage.locator( '.pigment-frame-name' ) ).toHaveText( 'Home · mobile' );
+		await navigation.getByRole( 'button', { name: 'Next frame' } ).click();
+		await expect( navigation ).toContainText( '1 / 2' );
+		await page.getByRole( 'button', { name: 'Canvas', exact: true } ).click();
+		await expect( navigation ).toHaveCount( 0 );
+		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 2 );
+	}
+} );
+
+test( 'mobile layer selection leaves the Layers panel open', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	const layers = page.locator( '.pigment-left' );
+	await layers.getByRole( 'button', { name: 'Home · desktop', exact: true } ).click();
+	await expect( layers ).toBeVisible();
+	await expect( page.locator( '.pigment-inspector' ) ).toBeHidden();
+	await layers.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ).click();
+	await layers.getByRole( 'button', { name: 'Hero', exact: true } ).click();
+	await expect( layers ).toBeVisible();
+	await expect( page.locator( '.pigment-inspector' ) ).toBeHidden();
+	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect', exact: true } ).click();
+	await expect( page.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Hero', exact: true } ) ).toBeVisible();
 } );
 
 
@@ -564,11 +615,13 @@ test( 'actual frame dialog selects synthetic content and applies the viewport', 
 	await expect( dialog ).toBeVisible();
 	await dialog.getByRole( 'combobox', { name: 'Content' } ).fill( 'Field notes' );
 	await dialog.getByRole( 'option', { name: 'Field notes' } ).click();
+	await dialog.getByRole( 'button', { name: 'Front end', exact: true } ).click();
 	await dialog.getByRole( 'button', { name: 'Mobile', exact: true } ).click();
 	await dialog.getByRole( 'button', { name: 'Add frame', exact: true } ).click();
 	await expect( dialog ).toBeHidden();
 	await expect( page.getByTestId( 'frame-fixture-value' ) ).toContainText( '"record": "post:2"' );
 	await expect( page.getByTestId( 'frame-fixture-value' ) ).toContainText( '"width": 390' );
+	await expect( page.getByTestId( 'frame-fixture-value' ) ).toContainText( '"renderer": "frontend"' );
 } );
 
 
