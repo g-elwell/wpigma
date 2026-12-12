@@ -851,7 +851,8 @@ function MobileSheetControls( { panel, height, onHeight, onDrag, onClose } ) {
 								25,
 								Math.min(
 									95,
-									height + ( delta / drag.current.height ) * 100
+									height +
+										( delta / drag.current.height ) * 100
 								)
 							)
 						);

@@ -824,7 +824,9 @@ function App() {
 				active={ mobilePanel }
 				onChange={ setMobilePanel }
 				onAdd={ () => requestFrame( { type: 'add' } ) }
-				canAdd={ !! currentCanvas && currentCanvas.frames.length < MAX_FRAMES }
+				canAdd={
+					!! currentCanvas && currentCanvas.frames.length < MAX_FRAMES
+				}
 			/>
 			<WorkspaceLayout
 				leftCollapsed={ leftCollapsed }
