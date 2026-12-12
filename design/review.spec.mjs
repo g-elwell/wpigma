@@ -125,7 +125,7 @@ test( 'mobile layer selection leaves the Layers panel open', { tag: '@merge' }, 
 	await layers.getByRole( 'button', { name: 'Home · desktop', exact: true } ).click();
 	await expect( layers ).toBeVisible();
 	await expect( page.locator( '.pigment-inspector' ) ).toBeHidden();
-	await layers.getByRole( 'button', { name: /Expand Home · desktop/ } ).click();
+	await layers.getByRole( 'button', { name: 'Expand frame: Home · desktop' } ).click();
 	await layers.getByRole( 'button', { name: 'Hero', exact: true } ).click();
 	await expect( layers ).toBeVisible();
 	await expect( page.locator( '.pigment-inspector' ) ).toBeHidden();
