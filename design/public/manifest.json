@@ -519,5 +519,12 @@
     "height": 844,
     "category": "Workspace",
     "reference": true
+  },
+  {
+    "id": "patterns-workspace--isolate-tools",
+    "title": "Workspace · Isolate tools",
+    "category": "Workspace",
+    "width": 900,
+    "height": 650
   }
 ]

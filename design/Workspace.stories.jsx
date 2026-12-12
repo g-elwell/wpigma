@@ -111,3 +111,8 @@ export const Mobile = { render: () => <WorkspaceDemo /> };
 export const StudioProperties = { render: () => <WorkspaceDemo initialSelection="global-styles" /> };
 
 export const GlobalSettings = { render: () => <WorkspaceDemo initialSelection="global-settings" /> };
+
+export const IsolateTools = { render: function Render() {
+	const [ mode, setMode ] = useState( 'isolate' );
+	return <div className="pigment-app pigment-story-layout"><div className="pigment-canvas"><div className="pigment-stage is-isolate"><p className="pigment-isolate-empty">Select a style target</p></div><CanvasToolbar canAdd={ false } focus={ mode === 'focus' } isolate={ mode === 'isolate' } canIsolate zoom={ 80 } onModeChange={ setMode } onZoomChange={ () => {} } onFit={ () => {} } /></div></div>;
+} };

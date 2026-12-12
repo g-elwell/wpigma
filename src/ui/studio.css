@@ -1727,3 +1727,56 @@ body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.component
 		transition: none;
 	}
 }
+
+
+/* Isolate is a transient specimen surface, not a saved frame. */
+.pigment-style-targets .pigment-frame-list[hidden] {
+	display: none;
+}
+
+.pigment-target-search {
+	padding: var(--pigment-space-2);
+}
+
+.pigment-isolate {
+	display: grid;
+	gap: var(--pigment-space-5);
+	padding: var(--pigment-space-4);
+	padding-bottom: 96px;
+	max-width: 1080px;
+	margin: 0 auto;
+}
+
+.pigment-specimen-section h2 {
+	font-size: var(--pigment-text-heading);
+	font-weight: var(--pigment-weight-semibold);
+	margin: 0 0 var(--pigment-space-2);
+}
+
+.pigment-specimen-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+	gap: var(--pigment-space-3);
+}
+
+.pigment-specimen {
+	min-width: 0;
+	overflow: hidden;
+	background: var(--pigment-surface);
+	border: 1px solid var(--pigment-border);
+	border-radius: var(--pigment-radius);
+}
+
+.pigment-specimen-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--pigment-space-2);
+	padding: var(--pigment-space-2);
+	border-bottom: 1px solid var(--pigment-border);
+}
+
+.pigment-isolate-empty {
+	padding: var(--pigment-space-4);
+	color: var(--pigment-muted);
+}

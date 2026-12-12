@@ -991,6 +991,8 @@ export function FrameHeader( { frame, onConfigure, ...events } ) {
 export function CanvasToolbar( {
 	canAdd,
 	focus,
+	isolate = false,
+	canIsolate = false,
 	frameIndex = -1,
 	frameCount = 0,
 	onCycleFrame,
@@ -1015,12 +1017,17 @@ export function CanvasToolbar( {
 					{ __( 'Focus', 'pigment' ) }
 				</Button>
 				<Button
-					aria-pressed={ ! focus }
-					className={ ! focus ? 'is-active' : '' }
+					aria-pressed={ ! focus && ! isolate }
+					className={ ! focus && ! isolate ? 'is-active' : '' }
 					onClick={ () => onModeChange( 'canvas' ) }
 				>
 					{ __( 'Canvas', 'pigment' ) }
 				</Button>
+				{ canIsolate && (
+					<Button aria-pressed={ isolate } className={ isolate ? 'is-active' : '' } onClick={ () => onModeChange( 'isolate' ) }>
+						{ __( 'Isolate', 'pigment' ) }
+					</Button>
+				) }
 			</div>
 			{ focus && frameCount > 0 && (
 				<div
@@ -1052,7 +1059,7 @@ export function CanvasToolbar( {
 					</Button>
 				</div>
 			) }
-			{ ! focus && (
+			{ ! focus && ! isolate && (
 				<div className="pigment-segment pigment-zoom">
 					<Button
 						label={ __( 'Zoom out', 'pigment' ) }

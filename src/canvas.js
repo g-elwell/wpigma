@@ -33,6 +33,7 @@ import { stableJSON } from './document';
 import { fitViewport } from './canvas-view';
 import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
+import Isolate, { simulatedStateCSS } from './isolate';
 
 const createFrameId = () =>
 	globalThis.crypto?.randomUUID?.() ||
@@ -931,12 +932,35 @@ export function FrameInspector( {
 		</div>
 	);
 }
+function IsolatedBlockPreview( { item, settings, width } ) {
+	const simulated = useMemo( () => {
+		if ( ! item.state ) {
+			return settings;
+		}
+		try {
+			return { ...settings, styles: settings.styles.map( ( style ) => ( { ...style, css: simulatedStateCSS( style.css, item.state ) } ) ) };
+		} catch {
+			return null;
+		}
+	}, [ settings, item.state ] );
+	if ( ! simulated || ! item.blocks?.length ) {
+		return <p className="pigment-isolate-empty">{ __( 'Preview unavailable. Styles remain editable.', 'pigment' ) }</p>;
+	}
+	return (
+		<BlockEditorProvider value={ emptyArray } settings={ simulated } onInput={ noop } onChange={ noop }>
+			<BlockPreview blocks={ item.blocks } viewportWidth={ width } />
+		</BlockEditorProvider>
+	);
+}
+
 export default function Canvas( {
 	editor,
 	bootstrap,
 	resolved,
 	blockTypes,
 	selection,
+	styleTarget,
+	onStyleTarget,
 	onInspect,
 	onFrameSelect,
 	onClear,
@@ -976,6 +1000,7 @@ export default function Canvas( {
 		data,
 		bootstrap.home
 	);
+	const [ isolate, setIsolate ] = useState( false );
 	const [ reloads, setReloads ] = useState( {} );
 	const [ confirmReload, setConfirmReload ] = useState( false );
 	const [ configuring, setConfiguring ] = useState( null );
@@ -1045,6 +1070,7 @@ export default function Canvas( {
 				} ),
 			} );
 		} else if ( request.type === 'reveal' ) {
+			setIsolate( false );
 			setReveal( { id: request.id } );
 		} else if ( request.id === active?.id ) {
 			if ( request.type === 'configure' ) {
@@ -1112,7 +1138,7 @@ export default function Canvas( {
 		);
 	}
 	const dispatch = ( action ) => change( editor.id, action );
-	const focus = canvas.mode === 'focus';
+	const focus = ! isolate && canvas.mode === 'focus';
 	const scale = focus
 		? Math.min(
 				1,
@@ -1150,6 +1176,7 @@ export default function Canvas( {
 		onFrameSelect( id );
 	};
 	const fit = ( selectedOnly = false ) => {
+		setIsolate( false );
 		if ( ! stage.current ) {
 			return;
 		}
@@ -1202,7 +1229,7 @@ export default function Canvas( {
 		} else if ( event.key === 'Escape' ) {
 			event.preventDefault();
 			onClear();
-		} else if ( ! focus && [ '+', '=', '-' ].includes( event.key ) ) {
+		} else if ( ! focus && ! isolate && [ '+', '=', '-' ].includes( event.key ) ) {
 			event.preventDefault();
 			dispatch( {
 				type: 'zoom',
@@ -1253,10 +1280,10 @@ export default function Canvas( {
 				aria-label={ __( 'Preview board', 'pigment' ) }
 				onKeyDown={ shortcuts }
 				className={
-					'pigment-stage ' + ( focus ? 'is-focus' : 'is-canvas' )
+					'pigment-stage ' + ( isolate ? 'is-isolate' : focus ? 'is-focus' : 'is-canvas' )
 				}
 				onPointerDown={ ( event ) => {
-					if ( event.pointerType === 'touch' ) {
+					if ( isolate || event.pointerType === 'touch' ) {
 						return;
 					}
 					if (
@@ -1294,7 +1321,7 @@ export default function Canvas( {
 					pan.current = null;
 				} }
 			>
-				{ ! canvas.frames.length && (
+				{ ! isolate && ! canvas.frames.length && (
 					<div className="pigment-empty-canvas">
 						<h2>{ __( 'Start with a frame', 'pigment' ) }</h2>
 						<p>
@@ -1315,7 +1342,19 @@ export default function Canvas( {
 						onInput={ noop }
 						onChange={ noop }
 					>
-						<div
+						{ isolate ? (
+							<Isolate
+								selection={ selection }
+								target={ styleTarget }
+								schema={ bootstrap.schema }
+								blocks={ blockTypes }
+								base={ bootstrap.base }
+								document={ editor.document }
+								onSelect={ onStyleTarget }
+								onAdd={ canvas.frames.length < MAX_FRAMES ? ( item ) => setConfiguring( { add: true, frame: makeFrame( createFrameId(), { ...nextPosition( canvas.frames, canvas.active ), name: item.label, source: 'composition', markup: serialize( item.blocks ) } ) } ) : undefined }
+								renderPreview={ ( item ) => <IsolatedBlockPreview item={ item } settings={ settings } width={ Math.max( 240, Math.min( 560, stageWidth - 64 ) ) } /> }
+							/>
+						) : <div
 							className="pigment-board"
 							style={ focus ? {} : bounds }
 						>
@@ -1379,20 +1418,28 @@ export default function Canvas( {
 									} }
 								/>
 							) ) }
-						</div>
+						</div> }
 					</BlockEditorProvider>
 				</SlotFillProvider>
 			</div>
 			<CanvasToolbar
 				canAdd={ canvas.frames.length < MAX_FRAMES }
 				focus={ focus }
+				isolate={ isolate }
+				canIsolate
 				frameIndex={ activeIndex }
 				frameCount={ canvas.frames.length }
 				onCycleFrame={ cycleFrame }
 				zoom={ zoom }
 				hasSelection={ !! active }
 				onAdd={ newFrame }
-				onModeChange={ ( mode ) => dispatch( { type: 'mode', mode } ) }
+				onModeChange={ ( mode ) => {
+					setIsolate( mode === 'isolate' );
+					if ( mode !== 'isolate' ) {
+						dispatch( { type: 'mode', mode } );
+					}
+					stage.current?.scrollTo( 0, 0 );
+				} }
 				onZoomChange={ ( nextZoom ) =>
 					dispatch( { type: 'zoom', zoom: nextZoom } )
 				}

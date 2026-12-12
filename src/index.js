@@ -23,6 +23,8 @@ import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
 import { MAX_FRAMES } from './frames';
 import { inspectorContext, selectionKey } from './selection';
+import { targetName } from './style-targets';
+import StyleTargetNavigation from './style-target-navigation';
 import {
 	DesignHeader,
 	PublicationDialog,
@@ -313,12 +315,11 @@ function ContextInspector( {
 	chooseSelection,
 	panelExpansion,
 	setPanelExpansion,
+	styleTarget,
+	setStyleTarget,
 } ) {
 	const [ blockTab, setBlockTab ] = useState( 'styles' );
 	const context = inspectorContext( selection, blockTab );
-	const [ styleTarget, setStyleTarget ] = useState(
-		() => inspectorContext( selection ).target
-	);
 	const mode = context.mode;
 	const target = mode === 'styles' ? styleTarget : context.target;
 	if ( mode === 'canvas' ) {
@@ -364,12 +365,14 @@ function ContextInspector( {
 		<>
 			<InspectorHeading
 				title={
-					selection.type === 'block'
+					selection.type === 'style-target'
+						? targetName( selection.target, blocks )
+						: selection.type === 'block'
 						? blockTitle
 						: titles[ selection.type ]
 				}
 				description={
-					selection.type === 'block'
+					[ 'block', 'style-target' ].includes( selection.type )
 						? __(
 								'Applies to matching blocks or elements site-wide',
 								'pigment'
@@ -384,7 +387,7 @@ function ContextInspector( {
 						if ( next === mode ) {
 							return;
 						}
-						if ( selection.type === 'block' ) {
+						if ( [ 'block', 'style-target' ].includes( selection.type ) ) {
 							setBlockTab( next );
 						} else {
 							chooseSelection( { type: 'global-' + next } );
@@ -541,6 +544,17 @@ function App() {
 		[ draftId ]
 	);
 	const { selectItem } = useDispatch( selectionStore );
+	const [ scopedTarget, setScopedTarget ] = useState( null );
+	const selectedKey = selectionKey( selection );
+	const styleTarget = scopedTarget?.key === selectedKey ? scopedTarget.target : inspectorContext( selection ).target;
+	const setStyleTarget = ( target ) => {
+		if ( selection.type === 'style-target' && target.length ) {
+			selectItem( draftId, { type: 'style-target', target } );
+		} else {
+			setScopedTarget( { key: selectedKey, target } );
+		}
+	};
+	useEffect( () => setScopedTarget( null ), [ selectedKey, draftId ] );
 	const currentCanvas = useSelect(
 		( selectData ) =>
 			data.editor
@@ -846,6 +860,14 @@ function App() {
 							selection={ selection }
 							onSelect={ chooseSelection }
 						/>
+						<StyleTargetNavigation
+							blocks={ blocks }
+							schema={ bootstrap.schema }
+							base={ bootstrap.base }
+							document={ editor.document }
+							selection={ selection }
+							onSelect={ ( item ) => chooseSelection( item, false ) }
+						/>
 						<FrameNavigator
 							key={ editor.id }
 							editor={ editor }
@@ -872,6 +894,8 @@ function App() {
 						resolved={ data.resolved }
 						blockTypes={ blocks }
 						selection={ selection }
+						styleTarget={ styleTarget }
+						onStyleTarget={ ( target ) => chooseSelection( { type: 'style-target', target }, false ) }
 						onInspect={ ( id, name, element, path ) =>
 							inspect( id, name, element, path, false )
 						}
@@ -883,8 +907,10 @@ function App() {
 				}
 				inspector={
 					<ContextInspector
-						key={ selectionKey( selection ) }
+						key={ selectedKey }
 						selection={ selection }
+						styleTarget={ styleTarget }
+						setStyleTarget={ setStyleTarget }
 						chooseSelection={ chooseSelection }
 						panelExpansion={ panelExpansion }
 						setPanelExpansion={ setPanelExpansion }
