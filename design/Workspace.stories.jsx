@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import Inspector from '../src/inspector';
+import StyleTargetNavigation from '../src/style-target-navigation';
+import { SpecimenLayout } from '../src/isolate';
 import { editDocument } from '../src/document';
 import { FrameSettings } from '../src/ui/frame-settings';
 import { fitViewport } from '../src/canvas-view';
@@ -111,3 +113,13 @@ export const Mobile = { render: () => <WorkspaceDemo /> };
 export const StudioProperties = { render: () => <WorkspaceDemo initialSelection="global-styles" /> };
 
 export const GlobalSettings = { render: () => <WorkspaceDemo initialSelection="global-settings" /> };
+
+export const IsolateTools = { render: function Render() {
+	const [ mode, setMode ] = useState( 'isolate' );
+	const [ selection, setSelection ] = useState( { type: 'style-target', target: [ 'elements', 'button' ] } );
+	const [ added, setAdded ] = useState( 0 );
+	const target = selection.target;
+	const element = target[ target.indexOf( 'elements' ) + 1 ];
+	const groups = [ { title: element === 'link' ? 'Link' : 'Button', items: [ '', ':hover', ':focus' ].map( ( state ) => ( { label: state ? state.slice( 1 ) : 'Default', target: [ ...target.filter( ( part ) => ! part.startsWith( ':' ) ), ...( state ? [ state ] : [] ) ], state, blocks: [ {} ] } ) ) } ];
+	return <div className="pigment-app pigment-story-layout"><WorkspaceLayout left={ <StyleTargetNavigation blocks={ [ { name: 'core/button', title: 'Button', styles: [ { name: 'outline' } ] }, { name: 'core/paragraph', title: 'Paragraph' } ] } schema={ { elements: [ 'button', 'link', 'heading', 'h2' ] } } base={ base } document={ initial } selection={ selection } onSelect={ setSelection } /> } canvas={ <div className="pigment-canvas"><div className={ 'pigment-stage is-' + mode }>{ mode === 'isolate' ? <SpecimenLayout groups={ groups } target={ target } onSelect={ ( next ) => setSelection( { type: 'style-target', target: next } ) } renderPreview={ ( item ) => <div style={ { padding: 24, background: '#faf8f1', color: '#20252c' } }><span style={ { display: 'inline-block', padding: 8, border: item.state === ':focus' ? '3px solid #44644a' : '1px solid #20252c', background: item.state === ':hover' ? '#44644a' : '#faf8f1', color: item.state === ':hover' ? '#fff' : '#20252c' } }>Sample { element || 'block' }</span></div> } onAdd={ () => setAdded( ( count ) => count + 1 ) } /> : <p className="pigment-isolate-empty">Saved frames: { 2 + added }</p> }</div><CanvasToolbar canAdd={ false } focus={ mode === 'focus' } isolate={ mode === 'isolate' } canIsolate zoom={ 80 } onModeChange={ setMode } onZoomChange={ () => {} } onFit={ () => setMode( 'canvas' ) } /></div> } inspector={ <InspectorHeading title={ target.join( ' / ' ) } description="Style target fixture" /> } /></div>;
+} };

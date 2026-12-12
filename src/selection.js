@@ -2,6 +2,12 @@
 export const canvasSelection = Object.freeze( { type: 'canvas' } );
 export function normalizeSelection( selection ) {
 	if (
+		selection?.type === 'style-target' &&
+		validStyleTarget( selection.target )
+	) {
+		return { type: 'style-target', target: [ ...selection.target ] };
+	}
+	if (
 		[ 'tokens', 'global-styles', 'global-settings' ].includes(
 			selection?.type
 		)
@@ -38,6 +44,20 @@ export function normalizeSelection( selection ) {
 export function selectionKey( selection ) {
 	return JSON.stringify( normalizeSelection( selection ) );
 }
+export function validStyleTarget( target ) {
+	return (
+		Array.isArray( target ) &&
+		target.length >= 2 &&
+		[ 'blocks', 'elements' ].includes( target[ 0 ] ) &&
+		target.every(
+			( part ) =>
+				typeof part === 'string' &&
+				/^[a-zA-Z0-9_:/-]+$/.test( part ) &&
+				! [ '__proto__', 'constructor', 'prototype' ].includes( part )
+		)
+	);
+}
+
 export function inspectorContext( selection, blockTab = 'styles' ) {
 	switch ( selection.type ) {
 		case 'frame':
@@ -56,6 +76,21 @@ export function inspectorContext( selection, blockTab = 'styles' ) {
 				target: [],
 				tabs: [ 'styles', 'settings' ],
 			};
+		case 'style-target': {
+			const target = selection.target;
+			const tabs =
+				target[ 0 ] === 'blocks' && target.length === 2
+					? [ 'styles', 'settings' ]
+					: [];
+			return {
+				mode:
+					tabs.length && blockTab === 'settings'
+						? 'settings'
+						: 'styles',
+				target,
+				tabs,
+			};
+		}
 		case 'block': {
 			const mode =
 				selection.blockName && blockTab === 'settings'

@@ -31,3 +31,12 @@ test( 'preview hit testing never guesses which repeated block was clicked', asyn
 	assert.deepEqual( uniqueBlockPath( blocks, 'core/heading', 'b' ), [ 0, 1 ] );
 	assert.deepEqual( uniqueBlockPath( blocks, 'core/group' ), [ 0 ] );
 } );
+
+test( 'frame independent style targets preserve native scope and state', async () => {
+	const { normalizeSelection, inspectorContext } = await modulePromise;
+	const selection = { type: 'style-target', target: [ 'blocks', 'core/navigation', 'elements', 'link', ':hover' ] };
+	assert.deepEqual( normalizeSelection( selection ), selection );
+	assert.deepEqual( inspectorContext( selection ), { mode: 'styles', target: selection.target, tabs: [] } );
+	assert.deepEqual( normalizeSelection( { type: 'style-target', target: [ 'blocks', '__proto__' ] } ), { type: 'canvas' } );
+	assert.equal( inspectorContext( { type: 'style-target', target: [ 'blocks', 'core/button' ] }, 'settings' ).mode, 'settings' );
+} );
