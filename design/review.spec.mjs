@@ -703,3 +703,19 @@ test( 'Pigment loads local Inter and uses one consistent application icon family
 	expect( fonts.loaded ).toBeGreaterThan( 0 );
 	expect( fonts.family ).toContain( 'Inter Variable' );
 } );
+
+test( 'isolate follows catalogue selection without changing saved frames', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 1440, height: 900 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--isolate-tools&viewMode=story' );
+	const stage = page.locator( '.pigment-stage' );
+	await expect( stage.locator( '.pigment-specimen' ) ).toHaveCount( 3 );
+	await page.locator( '.pigment-style-targets' ).getByRole( 'button', { name: 'Elements', exact: true } ).click();
+	await page.locator( '.pigment-style-targets' ).getByRole( 'button', { name: 'link', exact: true } ).click();
+	await expect( stage.getByRole( 'heading', { name: 'Link' } ) ).toBeVisible();
+	await stage.getByRole( 'button', { name: 'hover', exact: true } ).click();
+	await expect( page.locator( '.pigment-inspector' ) ).toContainText( 'elements / link / :hover' );
+	await page.getByRole( 'button', { name: 'Focus', exact: true } ).click();
+	await expect( stage ).toContainText( 'Saved frames: 2' );
+	await page.getByRole( 'button', { name: 'Isolate', exact: true } ).click();
+	await expect( stage.getByRole( 'button', { name: 'hover', exact: true } ) ).toHaveAttribute( 'aria-pressed', 'true' );
+} );

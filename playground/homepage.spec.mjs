@@ -121,6 +121,31 @@ test( 'Playground default board compares native homepages and style guides', asy
 	await expect( editor.getByText( 'Secondary action', { exact: true } ) ).toBeVisible();
 	await page.screenshot( { path: testInfo.outputPath( 'style-guide.png' ) } );
 
+	// The style catalogue must work without a frame or editor-mode selection.
+	await toolbar.getByRole( 'button', { name: 'Focus', exact: true } ).press( 'Enter' );
+	const focusedName = await admin.locator( '.pigment-frame-name' ).innerText();
+	const catalogue = admin.locator( '.pigment-style-targets' );
+	await catalogue.getByRole( 'button', { name: 'Elements', exact: true } ).click();
+	await catalogue.getByRole( 'button', { name: 'heading', exact: true } ).click();
+	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( focusedName );
+	await toolbar.getByRole( 'button', { name: 'Isolate', exact: true } ).press( 'Enter' );
+	const isolate = admin.locator( '.pigment-isolate' );
+	await expect( isolate.locator( '.pigment-specimen' ) ).toHaveCount( 6 );
+	for ( let level = 1; level <= 6; level++ ) {
+		const specimen = isolate.locator( '.pigment-specimen' ).nth( level - 1 );
+		await expect( specimen.frameLocator( 'iframe' ).locator( 'h' + level ) ).toHaveText( 'Heading example' );
+	}
+	await isolate.getByRole( 'button', { name: 'H2', exact: true } ).click();
+	await expect( admin.locator( '.pigment-inspector' ) ).toContainText( 'H2' );
+	await catalogue.getByRole( 'button', { name: 'button', exact: true } ).click();
+	await expect( isolate.getByRole( 'heading', { name: 'Button', exact: true } ) ).toBeVisible();
+	await expect( isolate.getByRole( 'button', { name: 'hover', exact: true } ) ).toBeVisible();
+	await page.screenshot( { path: testInfo.outputPath( 'isolate-button.png' ) } );
+	await toolbar.getByRole( 'button', { name: 'Focus', exact: true } ).press( 'Enter' );
+	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( focusedName );
+	await toolbar.getByRole( 'button', { name: 'Canvas', exact: true } ).press( 'Enter' );
+	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveCount( 5 );
+
 	// The candidate must prove actual native persistence, not merely a fixture
 	// changing its Live label. These writes occur only in the disposable site.
 	const api = ( path, method = 'GET', data ) => admin.evaluate(
