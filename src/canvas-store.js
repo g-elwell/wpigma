@@ -7,7 +7,7 @@ const writes = new Map();
 const revisions = new Map();
 const generations = new Map();
 const generation = ( id ) => generations.get( id ) || 0;
-const route = ( id ) => `/wpigma/v1/canvas/${ id }`;
+const route = ( id ) => `/pigment/v1/canvas/${ id }`;
 const readSnapshot = ( id ) =>
 	apiFetch( { path: route( id ) + '?snapshot=1' } );
 const loadSnapshot = async ( id ) => {
@@ -32,7 +32,7 @@ const persist = ( id, value, dispatch, copy = false ) => {
 							new Error(
 								'The new draft already has a saved canvas.'
 							),
-							{ code: 'wpigma_canvas_conflict' }
+							{ code: 'pigment_canvas_conflict' }
 						);
 					}
 					revisions.set( id, target.revision );
@@ -52,7 +52,7 @@ const persist = ( id, value, dispatch, copy = false ) => {
 				dispatch.saved( id, value );
 			} catch ( error ) {
 				if (
-					error.code === 'wpigma_canvas_conflict' ||
+					error.code === 'pigment_canvas_conflict' ||
 					! revisions.has( id )
 				) {
 					revisions.delete( id );
@@ -70,7 +70,7 @@ const persist = ( id, value, dispatch, copy = false ) => {
 	} );
 	return pending;
 };
-export const canvasStore = createReduxStore( 'wpigma/canvas', {
+export const canvasStore = createReduxStore( 'pigment/canvas', {
 	reducer( state = {}, action ) {
 		const entry = state[ action.id ] || {};
 		switch ( action.type ) {

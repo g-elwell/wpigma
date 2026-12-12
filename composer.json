@@ -1,5 +1,5 @@
 {
-  "name": "wpigma/wpigma",
+  "name": "pigment/pigment",
   "description": "Visual design workspace for WordPress block themes",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",

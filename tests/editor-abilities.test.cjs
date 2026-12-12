@@ -13,13 +13,13 @@ test( 'contextual abilities share editor state, preserve draft identity and reje
 	let selected = { type: 'canvas' };
 	const board = { active: 'one', frames: [ { id: 'one', name: 'One', source: 'composition', renderer: 'editor', width: 390, height: 600 } ] };
 	const readers = {
-		'wpigma/design': { getEditor: () => editor, isBusy: () => false },
-		'wpigma/canvas': { getCanvas: () => board, getStatus: () => 'saved' },
-		'wpigma/selection': { getSelection: () => selected },
+		'pigment/design': { getEditor: () => editor, isBusy: () => false },
+		'pigment/canvas': { getCanvas: () => board, getStatus: () => 'saved' },
+		'pigment/selection': { getSelection: () => selected },
 	};
 	const writers = {
-		'wpigma/selection': { selectItem: ( id, next ) => { assert.equal( id, 42 ); selected = next; } },
-		'wpigma/design': {
+		'pigment/selection': { selectItem: ( id, next ) => { assert.equal( id, 42 ); selected = next; } },
+		'pigment/design': {
 			replaceDocument: ( next ) => { editor = { ...editor, document: next, undo: [ ...editor.undo, editor.document ] }; },
 			undo: () => { editor = { ...editor, document: editor.undo.at( -1 ), undo: editor.undo.slice( 0, -1 ) }; },
 		},

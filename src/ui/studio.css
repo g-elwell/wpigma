@@ -1,792 +1,792 @@
 /* Shared Pigment component treatment, loaded after native layout styles.
  * Canvas document content is excluded from native control overrides.
  */
-.wpigma-app {
+.pigment-app {
 	border: 0;
-	color: var(--wpigma-ink);
-	font-size: var(--wpigma-text);
+	color: var(--pigment-ink);
+	font-size: var(--pigment-text);
 }
 
-.wpigma-header {
-	background-color: var(--wpigma-surface);
-	min-height: var(--wpigma-header-height);
-	padding: var(--wpigma-space-2) var(--wpigma-section-space);
-	gap: var(--wpigma-space-3);
+.pigment-header {
+	background-color: var(--pigment-surface);
+	min-height: var(--pigment-header-height);
+	padding: var(--pigment-space-2) var(--pigment-section-space);
+	gap: var(--pigment-space-3);
 }
 
-.wpigma-brand strong {
-	font-size: var(--wpigma-text-brand);
-	font-weight: var(--wpigma-weight-brand);
+.pigment-brand strong {
+	font-size: var(--pigment-text-brand);
+	font-weight: var(--pigment-weight-brand);
 	line-height: 1.1;
 	letter-spacing: -0.045em;
 }
 
-.wpigma-brand small {
-	font-size: var(--wpigma-text-small);
+.pigment-brand small {
+	font-size: var(--pigment-text-small);
 	margin-top: 0;
 }
 
-.wpigma-mark {
+.pigment-mark {
 	width: 28px;
 	height: 28px;
 	flex: 0 0 28px;
-	color: var(--wpigma-accent);
+	color: var(--pigment-accent);
 	background: transparent;
 	border-radius: 0;
 }
 
-.wpigma-draft-label {
+.pigment-draft-label {
 	padding: 3px 7px;
 }
 
-.wpigma-design-system {
-	padding: var(--wpigma-space-2);
+.pigment-design-system {
+	padding: var(--pigment-space-2);
 }
 
-.wpigma-navigation-heading {
-	font-size: var(--wpigma-text-heading);
-	font-weight: var(--wpigma-weight-medium);
+.pigment-navigation-heading {
+	font-size: var(--pigment-text-heading);
+	font-weight: var(--pigment-weight-medium);
 }
 
-.wpigma-frame-navigator .wpigma-section-row {
-	padding: var(--wpigma-section-space) var(--wpigma-space-3) var(--wpigma-space-2);
+.pigment-frame-navigator .pigment-section-row {
+	padding: var(--pigment-section-space) var(--pigment-space-3) var(--pigment-space-2);
 }
 
-.wpigma-nav-item.components-button {
-	min-height: var(--wpigma-control-height);
+.pigment-nav-item.components-button {
+	min-height: var(--pigment-control-height);
 	height: auto;
-	font-size: var(--wpigma-text);
+	font-size: var(--pigment-text);
 	margin: 1px 0;
-	padding: var(--wpigma-row-space) var(--wpigma-space-2);
+	padding: var(--pigment-row-space) var(--pigment-space-2);
 }
 
-.wpigma-frame-navigator > .wpigma-nav-item {
-	margin-inline: var(--wpigma-space-2);
-	width: calc(100% - 2 * var(--wpigma-space-2));
+.pigment-frame-navigator > .pigment-nav-item {
+	margin-inline: var(--pigment-space-2);
+	width: calc(100% - 2 * var(--pigment-space-2));
 }
 
-.wpigma-inspector-heading {
-	padding: var(--wpigma-section-space);
+.pigment-inspector-heading {
+	padding: var(--pigment-section-space);
 }
 
-.wpigma-inspector-heading h2 {
-	margin: 0 0 var(--wpigma-space-half);
-	font-size: var(--wpigma-text-heading);
-	font-weight: var(--wpigma-weight-semibold);
+.pigment-inspector-heading h2 {
+	margin: 0 0 var(--pigment-space-half);
+	font-size: var(--pigment-text-heading);
+	font-weight: var(--pigment-weight-semibold);
 }
 
-.wpigma-inspector-heading small {
-	font-size: var(--wpigma-text-small);
+.pigment-inspector-heading small {
+	font-size: var(--pigment-text-small);
 	text-transform: none;
 	letter-spacing: 0;
 }
 
-.wpigma-inspector .components-panel__body {
-	padding: var(--wpigma-section-space);
-	border-color: var(--wpigma-border);
+.pigment-inspector .components-panel__body {
+	padding: var(--pigment-section-space);
+	border-color: var(--pigment-border);
 }
 
-.wpigma-inspector .components-panel__body-title {
-	margin: calc(-1 * var(--wpigma-section-space));
+.pigment-inspector .components-panel__body-title {
+	margin: calc(-1 * var(--pigment-section-space));
 }
 
-.wpigma-inspector .components-panel__body.is-opened > .components-panel__body-title {
-	margin-bottom: var(--wpigma-space-2);
+.pigment-inspector .components-panel__body.is-opened > .components-panel__body-title {
+	margin-bottom: var(--pigment-space-2);
 }
 
-.wpigma-inspector .components-panel__body-toggle {
-	min-height: var(--wpigma-section-height);
-	padding: var(--wpigma-space-2) var(--wpigma-section-space);
-	font-size: var(--wpigma-text);
-	font-weight: var(--wpigma-weight-medium);
+.pigment-inspector .components-panel__body-toggle {
+	min-height: var(--pigment-section-height);
+	padding: var(--pigment-space-2) var(--pigment-section-space);
+	font-size: var(--pigment-text);
+	font-weight: var(--pigment-weight-medium);
 }
 
-.wpigma-field {
-	padding: var(--wpigma-row-space) 0;
-	border-color: var(--wpigma-soft-border);
+.pigment-field {
+	padding: var(--pigment-row-space) 0;
+	border-color: var(--pigment-soft-border);
 }
 
-.wpigma-field.is-compact {
+.pigment-field.is-compact {
 	grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
 }
 
-.wpigma-field-heading strong {
-	color: var(--wpigma-muted);
-	font-size: var(--wpigma-text);
-	font-weight: var(--wpigma-weight-medium);
+.pigment-field-heading strong {
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text);
+	font-weight: var(--pigment-weight-medium);
 }
 
-.wpigma-field-heading .wpigma-inherited,
-.wpigma-field-heading .wpigma-override {
-	font-size: var(--wpigma-text-small);
+.pigment-field-heading .pigment-inherited,
+.pigment-field-heading .pigment-override {
+	font-size: var(--pigment-text-small);
 }
 
-.wpigma-token-grid {
-	gap: var(--wpigma-space-2);
+.pigment-token-grid {
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-token-grid .wpigma-palette-tile {
-	padding: var(--wpigma-space-1);
+.pigment-token-grid .pigment-palette-tile {
+	padding: var(--pigment-space-1);
 	min-height: 0;
-	border-radius: var(--wpigma-radius);
+	border-radius: var(--pigment-radius);
 }
 
-.wpigma-token-preview {
-	height: var(--wpigma-swatch-height);
-	min-height: var(--wpigma-swatch-height);
-	border-color: var(--wpigma-control-border);
+.pigment-token-preview {
+	height: var(--pigment-swatch-height);
+	min-height: var(--pigment-swatch-height);
+	border-color: var(--pigment-control-border);
 }
 
-.wpigma-palette-tile:hover:not(.is-selected) {
-	background: var(--wpigma-hover);
+.pigment-palette-tile:hover:not(.is-selected) {
+	background: var(--pigment-hover);
 }
 
-.wpigma-frame-bar {
-	color: var(--wpigma-muted);
-	font-size: var(--wpigma-text-small);
+.pigment-frame-bar {
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
 }
 
-.wpigma-frame-viewport {
-	box-shadow: var(--wpigma-shadow-frame);
-	outline: 1px solid var(--wpigma-control-border);
+.pigment-frame-viewport {
+	box-shadow: var(--pigment-shadow-frame);
+	outline: 1px solid var(--pigment-control-border);
 }
 
-.wpigma-preview-card.is-selected .wpigma-frame-viewport {
-	outline: 2px solid var(--wpigma-accent);
+.pigment-preview-card.is-selected .pigment-frame-viewport {
+	outline: 2px solid var(--pigment-accent);
 }
 
-.wpigma-floating-tools {
-	border-radius: var(--wpigma-toolbar-radius);
-	box-shadow: var(--wpigma-shadow);
-	padding: var(--wpigma-space-1);
-	gap: var(--wpigma-space-1);
+.pigment-floating-tools {
+	border-radius: var(--pigment-toolbar-radius);
+	box-shadow: var(--pigment-shadow);
+	padding: var(--pigment-space-1);
+	gap: var(--pigment-space-1);
 }
 
-.wpigma-segment {
-	background: var(--wpigma-subtle);
-	border-radius: var(--wpigma-radius);
+.pigment-segment {
+	background: var(--pigment-subtle);
+	border-radius: var(--pigment-radius);
 }
 
-.wpigma-segment .components-button {
-	min-height: var(--wpigma-control-height);
+.pigment-segment .components-button {
+	min-height: var(--pigment-control-height);
 	height: auto;
-	font-size: var(--wpigma-text);
+	font-size: var(--pigment-text);
 }
 
-.wpigma-canvas-footer {
-	background: var(--wpigma-surface);
-	color: var(--wpigma-muted);
-	padding: var(--wpigma-space-1) var(--wpigma-space-3);
+.pigment-canvas-footer {
+	background: var(--pigment-surface);
+	color: var(--pigment-muted);
+	padding: var(--pigment-space-1) var(--pigment-space-3);
 }
 
-.wpigma-canvas-footer {
+.pigment-canvas-footer {
 	background: transparent;
 	border-color: transparent;
 }
 
-.wpigma-frame-placeholder {
-	font-size: var(--wpigma-text-heading);
-	padding: var(--wpigma-space-4);
+.pigment-frame-placeholder {
+	font-size: var(--pigment-text-heading);
+	padding: var(--pigment-space-4);
 	text-align: center;
 }
 
-.wpigma-frame-bar .wpigma-frame-size,
-.wpigma-zoom span {
+.pigment-frame-bar .pigment-frame-size,
+.pigment-zoom span {
 	font-variant-numeric: tabular-nums;
 }
 
-.wpigma-frame-bar .wpigma-frame-name {
-	color: var(--wpigma-ink);
+.pigment-frame-bar .pigment-frame-name {
+	color: var(--pigment-ink);
 }
 
 
-.wpigma-frame-bar .components-button {
+.pigment-frame-bar .components-button {
 	flex-shrink: 0;
 }
 
-.wpigma-inspector-scope,
-.wpigma-frame-inspector {
-	padding: var(--wpigma-section-space);
+.pigment-inspector-scope,
+.pigment-frame-inspector {
+	padding: var(--pigment-section-space);
 }
 
-.wpigma-layer-name.components-button,
-.wpigma-layer-node.components-button {
-	min-height: var(--wpigma-control-height);
-	border-radius: var(--wpigma-radius);
+.pigment-layer-name.components-button,
+.pigment-layer-node.components-button {
+	min-height: var(--pigment-control-height);
+	border-radius: var(--pigment-radius);
 }
 
-.wpigma-layer-row:not(.is-active, .contains-selection):hover {
-	background: var(--wpigma-hover);
+.pigment-layer-row:not(.is-active, .contains-selection):hover {
+	background: var(--pigment-hover);
 }
 
-.wpigma-nav-item.components-button:hover:not(.is-active) {
-	background: var(--wpigma-hover);
+.pigment-nav-item.components-button:hover:not(.is-active) {
+	background: var(--pigment-hover);
 }
 
-.wpigma-layer-row.is-active .components-button {
-	color: var(--wpigma-accent-ink);
+.pigment-layer-row.is-active .components-button {
+	color: var(--pigment-accent-ink);
 }
 
-.wpigma-layer-toggle.components-button {
-	min-height: var(--wpigma-control-height);
+.pigment-layer-toggle.components-button {
+	min-height: var(--pigment-control-height);
 }
 
-.wpigma-token-detail {
-	border-radius: var(--wpigma-radius);
+.pigment-token-detail {
+	border-radius: var(--pigment-radius);
 }
 
-.wpigma-token-layers > div {
-	border: 1px solid var(--wpigma-border);
-	border-radius: var(--wpigma-radius);
-	padding: var(--wpigma-space-2);
+.pigment-token-layers > div {
+	border: 1px solid var(--pigment-border);
+	border-radius: var(--pigment-radius);
+	padding: var(--pigment-space-2);
 }
 
-.wpigma-token-layers > div:first-of-type {
-	border-color: var(--wpigma-accent);
-	background: var(--wpigma-selected);
+.pigment-token-layers > div:first-of-type {
+	border-color: var(--pigment-accent);
+	background: var(--pigment-selected);
 }
 
-.wpigma-token-origin {
-	color: var(--wpigma-muted);
+.pigment-token-origin {
+	color: var(--pigment-muted);
 }
 
-:is(#wpigma-root :is(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
-	font-family: var(--wpigma-font);
-	font-size: var(--wpigma-text);
-	background-color: var(--wpigma-surface);
-	color: var(--wpigma-ink);
-	border-color: var(--wpigma-control-edge);
-	border-radius: var(--wpigma-radius);
-	caret-color: var(--wpigma-accent);
+:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
+	font-family: var(--pigment-font);
+	font-size: var(--pigment-text);
+	background-color: var(--pigment-surface);
+	color: var(--pigment-ink);
+	border-color: var(--pigment-control-edge);
+	border-radius: var(--pigment-radius);
+	caret-color: var(--pigment-accent);
 }
 
-:is(#wpigma-root :is(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
-	min-height: var(--wpigma-control-height);
+:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
+	min-height: var(--pigment-control-height);
 }
 
-:is(#wpigma-root :is(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) .components-input-control__backdrop {
-	border-color: var(--wpigma-control-edge);
-	border-radius: var(--wpigma-radius);
+:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) .components-input-control__backdrop {
+	border-color: var(--pigment-control-edge);
+	border-radius: var(--pigment-radius);
 }
 
-:is(#wpigma-root :is(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button {
-	font-family: var(--wpigma-font);
-	font-size: var(--wpigma-text);
+:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) .components-button {
+	font-family: var(--pigment-font);
+	font-size: var(--pigment-text);
 }
 
-:is(#wpigma-root :is(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) :is(.components-button.is-primary, .components-button.is-secondary, .components-button.is-tertiary) {
-	border-radius: var(--wpigma-radius);
+:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-button.is-primary, .components-button.is-secondary, .components-button.is-tertiary) {
+	border-radius: var(--pigment-radius);
 }
 
-:is(#wpigma-root :is(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) :is(.components-button, input, select, textarea, summary):focus-visible {
-	outline: var(--wpigma-focus-ring);
+:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-button, input, select, textarea, summary):focus-visible {
+	outline: var(--pigment-focus-ring);
 	outline-offset: 2px;
 }
 
-:is(#wpigma-root :is(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) :is(input, textarea)::placeholder {
-	color: var(--wpigma-muted);
+:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) :is(input, textarea)::placeholder {
+	color: var(--pigment-muted);
 	opacity: 1;
 }
 
-:is(#wpigma-root :is(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:disabled {
+:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) .components-button:disabled {
 	cursor: not-allowed;
 }
 
-:is(#wpigma-root :is(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) ::selection {
-	background: var(--wpigma-selected);
-	color: var(--wpigma-ink);
+:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) ::selection {
+	background: var(--pigment-selected);
+	color: var(--pigment-ink);
 }
 
-body:has(#wpigma-root) :is(.wpigma-token-popover .components-popover__content, .components-modal__frame:not(.wpigma-composition-dialog)) {
-	border-radius: var(--wpigma-panel-radius);
-	box-shadow: var(--wpigma-shadow);
-	color: var(--wpigma-ink);
+body:has(#pigment-root) :is(.pigment-token-popover .components-popover__content, .components-modal__frame:not(.pigment-composition-dialog)) {
+	border-radius: var(--pigment-panel-radius);
+	box-shadow: var(--pigment-shadow);
+	color: var(--pigment-ink);
 }
 
-body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) {
-	font: var(--wpigma-weight-regular) var(--wpigma-text) / var(--wpigma-leading-normal) var(--wpigma-font);
+body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog) {
+	font: var(--pigment-weight-regular) var(--pigment-text) / var(--pigment-leading-normal) var(--pigment-font);
 }
 
-body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) .components-modal__header-heading {
-	font-size: var(--wpigma-text-title);
-	font-weight: var(--wpigma-weight-semibold);
+body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog) .components-modal__header-heading {
+	font-size: var(--pigment-text-title);
+	font-weight: var(--pigment-weight-semibold);
 }
 
 @media (min-width: 901px) {
 
 	/* Keep grid track widths tied to the resizable panel values. The gutters
 	   are inside those tracks, not additional grid columns. */
-	.wpigma-layout {
-		background: var(--wpigma-canvas);
-		padding: var(--wpigma-workspace-inset);
+	.pigment-layout {
+		background: var(--pigment-canvas);
+		padding: var(--pigment-workspace-inset);
 		gap: 0;
 	}
 
-	.wpigma-layout > .wpigma-left {
-		margin-right: var(--wpigma-workspace-inset);
+	.pigment-layout > .pigment-left {
+		margin-right: var(--pigment-workspace-inset);
 	}
 
-	.wpigma-layout > .wpigma-inspector {
-		margin-left: var(--wpigma-workspace-inset);
+	.pigment-layout > .pigment-inspector {
+		margin-left: var(--pigment-workspace-inset);
 	}
 
-	.wpigma-layout.is-left-collapsed > .wpigma-left {
+	.pigment-layout.is-left-collapsed > .pigment-left {
 		margin-right: 0;
 	}
 
-	.wpigma-layout.is-right-collapsed > .wpigma-inspector {
+	.pigment-layout.is-right-collapsed > .pigment-inspector {
 		margin-left: 0;
 	}
 
-	.wpigma-layout > :is(.wpigma-left, .wpigma-inspector) {
+	.pigment-layout > :is(.pigment-left, .pigment-inspector) {
 		border: 0;
 		border-radius: 0;
 		box-shadow: none;
 		min-width: 0;
 	}
 
-	.wpigma-layout > .wpigma-left {
-		border-inline-end: 1px solid var(--wpigma-border);
+	.pigment-layout > .pigment-left {
+		border-inline-end: 1px solid var(--pigment-border);
 	}
 
-	.wpigma-layout > .wpigma-inspector {
-		border-inline-start: 1px solid var(--wpigma-border);
+	.pigment-layout > .pigment-inspector {
+		border-inline-start: 1px solid var(--pigment-border);
 	}
 
-	.wpigma-layout > .wpigma-canvas {
+	.pigment-layout > .pigment-canvas {
 		border-radius: 0;
 	}
 
-	.wpigma-panel-resizer {
-		top: var(--wpigma-workspace-inset);
-		bottom: var(--wpigma-workspace-inset);
-		border-radius: var(--wpigma-radius);
+	.pigment-panel-resizer {
+		top: var(--pigment-workspace-inset);
+		bottom: var(--pigment-workspace-inset);
+		border-radius: var(--pigment-radius);
 	}
 
-	.wpigma-panel-resizer.is-left {
-		left: calc(var(--left-width) + var(--wpigma-workspace-inset) / 2 - 4px);
+	.pigment-panel-resizer.is-left {
+		left: calc(var(--left-width) + var(--pigment-workspace-inset) / 2 - 4px);
 	}
 
-	.wpigma-panel-resizer.is-right {
-		right: calc(var(--right-width) + var(--wpigma-workspace-inset) / 2 - 4px);
+	.pigment-panel-resizer.is-right {
+		right: calc(var(--right-width) + var(--pigment-workspace-inset) / 2 - 4px);
 	}
 }
 
 @media (max-width: 900px) {
 
-	.wpigma-layout {
+	.pigment-layout {
 		padding: 0;
 		gap: 0;
 	}
 
-	.wpigma-header {
-		padding: var(--wpigma-space-2);
-		gap: var(--wpigma-space-2);
+	.pigment-header {
+		padding: var(--pigment-space-2);
+		gap: var(--pigment-space-2);
 	}
 
-	.wpigma-inspector-heading,
-	.wpigma-inspector .components-panel__body {
-		padding: var(--wpigma-space-3);
+	.pigment-inspector-heading,
+	.pigment-inspector .components-panel__body {
+		padding: var(--pigment-space-3);
 	}
 
-	.wpigma-inspector .components-panel__body-title {
-		margin: calc(-1 * var(--wpigma-space-3));
+	.pigment-inspector .components-panel__body-title {
+		margin: calc(-1 * var(--pigment-space-3));
 	}
 
-	.wpigma-inspector .components-panel__body-toggle {
-		min-height: var(--wpigma-touch-height);
-		padding: var(--wpigma-space-2) var(--wpigma-space-3);
+	.pigment-inspector .components-panel__body-toggle {
+		min-height: var(--pigment-touch-height);
+		padding: var(--pigment-space-2) var(--pigment-space-3);
 	}
 
-	:is(.wpigma-left, .wpigma-inspector, .wpigma-header, .wpigma-mobile-tabs, .wpigma-floating-tools, .wpigma-frame-bar) .components-button:not(.wpigma-palette-tile) {
-		min-height: var(--wpigma-touch-height);
+	:is(.pigment-left, .pigment-inspector, .pigment-header, .pigment-mobile-tabs, .pigment-floating-tools, .pigment-frame-bar) .components-button:not(.pigment-palette-tile) {
+		min-height: var(--pigment-touch-height);
 	}
 
-	.wpigma-frame-bar {
-		height: var(--wpigma-touch-height);
+	.pigment-frame-bar {
+		height: var(--pigment-touch-height);
 	}
 
 
-	:is(#wpigma-root :is(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
-		min-height: var(--wpigma-touch-height);
+	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
+		min-height: var(--pigment-touch-height);
 		font-size: 16px;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 
-	:is(#wpigma-root :is(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo), body:has(#wpigma-root) :is(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button {
+	:is(#pigment-root :is(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo), body:has(#pigment-root) :is(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) .components-button {
 		transition: none;
 	}
 }
 
-.wpigma-chrome-icon {
-	width: var(--wpigma-icon-size);
-	height: var(--wpigma-icon-size);
-	stroke-width: var(--wpigma-icon-stroke);
+.pigment-chrome-icon {
+	width: var(--pigment-icon-size);
+	height: var(--pigment-icon-size);
+	stroke-width: var(--pigment-icon-stroke);
 	flex: 0 0 auto;
 	vertical-align: middle;
 }
 
-.wpigma-nav-item.components-button {
-	gap: var(--wpigma-space-2);
+.pigment-nav-item.components-button {
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-frame-bar .wpigma-chrome-icon {
-	width: var(--wpigma-icon-size);
-	height: var(--wpigma-icon-size);
+.pigment-frame-bar .pigment-chrome-icon {
+	width: var(--pigment-icon-size);
+	height: var(--pigment-icon-size);
 }
 
 /* Pigment hierarchy and property rows: separate selection from disclosure,
    group values with their source, and keep advanced editors subordinate. */
-.wpigma-design-system,
-.wpigma-frame-navigator {
-	padding-inline: var(--wpigma-space-2);
+.pigment-design-system,
+.pigment-frame-navigator {
+	padding-inline: var(--pigment-space-2);
 }
 
-.wpigma-frame-navigator .wpigma-section-row {
-	padding-inline: var(--wpigma-space-2);
+.pigment-frame-navigator .pigment-section-row {
+	padding-inline: var(--pigment-space-2);
 }
 
-.wpigma-section-row {
-	gap: var(--wpigma-space-2);
+.pigment-section-row {
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-add-frame.components-button {
-	min-width: var(--wpigma-control-height);
-	min-height: var(--wpigma-control-height);
-	width: var(--wpigma-control-height);
+.pigment-add-frame.components-button {
+	min-width: var(--pigment-control-height);
+	min-height: var(--pigment-control-height);
+	width: var(--pigment-control-height);
 	justify-content: center;
 	padding: 0;
 }
 
-.wpigma-layer-row {
+.pigment-layer-row {
 	margin: 1px 0;
 	gap: 0;
 }
 
-.wpigma-layer-row.contains-selection .wpigma-layer-label {
-	font-weight: var(--wpigma-weight-medium);
+.pigment-layer-row.contains-selection .pigment-layer-label {
+	font-weight: var(--pigment-weight-medium);
 }
 
-.wpigma-frame-list {
+.pigment-frame-list {
 	list-style: disc;
 	margin: 0;
 	padding: 0;
 }
 
 /* Hide visual bullets without removing native list semantics in WebKit. */
-.wpigma-frame-list > li::marker,
-.wpigma-layer-tree > li::marker {
+.pigment-frame-list > li::marker,
+.pigment-layer-tree > li::marker {
 	color: transparent;
 	font-size: 0;
 }
 
-.wpigma-layer-toggle.components-button {
+.pigment-layer-toggle.components-button {
 	flex: 0 0 24px;
 	width: 24px;
 	min-width: 24px;
 	padding: 0;
-	color: var(--wpigma-muted);
+	color: var(--pigment-muted);
 }
 
-.wpigma-layer-indent {
+.pigment-layer-indent {
 	flex: 0 0 24px;
 	width: 24px;
 }
 
-.wpigma-layer-name.components-button {
+.pigment-layer-name.components-button {
 	justify-content: flex-start;
-	gap: var(--wpigma-space-2);
-	padding: var(--wpigma-space-1);
+	gap: var(--pigment-space-2);
+	padding: var(--pigment-space-1);
 	min-width: 0;
 	text-align: left;
 }
 
-.wpigma-layer-name .wpigma-chrome-icon {
-	color: var(--wpigma-muted);
+.pigment-layer-name .pigment-chrome-icon {
+	color: var(--pigment-muted);
 }
 
-.wpigma-layer-row.is-active .wpigma-layer-name .wpigma-chrome-icon {
-	color: var(--wpigma-accent-ink);
+.pigment-layer-row.is-active .pigment-layer-name .pigment-chrome-icon {
+	color: var(--pigment-accent-ink);
 }
 
-.wpigma-layer-label {
+.pigment-layer-label {
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.wpigma-layer-tree {
-	margin: 0 0 0 var(--wpigma-space-3);
-	padding: 0 0 0 var(--wpigma-space-2);
-	border-color: var(--wpigma-border);
+.pigment-layer-tree {
+	margin: 0 0 0 var(--pigment-space-3);
+	padding: 0 0 0 var(--pigment-space-2);
+	border-color: var(--pigment-border);
 }
 
-.wpigma-frame-layer {
-	padding-bottom: var(--wpigma-space-1);
+.pigment-frame-layer {
+	padding-bottom: var(--pigment-space-1);
 }
 
-.wpigma-layout > .wpigma-inspector > .wpigma-inspector-heading {
+.pigment-layout > .pigment-inspector > .pigment-inspector-heading {
 	position: sticky;
 	top: 0;
 	z-index: 2;
-	background: var(--wpigma-surface);
+	background: var(--pigment-surface);
 }
 
-.wpigma-field {
-	padding-block: var(--wpigma-space-2);
+.pigment-field {
+	padding-block: var(--pigment-space-2);
 }
 
-.wpigma-field.is-compact {
+.pigment-field.is-compact {
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-field .wpigma-field-heading,
-.wpigma-field.is-compact .wpigma-field-heading {
+.pigment-field .pigment-field-heading,
+.pigment-field.is-compact .pigment-field-heading {
 	display: flex;
 	align-items: center;
-	gap: var(--wpigma-space-1);
+	gap: var(--pigment-space-1);
 	margin: 0;
 	min-width: 0;
 }
 
-.wpigma-field.is-complex .wpigma-field-heading {
-	margin-bottom: var(--wpigma-space-2);
+.pigment-field.is-complex .pigment-field-heading {
+	margin-bottom: var(--pigment-space-2);
 }
 
-.wpigma-property-label {
+.pigment-property-label {
 	display: grid;
-	gap: var(--wpigma-space-half);
+	gap: var(--pigment-space-half);
 	min-width: 0;
 	flex: 1;
 	line-height: 1.35;
 	overflow-wrap: anywhere;
 }
 
-.wpigma-property-label strong {
-	color: var(--wpigma-ink);
-	font-weight: var(--wpigma-weight-medium);
+.pigment-property-label strong {
+	color: var(--pigment-ink);
+	font-weight: var(--pigment-weight-medium);
 }
 
-.wpigma-property-source {
-	font-size: var(--wpigma-text-small);
-	color: var(--wpigma-muted);
+.pigment-property-source {
+	font-size: var(--pigment-text-small);
+	color: var(--pigment-muted);
 }
 
-.wpigma-property-source.is-override {
-	color: var(--wpigma-accent-ink);
-	font-weight: var(--wpigma-weight-medium);
+.pigment-property-source.is-override {
+	color: var(--pigment-accent-ink);
+	font-weight: var(--pigment-weight-medium);
 }
 
-.wpigma-field .wpigma-property-reset.components-button {
+.pigment-field .pigment-property-reset.components-button {
 	flex: 0 0 24px;
 	width: 24px;
 	min-height: 24px;
 	height: 24px;
 	justify-content: center;
 	padding: 0;
-	color: var(--wpigma-muted);
+	color: var(--pigment-muted);
 }
 
-.wpigma-property-control,
-.wpigma-property-control .components-base-control {
+.pigment-property-control,
+.pigment-property-control .components-base-control {
 	min-width: 0;
 	margin: 0;
 }
 
-.wpigma-property-control .components-base-control__field {
+.pigment-property-control .components-base-control__field {
 	margin: 0;
 }
 
-.wpigma-property-control .components-toggle-control {
+.pigment-property-control .components-toggle-control {
 	display: flex;
 	justify-content: flex-end;
 }
 
-.wpigma-property-complex summary {
+.pigment-property-complex summary {
 	cursor: pointer;
-	color: var(--wpigma-muted);
-	padding: var(--wpigma-space-2);
-	background: var(--wpigma-subtle);
-	border-radius: var(--wpigma-radius);
+	color: var(--pigment-muted);
+	padding: var(--pigment-space-2);
+	background: var(--pigment-subtle);
+	border-radius: var(--pigment-radius);
 }
 
-.wpigma-property-complex[open] summary {
-	margin-bottom: var(--wpigma-space-2);
+.pigment-property-complex[open] summary {
+	margin-bottom: var(--pigment-space-2);
 }
 
-.wpigma-colour-value {
+.pigment-colour-value {
 	display: flex;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 	align-items: center;
 }
 
-.wpigma-colour-value .components-base-control {
+.pigment-colour-value .components-base-control {
 	flex: 1;
 }
 
-.wpigma-property-swatch {
-	width: var(--wpigma-control-height);
-	height: var(--wpigma-control-height);
+.pigment-property-swatch {
+	width: var(--pigment-control-height);
+	height: var(--pigment-control-height);
 	flex: 0 0 auto;
-	border: 1px solid var(--wpigma-control-border);
-	border-radius: var(--wpigma-radius);
-	background: var(--wpigma-subtle);
+	border: 1px solid var(--pigment-control-border);
+	border-radius: var(--pigment-radius);
+	background: var(--pigment-subtle);
 }
 
-.wpigma-color-tools {
-	margin-top: var(--wpigma-space-2);
+.pigment-color-tools {
+	margin-top: var(--pigment-space-2);
 }
 
-.wpigma-token-section-meta {
+.pigment-token-section-meta {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	gap: var(--wpigma-space-1);
-	color: var(--wpigma-muted);
-	font-size: var(--wpigma-text-small);
-	margin-bottom: var(--wpigma-space-2);
+	gap: var(--pigment-space-1);
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+	margin-bottom: var(--pigment-space-2);
 }
 
-.wpigma-token-create {
+.pigment-token-create {
 	display: flex;
 	align-items: flex-end;
-	gap: var(--wpigma-space-2);
-	margin-top: var(--wpigma-space-3);
+	gap: var(--pigment-space-2);
+	margin-top: var(--pigment-space-3);
 }
 
-.wpigma-token-create .components-base-control {
+.pigment-token-create .components-base-control {
 	flex: 1;
 	min-width: 0;
 	margin: 0;
 }
 
-.wpigma-token-create .components-base-control__field {
+.pigment-token-create .components-base-control__field {
 	margin: 0;
 }
 
-.wpigma-token-create .components-button {
-	min-height: var(--wpigma-control-height);
-	gap: var(--wpigma-space-1);
+.pigment-token-create .components-button {
+	min-height: var(--pigment-control-height);
+	gap: var(--pigment-space-1);
 }
 
 @media (max-width: 900px) {
 
-	.wpigma-layer-toggle.components-button,
-	.wpigma-layer-indent {
-		flex-basis: var(--wpigma-touch-height);
-		width: var(--wpigma-touch-height);
+	.pigment-layer-toggle.components-button,
+	.pigment-layer-indent {
+		flex-basis: var(--pigment-touch-height);
+		width: var(--pigment-touch-height);
 	}
 
-	.wpigma-field .wpigma-property-reset.components-button {
-		flex-basis: var(--wpigma-touch-height);
-		width: var(--wpigma-touch-height);
-		height: var(--wpigma-touch-height);
-		min-height: var(--wpigma-touch-height);
+	.pigment-field .pigment-property-reset.components-button {
+		flex-basis: var(--pigment-touch-height);
+		width: var(--pigment-touch-height);
+		height: var(--pigment-touch-height);
+		min-height: var(--pigment-touch-height);
 	}
 
-	.wpigma-field.is-compact {
+	.pigment-field.is-compact {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
 	}
 
-	.wpigma-token-create {
+	.pigment-token-create {
 		flex-wrap: wrap;
 	}
 }
 
 /* Button state contract: a foreground and background always change together.
    Scope to app chrome and its portals, never the preview's theme. */
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button {
-	--wp-components-color-accent: var(--wpigma-accent);
-	color: var(--wpigma-ink);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button {
+	--wp-components-color-accent: var(--pigment-accent);
+	color: var(--pigment-ink);
 	background-color: transparent;
 	box-shadow: none;
-	border-radius: var(--wpigma-radius);
+	border-radius: var(--pigment-radius);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:where(:not(.wpigma-renderer-option, .wpigma-layer-name, .wpigma-layer-toggle)):not(:disabled):not([aria-disabled="true"]):hover {
-	color: var(--wpigma-ink);
-	background-color: var(--wpigma-hover);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--pigment-ink);
+	background-color: var(--pigment-hover);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:where(:not(.wpigma-renderer-option, .wpigma-layer-name, .wpigma-layer-toggle)):not(:disabled):not([aria-disabled="true"]):active {
-	color: var(--wpigma-ink);
-	background-color: var(--wpigma-pressed);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):not(:disabled):not([aria-disabled="true"]):active {
+	color: var(--pigment-ink);
+	background-color: var(--pigment-pressed);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:where(:not(.wpigma-renderer-option, .wpigma-layer-name, .wpigma-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected) {
-	color: var(--wpigma-accent-ink);
-	background-color: var(--wpigma-selected);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected) {
+	color: var(--pigment-accent-ink);
+	background-color: var(--pigment-selected);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:where(:not(.wpigma-renderer-option, .wpigma-layer-name, .wpigma-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected):not(:disabled):not([aria-disabled="true"]):hover {
-	color: var(--wpigma-accent-ink);
-	background-color: var(--wpigma-selected-hover);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button:where(:not(.pigment-renderer-option, .pigment-layer-name, .pigment-layer-toggle)):is([aria-pressed="true"], .is-active, .is-selected):not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--pigment-accent-ink);
+	background-color: var(--pigment-selected-hover);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-secondary {
-	color: var(--wpigma-ink);
-	background-color: var(--wpigma-surface);
-	box-shadow: inset 0 0 0 1px var(--wpigma-control-edge);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button.is-secondary {
+	color: var(--pigment-ink);
+	background-color: var(--pigment-surface);
+	box-shadow: inset 0 0 0 1px var(--pigment-control-edge);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-secondary:not(:disabled):not([aria-disabled="true"]):hover {
-	color: var(--wpigma-ink);
-	background-color: var(--wpigma-hover);
-	box-shadow: inset 0 0 0 1px var(--wpigma-control-edge);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button.is-secondary:not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--pigment-ink);
+	background-color: var(--pigment-hover);
+	box-shadow: inset 0 0 0 1px var(--pigment-control-edge);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-primary {
-	color: var(--wpigma-on-accent);
-	background-color: var(--wpigma-accent);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button.is-primary {
+	color: var(--pigment-on-accent);
+	background-color: var(--pigment-accent);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-primary:not(:disabled):not([aria-disabled="true"]):hover {
-	color: var(--wpigma-on-accent);
-	background-color: var(--wpigma-accent-hover);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button.is-primary:not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--pigment-on-accent);
+	background-color: var(--pigment-accent-hover);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-primary:not(:disabled):not([aria-disabled="true"]):active {
-	color: var(--wpigma-on-accent);
-	background-color: var(--wpigma-accent-active);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button.is-primary:not(:disabled):not([aria-disabled="true"]):active {
+	color: var(--pigment-on-accent);
+	background-color: var(--pigment-accent-active);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-destructive {
-	color: var(--wpigma-danger);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button.is-destructive {
+	color: var(--pigment-danger);
 	background-color: transparent;
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-destructive:not(:disabled):not([aria-disabled="true"]):hover {
-	color: var(--wpigma-danger);
-	background-color: var(--wpigma-danger-hover);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button.is-destructive:not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--pigment-danger);
+	background-color: var(--pigment-danger-hover);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-primary.is-destructive {
-	color: var(--wpigma-on-accent);
-	background-color: var(--wpigma-danger);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button.is-primary.is-destructive {
+	color: var(--pigment-on-accent);
+	background-color: var(--pigment-danger);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button.is-primary.is-destructive:not(:disabled):not([aria-disabled="true"]):hover {
-	color: var(--wpigma-on-accent);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button.is-primary.is-destructive:not(:disabled):not([aria-disabled="true"]):hover {
+	color: var(--pigment-on-accent);
 	background-color: #8c2025;
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:focus:not(:focus-visible) {
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button:focus:not(:focus-visible) {
 	box-shadow: none;
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:focus-visible {
-	outline: var(--wpigma-focus-ring);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button:focus-visible {
+	outline: var(--pigment-focus-ring);
 	outline-offset: 2px;
 	box-shadow: none;
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-mobile-tabs, .wpigma-left, .wpigma-inspector, .wpigma-floating-tools, .wpigma-frame-bar, .wpigma-active-toolbar, .wpigma-canvas-toolbar, .wpigma-canvas-controls, .wpigma-frame-actions, .wpigma-story-demo, .wpigma-empty-canvas, .wpigma-preview-error, .wpigma-canvas > .components-notice), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-colour-modal, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .wpigma-frame-dialog, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button:is(:disabled, [aria-disabled="true"]) {
-	color: var(--wpigma-disabled-ink);
-	background-color: var(--wpigma-disabled-surface);
+:is(#pigment-root :where(.pigment-header, .pigment-mobile-tabs, .pigment-left, .pigment-inspector, .pigment-floating-tools, .pigment-frame-bar, .pigment-active-toolbar, .pigment-canvas-toolbar, .pigment-canvas-controls, .pigment-frame-actions, .pigment-story-demo, .pigment-empty-canvas, .pigment-preview-error, .pigment-canvas > .components-notice), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-colour-modal, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .pigment-frame-dialog, .components-modal__frame:not(.pigment-composition-dialog))) .components-button:is(:disabled, [aria-disabled="true"]) {
+	color: var(--pigment-disabled-ink);
+	background-color: var(--pigment-disabled-surface);
 	box-shadow: none;
 	opacity: 1;
 	cursor: not-allowed;
@@ -795,438 +795,438 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 /* Layer selection belongs to the whole row, rather than its individual
  * buttons.
  */
-#wpigma-root .wpigma-layer-row .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle) {
+#pigment-root .pigment-layer-row .components-button:is(.pigment-layer-name, .pigment-layer-toggle) {
 	background-color: transparent;
 }
 
-#wpigma-root .wpigma-layer-row:is(.is-active, .contains-selection) .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle) {
-	color: var(--wpigma-ink);
+#pigment-root .pigment-layer-row:is(.is-active, .contains-selection) .components-button:is(.pigment-layer-name, .pigment-layer-toggle) {
+	color: var(--pigment-ink);
 	background-color: transparent;
 }
 
-#wpigma-root .wpigma-layer-row .components-button:is(.wpigma-layer-name, .wpigma-layer-toggle):hover {
+#pigment-root .pigment-layer-row .components-button:is(.pigment-layer-name, .pigment-layer-toggle):hover {
 	background-color: transparent;
 }
 
-#wpigma-root .wpigma-layer-row .components-button:focus:not(:focus-visible) {
+#pigment-root .pigment-layer-row .components-button:focus:not(:focus-visible) {
 	outline: none;
 	box-shadow: none;
 }
 
-#wpigma-root .wpigma-layer-row .components-button:focus-visible {
+#pigment-root .pigment-layer-row .components-button:focus-visible {
 	outline-offset: -2px;
 }
 
-.wpigma-header-actions {
-	gap: var(--wpigma-space-2);
+.pigment-header-actions {
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-design-system,
-.wpigma-frame-navigator {
-	padding-inline: var(--wpigma-space-3);
+.pigment-design-system,
+.pigment-frame-navigator {
+	padding-inline: var(--pigment-space-3);
 }
 
-.wpigma-frame-navigator .wpigma-section-row {
-	padding-inline: var(--wpigma-space-2);
+.pigment-frame-navigator .pigment-section-row {
+	padding-inline: var(--pigment-space-2);
 }
 
-.wpigma-layer-tree {
-	margin-inline-start: var(--wpigma-space-3);
-	padding-inline-start: var(--wpigma-space-2);
+.pigment-layer-tree {
+	margin-inline-start: var(--pigment-space-3);
+	padding-inline-start: var(--pigment-space-2);
 }
 
-.wpigma-frame-bar {
+.pigment-frame-bar {
 	height: auto;
 	min-height: 38px;
-	padding: var(--wpigma-space-1) var(--wpigma-space-1) var(--wpigma-space-2);
-	gap: var(--wpigma-space-1);
+	padding: var(--pigment-space-1) var(--pigment-space-1) var(--pigment-space-2);
+	gap: var(--pigment-space-1);
 }
 
-.wpigma-renderer-switch {
+.pigment-renderer-switch {
 	position: relative;
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	flex: 0 0 auto;
 	align-items: stretch;
 	isolation: isolate;
-	padding: var(--wpigma-space-half);
-	border: 1px solid var(--wpigma-border);
-	border-radius: var(--wpigma-radius);
-	background: var(--wpigma-subtle);
+	padding: var(--pigment-space-half);
+	border: 1px solid var(--pigment-border);
+	border-radius: var(--pigment-radius);
+	background: var(--pigment-subtle);
 }
 
-.wpigma-renderer-indicator {
+.pigment-renderer-indicator {
 	position: absolute;
 	z-index: -1;
 	inset: 2px auto 2px 2px;
 	width: calc((100% - 4px) / 2);
-	border-radius: var(--wpigma-radius-small);
-	background: var(--wpigma-surface);
-	box-shadow: var(--wpigma-shadow-control);
+	border-radius: var(--pigment-radius-small);
+	background: var(--pigment-surface);
+	box-shadow: var(--pigment-shadow-control);
 	transform: translateX(0);
 	transition: transform 160ms ease-out;
 	pointer-events: none;
 }
 
-.wpigma-renderer-switch[data-renderer="frontend"] .wpigma-renderer-indicator {
+.pigment-renderer-switch[data-renderer="frontend"] .pigment-renderer-indicator {
 	transform: translateX(100%);
 }
 
-#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button {
+#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button {
 	height: auto;
-	min-height: var(--wpigma-control-compact);
-	padding: var(--wpigma-space-half) var(--wpigma-space-2);
+	min-height: var(--pigment-control-compact);
+	padding: var(--pigment-space-half) var(--pigment-space-2);
 	justify-content: center;
-	font-size: var(--wpigma-text-small);
-	color: var(--wpigma-muted);
+	font-size: var(--pigment-text-small);
+	color: var(--pigment-muted);
 	background-color: transparent;
 	white-space: nowrap;
 	box-shadow: none;
 }
 
-#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button[aria-pressed="true"] {
-	color: var(--wpigma-ink);
-	font-weight: var(--wpigma-weight-medium);
+#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button[aria-pressed="true"] {
+	color: var(--pigment-ink);
+	font-weight: var(--pigment-weight-medium);
 	background-color: transparent;
 }
 
-#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button:not(:disabled):not([aria-pressed="true"]):hover {
-	color: var(--wpigma-ink);
+#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button:not(:disabled):not([aria-pressed="true"]):hover {
+	color: var(--pigment-ink);
 	background-color: transparent;
 }
 
-#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button:focus-visible {
+#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button:focus-visible {
 	outline-offset: -2px;
 }
 
-#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button:disabled {
-	color: var(--wpigma-disabled-ink);
+#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button:disabled {
+	color: var(--pigment-disabled-ink);
 }
 
 @media (max-width: 900px) {
 
-	.wpigma-frame-bar {
-		min-height: var(--wpigma-touch-height);
+	.pigment-frame-bar {
+		min-height: var(--pigment-touch-height);
 		flex-wrap: wrap;
 		height: auto;
 	}
 
-	#wpigma-root .wpigma-frame-bar .wpigma-renderer-option.components-button {
-		min-height: var(--wpigma-touch-height);
+	#pigment-root .pigment-frame-bar .pigment-renderer-option.components-button {
+		min-height: var(--pigment-touch-height);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 
-	.wpigma-renderer-indicator {
+	.pigment-renderer-indicator {
 		transition: none;
 	}
 }
 
 @container (max-width: 360px) {
 
-	.wpigma-frame-bar .wpigma-frame-size {
+	.pigment-frame-bar .pigment-frame-size {
 		display: none;
 	}
 }
 
 @container (max-width: 210px) {
 
-	.wpigma-frame-bar {
+	.pigment-frame-bar {
 		flex-wrap: wrap;
 	}
 
-	.wpigma-frame-bar .wpigma-frame-name {
+	.pigment-frame-bar .pigment-frame-name {
 		flex-basis: 100%;
 	}
 }
 
-.wpigma-colour-trigger.components-button {
+.pigment-colour-trigger.components-button {
 	display: flex;
 	width: 100%;
 	height: auto;
-	min-height: var(--wpigma-control-height);
-	gap: var(--wpigma-space-2);
-	padding: var(--wpigma-space-2);
+	min-height: var(--pigment-control-height);
+	gap: var(--pigment-space-2);
+	padding: var(--pigment-space-2);
 	text-align: left;
 }
 
-.wpigma-colour-swatch {
+.pigment-colour-swatch {
 	display: block;
 	position: relative;
 	flex: 0 0 28px;
 	width: 28px;
 	height: 28px;
-	border: 1px solid var(--wpigma-control-border);
-	border-radius: var(--wpigma-radius);
+	border: 1px solid var(--pigment-control-border);
+	border-radius: var(--pigment-radius);
 	overflow: hidden;
-	background-color: var(--wpigma-surface);
-	background-image: conic-gradient(var(--wpigma-border) 25%, transparent 0 50%, var(--wpigma-border) 0 75%, transparent 0);
+	background-color: var(--pigment-surface);
+	background-image: conic-gradient(var(--pigment-border) 25%, transparent 0 50%, var(--pigment-border) 0 75%, transparent 0);
 	background-size: 10px 10px;
 }
 
-.wpigma-colour-swatch > span {
+.pigment-colour-swatch > span {
 	position: absolute;
 	inset: 0;
 }
 
-.wpigma-colour-option-label {
+.pigment-colour-option-label {
 	display: grid;
 	flex: 1;
 	min-width: 0;
-	gap: var(--wpigma-space-half);
+	gap: var(--pigment-space-half);
 	line-height: 1.3;
 }
 
-.wpigma-colour-option-label strong,
-.wpigma-colour-option-label small {
+.pigment-colour-option-label strong,
+.pigment-colour-option-label small {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.wpigma-colour-option-label small {
-	color: var(--wpigma-muted);
-	font-size: var(--wpigma-text-small);
+.pigment-colour-option-label small {
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
 }
 
-.wpigma-colour-popover .components-popover__content {
-	border-radius: var(--wpigma-panel-radius);
-	box-shadow: var(--wpigma-shadow);
+.pigment-colour-popover .components-popover__content {
+	border-radius: var(--pigment-panel-radius);
+	box-shadow: var(--pigment-shadow);
 }
 
-.wpigma-colour-popover .wpigma-colour-chooser {
+.pigment-colour-popover .pigment-colour-chooser {
 	width: min(280px, 86vw);
 	box-sizing: border-box;
-	padding: var(--wpigma-space-3);
+	padding: var(--pigment-space-3);
 }
 
-.wpigma-colour-chooser {
+.pigment-colour-chooser {
 	display: grid;
-	gap: var(--wpigma-space-2);
-	font: var(--wpigma-text) / 1.4 var(--wpigma-font);
-	color: var(--wpigma-ink);
+	gap: var(--pigment-space-2);
+	font: var(--pigment-text) / 1.4 var(--pigment-font);
+	color: var(--pigment-ink);
 }
 
-.wpigma-colour-modes {
+.pigment-colour-modes {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--wpigma-space-half);
-	background: var(--wpigma-subtle);
-	border-radius: var(--wpigma-radius);
-	padding: var(--wpigma-space-half);
+	gap: var(--pigment-space-half);
+	background: var(--pigment-subtle);
+	border-radius: var(--pigment-radius);
+	padding: var(--pigment-space-half);
 }
 
-.wpigma-colour-modes .components-button {
+.pigment-colour-modes .components-button {
 	justify-content: center;
-	min-height: var(--wpigma-control-height);
+	min-height: var(--pigment-control-height);
 }
 
-.wpigma-colour-options {
+.pigment-colour-options {
 	display: grid;
-	gap: var(--wpigma-space-half);
+	gap: var(--pigment-space-half);
 	max-height: min(280px, 40dvh);
 	overflow-y: auto;
-	padding: var(--wpigma-space-half);
+	padding: var(--pigment-space-half);
 }
 
-.wpigma-colour-option.components-button {
+.pigment-colour-option.components-button {
 	height: auto;
-	min-height: var(--wpigma-control-height);
-	padding: var(--wpigma-space-1) var(--wpigma-space-2);
-	gap: var(--wpigma-space-2);
+	min-height: var(--pigment-control-height);
+	padding: var(--pigment-space-1) var(--pigment-space-2);
+	gap: var(--pigment-space-2);
 	text-align: left;
 }
 
-.wpigma-colour-custom {
+.pigment-colour-custom {
 	display: grid;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 	min-width: 0;
 }
 
-.wpigma-colour-custom > .components-button {
+.pigment-colour-custom > .components-button {
 	justify-content: center;
 }
 
-.wpigma-colour-inline {
+.pigment-colour-inline {
 	border: 0;
 	padding: 0;
-	margin: 0 0 var(--wpigma-space-3);
+	margin: 0 0 var(--pigment-space-3);
 	min-width: 0;
 }
 
-.wpigma-colour-inline legend {
-	font-weight: var(--wpigma-weight-medium);
-	font-size: var(--wpigma-text);
-	margin-bottom: var(--wpigma-space-2);
+.pigment-colour-inline legend {
+	font-weight: var(--pigment-weight-medium);
+	font-size: var(--pigment-text);
+	margin-bottom: var(--pigment-space-2);
 }
 
-.wpigma-colour-modal {
+.pigment-colour-modal {
 	width: min(420px, 95vw);
 	max-height: 90dvh;
 }
 
 @media (max-width: 900px) {
 
-	.wpigma-colour-trigger.components-button,
-	.wpigma-colour-option.components-button,
-	.wpigma-colour-modes .components-button,
-	.wpigma-colour-custom > .components-button {
-		min-height: var(--wpigma-touch-height);
+	.pigment-colour-trigger.components-button,
+	.pigment-colour-option.components-button,
+	.pigment-colour-modes .components-button,
+	.pigment-colour-custom > .components-button {
+		min-height: var(--pigment-touch-height);
 	}
 }
 
-.wpigma-value-field,
-.wpigma-value-custom,
-.wpigma-box-field {
+.pigment-value-field,
+.pigment-value-custom,
+.pigment-box-field {
 	display: grid;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 	min-width: 0;
 }
 
-.wpigma-value-sample {
+.pigment-value-sample {
 	display: grid;
 	place-items: center;
 	min-height: 42px;
 	max-height: 100px;
 	width: 100%;
 	box-sizing: border-box;
-	border: 1px solid var(--wpigma-control-border);
-	background-color: var(--wpigma-subtle);
+	border: 1px solid var(--pigment-control-border);
+	background-color: var(--pigment-subtle);
 	overflow: hidden;
 	line-height: 1;
 }
 
-.wpigma-value-input {
+.pigment-value-input {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 	align-items: end;
 }
 
-.wpigma-value-field .components-base-control,
-.wpigma-value-custom .components-base-control {
+.pigment-value-field .components-base-control,
+.pigment-value-custom .components-base-control {
 	margin: 0;
 	min-width: 0;
 }
 
-.wpigma-box-modes,
-.wpigma-unit-options {
+.pigment-box-modes,
+.pigment-unit-options {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--wpigma-space-1);
-	padding: var(--wpigma-space-half);
-	background: var(--wpigma-subtle);
-	border-radius: var(--wpigma-radius);
+	gap: var(--pigment-space-1);
+	padding: var(--pigment-space-half);
+	background: var(--pigment-subtle);
+	border-radius: var(--pigment-radius);
 }
 
-.wpigma-box-modes .components-button {
+.pigment-box-modes .components-button {
 	flex: 1;
 	justify-content: center;
 }
 
-.wpigma-box-grid {
+.pigment-box-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-box-grid > div {
+.pigment-box-grid > div {
 	min-width: 0;
 	display: grid;
-	gap: var(--wpigma-space-1);
+	gap: var(--pigment-space-1);
 }
 
-.wpigma-value-custom .components-button {
+.pigment-value-custom .components-button {
 	justify-content: center;
 }
 
-.wpigma-value-custom small {
-	color: var(--wpigma-muted);
+.pigment-value-custom small {
+	color: var(--pigment-muted);
 }
 
-.wpigma-visual-choices {
+.pigment-visual-choices {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: var(--wpigma-space-half);
-	padding: var(--wpigma-space-half);
-	background: var(--wpigma-subtle);
-	border-radius: var(--wpigma-radius);
+	gap: var(--pigment-space-half);
+	padding: var(--pigment-space-half);
+	background: var(--pigment-subtle);
+	border-radius: var(--pigment-radius);
 }
 
-.wpigma-visual-choices .components-button {
+.pigment-visual-choices .components-button {
 	display: grid;
 	place-items: center;
-	min-height: var(--wpigma-control-height);
+	min-height: var(--pigment-control-height);
 	padding: 6px;
 }
 
-.wpigma-alignment-mark {
+.pigment-alignment-mark {
 	display: flex;
 	flex-direction: column;
 	gap: 3px;
 	width: 18px;
 }
 
-.wpigma-alignment-mark > span {
+.pigment-alignment-mark > span {
 	height: 2px;
 	width: 100%;
 	background: currentcolor;
 }
 
-.wpigma-alignment-mark > span:nth-child(2) {
+.pigment-alignment-mark > span:nth-child(2) {
 	width: 65%;
 }
 
-.wpigma-shadow-layers,
-.wpigma-shadow-layer {
+.pigment-shadow-layers,
+.pigment-shadow-layer {
 	display: grid;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 	min-width: 0;
 }
 
-.wpigma-shadow-layer {
-	border: 1px solid var(--wpigma-control-border);
-	padding: var(--wpigma-space-2);
-	border-radius: var(--wpigma-radius);
+.pigment-shadow-layer {
+	border: 1px solid var(--pigment-control-border);
+	padding: var(--pigment-space-2);
+	border-radius: var(--pigment-radius);
 }
 
-.wpigma-shadow-layer-actions {
+.pigment-shadow-layer-actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--wpigma-space-1);
+	gap: var(--pigment-space-1);
 }
 
 @media (max-width: 900px) {
 
-	.wpigma-visual-choices .components-button {
-		min-height: var(--wpigma-touch-height);
+	.pigment-visual-choices .components-button {
+		min-height: var(--pigment-touch-height);
 	}
 }
 
 
-.wpigma-native-box,
-.wpigma-native-position,
-.wpigma-value-field .components-font-size-picker {
+.pigment-native-box,
+.pigment-native-position,
+.pigment-value-field .components-font-size-picker {
 	min-width: 0;
 }
 
-.wpigma-native-box .components-border-radius-control {
+.pigment-native-box .components-border-radius-control {
 	padding: 0;
 	border: 0;
 	min-width: 0;
 }
 
-.wpigma-native-position {
+.pigment-native-position {
 	display: flex;
 	justify-content: center;
 }
 
-.wpigma-property-search {
-	padding: var(--wpigma-space-3);
+.pigment-property-search {
+	padding: var(--pigment-space-3);
 }
 
-.wpigma-colour-swatch .component-color-indicator {
+.pigment-colour-swatch .component-color-indicator {
 	width: 100%;
 	height: 100%;
 	margin: 0;
@@ -1234,306 +1234,306 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 	border-radius: 0;
 }
 
-.wpigma-value-custom .wpigma-value-input {
+.pigment-value-custom .pigment-value-input {
 	grid-template-columns: minmax(0, 1fr);
 }
 
 /* Midnight navigation: whole-row selection, never a coloured edge stripe. */
-#wpigma-root .wpigma-left {
-	color: var(--wpigma-ink);
-	background: var(--wpigma-surface);
+#pigment-root .pigment-left {
+	color: var(--pigment-ink);
+	background: var(--pigment-surface);
 }
 
-.wpigma-left .wpigma-navigation-heading {
-	font-weight: var(--wpigma-weight-medium);
-	font-size: var(--wpigma-text-heading);
+.pigment-left .pigment-navigation-heading {
+	font-weight: var(--pigment-weight-medium);
+	font-size: var(--pigment-text-heading);
 }
 
-.wpigma-left .wpigma-layer-row:is(.is-active, .contains-selection) {
-	background: var(--wpigma-selected);
-	color: var(--wpigma-nav-ink);
+.pigment-left .pigment-layer-row:is(.is-active, .contains-selection) {
+	background: var(--pigment-selected);
+	color: var(--pigment-nav-ink);
 }
 
-.wpigma-left .wpigma-layer-row:is(.is-active, .contains-selection) .wpigma-chrome-icon {
-	color: var(--wpigma-nav-ink);
+.pigment-left .pigment-layer-row:is(.is-active, .contains-selection) .pigment-chrome-icon {
+	color: var(--pigment-nav-ink);
 }
 
-#wpigma-root .wpigma-left .wpigma-add-frame.components-button {
+#pigment-root .pigment-left .pigment-add-frame.components-button {
 	padding: 0;
 }
 
-.wpigma-left .wpigma-nav-item:not(.is-active) .wpigma-chrome-icon {
-	color: var(--wpigma-muted);
+.pigment-left .pigment-nav-item:not(.is-active) .pigment-chrome-icon {
+	color: var(--pigment-muted);
 }
 
 @media (max-width: 900px) {
 
-	.wpigma-add-frame.components-button {
-		width: var(--wpigma-touch-height);
-		min-width: var(--wpigma-touch-height);
+	.pigment-add-frame.components-button {
+		width: var(--pigment-touch-height);
+		min-width: var(--pigment-touch-height);
 	}
 }
 
-.wpigma-draft-label {
+.pigment-draft-label {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--wpigma-space-1);
+	gap: var(--pigment-space-1);
 	border-radius: 999px;
 }
 
-.wpigma-draft-label.is-saved::before {
+.pigment-draft-label.is-saved::before {
 	content: "";
 	width: 8px;
 	height: 8px;
-	border: 1px solid var(--wpigma-control-edge);
+	border: 1px solid var(--pigment-control-edge);
 	border-radius: 50%;
-	background: var(--wpigma-signal);
+	background: var(--pigment-signal);
 }
 
-.wpigma-sidebar-toggles {
+.pigment-sidebar-toggles {
 	display: grid;
-	gap: var(--wpigma-space-half);
-	padding-top: var(--wpigma-space-2);
-	border-top: 1px solid var(--wpigma-border);
+	gap: var(--pigment-space-half);
+	padding-top: var(--pigment-space-2);
+	border-top: 1px solid var(--pigment-border);
 }
 
-.wpigma-sidebar-toggles .components-button {
+.pigment-sidebar-toggles .components-button {
 	width: 100%;
 	justify-content: flex-start;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-sidebar-toggles .components-button > span:first-of-type {
+.pigment-sidebar-toggles .components-button > span:first-of-type {
 	flex: 1;
 	text-align: left;
 }
 
-.wpigma-inspector-heading h2 {
-	font-size: var(--wpigma-text-title);
-	font-weight: var(--wpigma-weight-semibold);
+.pigment-inspector-heading h2 {
+	font-size: var(--pigment-text-title);
+	font-weight: var(--pigment-weight-semibold);
 }
 
 
 /* Design lifecycle header: a single row, with a breadcrumb on wide screens. */
-.wpigma-design-header {
+.pigment-design-header {
 	display: flex;
 	flex-wrap: nowrap;
 	overflow: visible;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-design-header .wpigma-mark {
+.pigment-design-header .pigment-mark {
 	width: 22px;
 	height: 22px;
 	flex-basis: 22px;
 }
 
-.wpigma-design-header .wpigma-brand {
-	gap: var(--wpigma-space-1);
+.pigment-design-header .pigment-brand {
+	gap: var(--pigment-space-1);
 	flex-shrink: 0;
 }
 
-.wpigma-design-breadcrumb {
+.pigment-design-breadcrumb {
 	flex: 1 1 auto;
 	min-width: 0;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-design-switcher {
+.pigment-design-switcher {
 	flex: 0 1 auto;
 	min-width: 0;
 	max-width: 100%;
 }
 
-.wpigma-design-switcher-toggle.components-button {
+.pigment-design-switcher-toggle.components-button {
 	display: flex;
 	align-items: center;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 	min-width: 0;
 	max-width: 100%;
 }
 
-.wpigma-design-theme,
-.wpigma-design-name,
-.wpigma-design-choice-name {
+.pigment-design-theme,
+.pigment-design-name,
+.pigment-design-choice-name {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	min-width: 0;
 }
 
-.wpigma-design-theme,
-.wpigma-design-separator {
-	color: var(--wpigma-muted);
+.pigment-design-theme,
+.pigment-design-separator {
+	color: var(--pigment-muted);
 }
 
-.wpigma-design-name {
-	font-weight: var(--wpigma-weight-medium);
+.pigment-design-name {
+	font-weight: var(--pigment-weight-medium);
 }
 
-.wpigma-design-state {
-	color: var(--wpigma-muted);
-	font-size: var(--wpigma-text-small);
+.pigment-design-state {
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
 	flex-shrink: 0;
 }
 
-.wpigma-design-state.is-live {
-	font-weight: var(--wpigma-weight-medium);
-	color: var(--wpigma-accent-ink);
+.pigment-design-state.is-live {
+	font-weight: var(--pigment-weight-medium);
+	color: var(--pigment-accent-ink);
 }
 
-.wpigma-design-chevron {
+.pigment-design-chevron {
 	flex-shrink: 0;
 }
 
-.wpigma-design-header .wpigma-header-actions {
+.pigment-design-header .pigment-header-actions {
 	flex: 0 0 auto;
 	width: auto;
 	flex-wrap: nowrap;
 	margin-left: 0;
-	gap: var(--wpigma-space-1);
+	gap: var(--pigment-space-1);
 }
 
-.wpigma-design-header .wpigma-site-action {
-	gap: var(--wpigma-space-1);
+.pigment-design-header .pigment-site-action {
+	gap: var(--pigment-space-1);
 }
 
-.wpigma-design-choice.components-button {
+.pigment-design-choice.components-button {
 	width: 100%;
 	justify-content: flex-start;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-design-choice-name {
+.pigment-design-choice-name {
 	flex: 1;
 	text-align: left;
 }
 
-.wpigma-design-menu-heading {
-	margin: var(--wpigma-space-1) 0;
-	color: var(--wpigma-muted);
-	font-size: var(--wpigma-text-small);
-	font-weight: var(--wpigma-weight-medium);
+.pigment-design-menu-heading {
+	margin: var(--pigment-space-1) 0;
+	color: var(--pigment-muted);
+	font-size: var(--pigment-text-small);
+	font-weight: var(--pigment-weight-medium);
 }
 
-.wpigma-design-menu,
-.wpigma-header-menu {
+.pigment-design-menu,
+.pigment-header-menu {
 	display: grid;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-header-menu {
+.pigment-header-menu {
 	max-height: 70vh;
 	overflow-y: auto;
 }
 
-.wpigma-design-rename .components-base-control {
+.pigment-design-rename .components-base-control {
 	margin: 0;
 }
 
-.wpigma-design-rename .components-base-control__field {
+.pigment-design-rename .components-base-control__field {
 	margin-bottom: 0;
 }
 
-.wpigma-design-list {
+.pigment-design-list {
 	display: grid;
-	gap: var(--wpigma-space-half);
-	border-top: 1px solid var(--wpigma-border);
-	padding-top: var(--wpigma-space-2);
+	gap: var(--pigment-space-half);
+	border-top: 1px solid var(--pigment-border);
+	padding-top: var(--pigment-space-2);
 	max-height: min(320px, 45vh);
 	overflow-y: auto;
 }
 
-.wpigma-design-new .components-button {
-	gap: var(--wpigma-space-2);
+.pigment-design-new .components-button {
+	gap: var(--pigment-space-2);
 }
 
-.wpigma-menu-section {
+.pigment-menu-section {
 	display: grid;
-	gap: var(--wpigma-space-half);
+	gap: var(--pigment-space-half);
 }
 
-.wpigma-menu-section .components-button {
+.pigment-menu-section .components-button {
 	width: 100%;
 	justify-content: flex-start;
 }
 
-.wpigma-publication-transition {
-	border-block: 1px solid var(--wpigma-border);
-	margin: var(--wpigma-space-3) 0;
+.pigment-publication-transition {
+	border-block: 1px solid var(--pigment-border);
+	margin: var(--pigment-space-3) 0;
 }
 
-.wpigma-publication-transition > div {
+.pigment-publication-transition > div {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	gap: var(--wpigma-space-3);
-	padding: var(--wpigma-space-3) 0;
+	gap: var(--pigment-space-3);
+	padding: var(--pigment-space-3) 0;
 }
 
-.wpigma-publication-transition > div + div {
-	border-top: 1px solid var(--wpigma-border);
+.pigment-publication-transition > div + div {
+	border-top: 1px solid var(--pigment-border);
 }
 
-.wpigma-publication-actions {
+.pigment-publication-actions {
 	display: flex;
 	justify-content: flex-end;
-	gap: var(--wpigma-space-2);
+	gap: var(--pigment-space-2);
 }
 
 @media (max-width: 900px) {
 
-	.wpigma-design-header {
+	.pigment-design-header {
 		max-height: none;
-		padding: var(--wpigma-space-1);
+		padding: var(--pigment-space-1);
 	}
 
-	.wpigma-design-header .wpigma-brand {
+	.pigment-design-header .pigment-brand {
 		display: none;
 	}
 
-	.wpigma-design-header .components-button,
-	.wpigma-design-menu .components-button {
-		min-height: var(--wpigma-touch-height);
+	.pigment-design-header .components-button,
+	.pigment-design-menu .components-button {
+		min-height: var(--pigment-touch-height);
 	}
 
-	.wpigma-design-header .wpigma-header-back,
-	.wpigma-design-header .wpigma-header-more .components-button,
-	.wpigma-design-header .wpigma-site-action {
-		min-width: var(--wpigma-touch-height);
+	.pigment-design-header .pigment-header-back,
+	.pigment-design-header .pigment-header-more .components-button,
+	.pigment-design-header .pigment-site-action {
+		min-width: var(--pigment-touch-height);
 		justify-content: center;
 	}
 
-	.wpigma-design-breadcrumb {
+	.pigment-design-breadcrumb {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
 		grid-template-rows: auto auto;
-		gap: 0 var(--wpigma-space-1);
+		gap: 0 var(--pigment-space-1);
 		justify-content: stretch;
 	}
 
-	.wpigma-design-theme {
+	.pigment-design-theme {
 		grid-column: 1 / -1;
-		font-size: var(--wpigma-text-small);
+		font-size: var(--pigment-text-small);
 	}
 
-	.wpigma-design-switcher-toggle.components-button {
+	.pigment-design-switcher-toggle.components-button {
 		width: 100%;
-		min-height: var(--wpigma-touch-height);
+		min-height: var(--pigment-touch-height);
 		padding: 0;
 		justify-content: flex-start;
 	}
 
-	.wpigma-design-breadcrumb > .wpigma-design-state {
+	.pigment-design-breadcrumb > .pigment-design-state {
 		grid-column: 2;
 	}
 
-	.wpigma-design-separator,
-	.wpigma-site-action > span,
-	.wpigma-header-menu .wpigma-sidebar-toggles {
+	.pigment-design-separator,
+	.pigment-site-action > span,
+	.pigment-header-menu .pigment-sidebar-toggles {
 		display: none;
 	}
 
@@ -1541,113 +1541,113 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 
 @media (max-width: 360px) {
 
-	.wpigma-design-header .wpigma-site-action {
+	.pigment-design-header .pigment-site-action {
 		display: none;
 	}
 }
 
 /* Native control typography, scoped to application chrome. */
-:is(#wpigma-root :where(.wpigma-header, .wpigma-left, .wpigma-inspector, .wpigma-story-demo, .wpigma-floating-tools, .wpigma-frame-bar), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) :is(.components-base-control__label, .components-input-control__label, .components-select-control__label, .components-toggle-control__label) {
-	font-family: var(--wpigma-font);
-	font-size: var(--wpigma-text);
-	font-weight: var(--wpigma-weight-medium);
-	line-height: var(--wpigma-leading-tight);
+:is(#pigment-root :where(.pigment-header, .pigment-left, .pigment-inspector, .pigment-story-demo, .pigment-floating-tools, .pigment-frame-bar), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-base-control__label, .components-input-control__label, .components-select-control__label, .components-toggle-control__label) {
+	font-family: var(--pigment-font);
+	font-size: var(--pigment-text);
+	font-weight: var(--pigment-weight-medium);
+	line-height: var(--pigment-leading-tight);
 	text-transform: none;
-	letter-spacing: var(--wpigma-tracking-normal);
+	letter-spacing: var(--pigment-tracking-normal);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-left, .wpigma-inspector, .wpigma-story-demo, .wpigma-floating-tools, .wpigma-frame-bar), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
-	font-weight: var(--wpigma-weight-regular);
-	line-height: var(--wpigma-leading-normal);
-	letter-spacing: var(--wpigma-tracking-normal);
+:is(#pigment-root :where(.pigment-header, .pigment-left, .pigment-inspector, .pigment-story-demo, .pigment-floating-tools, .pigment-frame-bar), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input, .components-textarea-control__input) {
+	font-weight: var(--pigment-weight-regular);
+	line-height: var(--pigment-leading-normal);
+	letter-spacing: var(--pigment-tracking-normal);
 }
 
-:is(#wpigma-root :where(.wpigma-header, .wpigma-left, .wpigma-inspector, .wpigma-story-demo, .wpigma-floating-tools, .wpigma-frame-bar), body:has(#wpigma-root) :where(.wpigma-colour-popover, .wpigma-token-popover, .wpigma-token-sheet, .wpigma-draft-menu-content, .components-modal__frame:not(.wpigma-composition-dialog))) .components-button {
-	font-weight: var(--wpigma-weight-medium);
-	line-height: var(--wpigma-leading-tight);
+:is(#pigment-root :where(.pigment-header, .pigment-left, .pigment-inspector, .pigment-story-demo, .pigment-floating-tools, .pigment-frame-bar), body:has(#pigment-root) :where(.pigment-colour-popover, .pigment-token-popover, .pigment-token-sheet, .pigment-draft-menu-content, .components-modal__frame:not(.pigment-composition-dialog))) .components-button {
+	font-weight: var(--pigment-weight-medium);
+	line-height: var(--pigment-leading-tight);
 }
 
-.wpigma-native-block-icon {
-	width: var(--wpigma-icon-size);
-	height: var(--wpigma-icon-size);
+.pigment-native-block-icon {
+	width: var(--pigment-icon-size);
+	height: var(--pigment-icon-size);
 	flex: 0 0 auto;
 	display: inline-grid;
 	place-items: center;
 }
 
-.wpigma-native-block-icon svg {
+.pigment-native-block-icon svg {
 	width: 100%;
 	height: 100%;
 }
 
 @media (min-width: 901px) {
 
-	#wpigma-root :is(.wpigma-inspector, .wpigma-story-demo) :is(.components-text-control__input, .components-select-control__input) {
-		height: var(--wpigma-control-height);
-		min-height: var(--wpigma-control-height);
+	#pigment-root :is(.pigment-inspector, .pigment-story-demo) :is(.components-text-control__input, .components-select-control__input) {
+		height: var(--pigment-control-height);
+		min-height: var(--pigment-control-height);
 	}
 
-	body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
-		height: var(--wpigma-control-large);
-		min-height: var(--wpigma-control-large);
+	body:has(#pigment-root) .components-modal__frame:not(.pigment-composition-dialog) :is(.components-text-control__input, .components-select-control__input, .components-input-control__input) {
+		height: var(--pigment-control-large);
+		min-height: var(--pigment-control-large);
 	}
 }
 
 /* Mobile workspace: canvas remains mounted behind a single non-modal sheet. */
-.wpigma-mobile-sheet-controls {
+.pigment-mobile-sheet-controls {
 	display: none;
 }
 
 @media (max-width: 900px) {
 
-	.wpigma-app > .wpigma-mobile-tabs {
+	.pigment-app > .pigment-mobile-tabs {
 		order: 1;
-		gap: var(--wpigma-space-1);
-		padding: var(--wpigma-space-1) var(--wpigma-space-2) max(var(--wpigma-space-1), env(safe-area-inset-bottom));
-		border-top: 1px solid var(--wpigma-border);
+		gap: var(--pigment-space-1);
+		padding: var(--pigment-space-1) var(--pigment-space-2) max(var(--pigment-space-1), env(safe-area-inset-bottom));
+		border-top: 1px solid var(--pigment-border);
 		border-bottom: 0;
 	}
 
-	.wpigma-mobile-tabs .components-button {
+	.pigment-mobile-tabs .components-button {
 		flex-direction: column;
-		gap: var(--wpigma-space-1);
-		font-size: var(--wpigma-text-caption);
+		gap: var(--pigment-space-1);
+		font-size: var(--pigment-text-caption);
 		min-height: 52px;
 		height: auto;
 		min-width: 0;
-		padding: var(--wpigma-space-1);
+		padding: var(--pigment-space-1);
 	}
 
-	.wpigma-mobile-tabs .wpigma-chrome-icon {
-		width: var(--wpigma-icon-large);
-		height: var(--wpigma-icon-large);
+	.pigment-mobile-tabs .pigment-chrome-icon {
+		width: var(--pigment-icon-large);
+		height: var(--pigment-icon-large);
 	}
 
-	.wpigma-mobile-tabs .components-button.is-active {
-		background: var(--wpigma-selected);
-		color: var(--wpigma-accent-ink);
+	.pigment-mobile-tabs .components-button.is-active {
+		background: var(--pigment-selected);
+		color: var(--pigment-accent-ink);
 		box-shadow: none;
 	}
 
-	.wpigma-layout {
+	.pigment-layout {
 		position: relative;
 		isolation: isolate;
 	}
 
-	.wpigma-layout[data-panel] > .wpigma-canvas {
+	.pigment-layout[data-panel] > .pigment-canvas {
 		visibility: visible;
 		pointer-events: auto;
 	}
 
-	.wpigma-layout > :is(.wpigma-left, .wpigma-inspector) {
+	.pigment-layout > :is(.pigment-left, .pigment-inspector) {
 		position: absolute;
 		inset: auto 0 0;
 		z-index: 4;
-		height: var(--wpigma-sheet-height, 55%);
+		height: var(--pigment-sheet-height, 55%);
 		max-height: 95%;
 		min-width: 0;
 		box-sizing: border-box;
-		border: 1px solid var(--wpigma-border);
+		border: 1px solid var(--pigment-border);
 		border-bottom: 0;
 		border-radius: 16px 16px 0 0;
 		box-shadow: 0 -6px 28px #11152b24;
@@ -1655,103 +1655,103 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 		transition: height 160ms ease-out;
 	}
 
-	.wpigma-layout[data-sheet-dragging="true"] > :is(.wpigma-left, .wpigma-inspector) {
+	.pigment-layout[data-sheet-dragging="true"] > :is(.pigment-left, .pigment-inspector) {
 		transition: none;
 	}
 
-	.wpigma-mobile-sheet-controls {
+	.pigment-mobile-sheet-controls {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
 		align-items: center;
 		position: sticky;
 		top: 0;
 		z-index: 5;
-		background: var(--wpigma-surface);
-		border-bottom: 1px solid var(--wpigma-border);
-		padding-inline: var(--wpigma-space-3);
+		background: var(--pigment-surface);
+		border-bottom: 1px solid var(--pigment-border);
+		padding-inline: var(--pigment-space-3);
 	}
 
-	.wpigma-left .wpigma-mobile-sheet-controls {
-		background: var(--wpigma-surface);
-		color: var(--wpigma-ink);
+	.pigment-left .pigment-mobile-sheet-controls {
+		background: var(--pigment-surface);
+		color: var(--pigment-ink);
 	}
 
-	.wpigma-sheet-label {
+	.pigment-sheet-label {
 		grid-column: 1;
 		grid-row: 1;
-		font-weight: var(--wpigma-weight-semibold);
+		font-weight: var(--pigment-weight-semibold);
 	}
 
-	.wpigma-sheet-grabber.components-button {
+	.pigment-sheet-grabber.components-button {
 		grid-column: 2;
 		grid-row: 1;
 		justify-content: center;
 		touch-action: none;
 	}
 
-	.wpigma-sheet-grabber span {
+	.pigment-sheet-grabber span {
 		width: 32px;
 		height: 4px;
-		background: var(--wpigma-muted);
+		background: var(--pigment-muted);
 		opacity: 0.6;
 		border-radius: 4px;
 	}
 
-	.wpigma-sheet-close.components-button {
+	.pigment-sheet-close.components-button {
 		grid-column: 3;
 		grid-row: 1;
 		justify-self: end;
 		min-width: 44px;
 	}
 
-	.wpigma-layout > .wpigma-inspector > .wpigma-inspector-heading {
+	.pigment-layout > .pigment-inspector > .pigment-inspector-heading {
 		position: static;
 	}
 
-	.wpigma-layout .wpigma-stage.is-canvas {
+	.pigment-layout .pigment-stage.is-canvas {
 		touch-action: pan-x pan-y;
 	}
 
-	.wpigma-layout .wpigma-stage {
+	.pigment-layout .pigment-stage {
 		overscroll-behavior: contain;
 	}
 
-	.wpigma-app:has(.wpigma-mobile-tabs[data-has-add="true"]) .wpigma-floating-tools > .is-primary {
+	.pigment-app:has(.pigment-mobile-tabs[data-has-add="true"]) .pigment-floating-tools > .is-primary {
 		display: none;
 	}
 
-	.wpigma-layout .wpigma-floating-tools {
+	.pigment-layout .pigment-floating-tools {
 		bottom: 8px;
-		gap: var(--wpigma-space-1);
+		gap: var(--pigment-space-1);
 	}
 
-	.wpigma-layout .wpigma-canvas-footer {
-		padding-block: var(--wpigma-space-1);
-		font-size: var(--wpigma-text-caption);
+	.pigment-layout .pigment-canvas-footer {
+		padding-block: var(--pigment-space-1);
+		font-size: var(--pigment-text-caption);
 		line-height: 1.4;
 	}
 
-	.wpigma-design-header {
-		padding-inline: max(var(--wpigma-space-1), env(safe-area-inset-left)) max(var(--wpigma-space-1), env(safe-area-inset-right));
+	.pigment-design-header {
+		padding-inline: max(var(--pigment-space-1), env(safe-area-inset-left)) max(var(--pigment-space-1), env(safe-area-inset-right));
 	}
 
-	.wpigma-design-header .wpigma-brand {
+	.pigment-design-header .pigment-brand {
 		display: flex;
 		margin: 0;
 	}
 
-	.wpigma-design-header .wpigma-brand > div {
+	.pigment-design-header .pigment-brand > div {
 		display: none;
 	}
 
-	.wpigma-design-header .wpigma-site-action {
+	.pigment-design-header .pigment-site-action {
 		display: none;
 	}
 }
 
 @media (max-width: 900px) and (prefers-reduced-motion: reduce) {
 
-	.wpigma-layout > :is(.wpigma-left, .wpigma-inspector) {
+	.pigment-layout > :is(.pigment-left, .pigment-inspector) {
 		transition: none;
 	}
 }

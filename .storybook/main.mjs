@@ -13,7 +13,7 @@ export default {
 		config.esbuild = { ...config.esbuild, jsx: 'automatic', jsxImportSource: 'react' };
 		config.plugins ||= [];
 		config.plugins.unshift( {
-			name: 'wpigma-automatic-jsx',
+			name: 'pigment-automatic-jsx',
 			enforce: 'pre',
 			async transform( code, id ) {
 				const path = id.split( '?' )[ 0 ].replaceAll( '\\', '/' );

@@ -1,17 +1,17 @@
 /* Visual token browser: the same selectable tile pattern for every preset
  * family.
  */
-.wpigma-token-grid {
+.pigment-token-grid {
 	grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
 }
 
-.wpigma-token-grid .wpigma-palette-tile {
+.pigment-token-grid .pigment-palette-tile {
 	padding: 5px;
 	gap: 4px;
 	min-height: 92px;
 }
 
-.wpigma-token-preview {
+.pigment-token-preview {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -20,89 +20,89 @@
 	width: 100%;
 	overflow: hidden;
 	border: 1px solid #0002;
-	border-radius: var(--wpigma-radius);
-	background-color: var(--wpigma-token-surface);
+	border-radius: var(--pigment-radius);
+	background-color: var(--pigment-token-surface);
 	color: #1e1e1e;
 }
 
-.wpigma-token-preview > span {
+.pigment-token-preview > span {
 	flex-shrink: 0;
 }
 
-.wpigma-token-preview.is-spacing-spacingSizes {
+.pigment-token-preview.is-spacing-spacingSizes {
 	justify-content: flex-start;
 	padding: 6px;
 	box-sizing: border-box;
 }
 
-.wpigma-spacing-sample {
+.pigment-spacing-sample {
 	display: block;
 	height: 18px;
 	max-width: 100%;
-	background: var(--wpigma-accent);
+	background: var(--pigment-accent);
 	border-radius: 2px;
 }
 
-.wpigma-shadow-sample {
+.pigment-shadow-sample {
 	width: 55%;
 	height: 50%;
-	border-radius: var(--wpigma-radius);
-	background: var(--wpigma-surface);
+	border-radius: var(--pigment-radius);
+	background: var(--pigment-surface);
 }
 
-.wpigma-duotone-sample {
+.pigment-duotone-sample {
 	display: flex;
 	width: 100%;
 	height: 100%;
 }
 
-.wpigma-duotone-sample > span {
+.pigment-duotone-sample > span {
 	flex: 1;
 }
 
-.wpigma-token-grid .wpigma-token-origin {
+.pigment-token-grid .pigment-token-origin {
 	white-space: normal;
 	line-height: 1.3;
 }
 
-.wpigma-token-detail {
-	border: 1px solid var(--wpigma-border);
+.pigment-token-detail {
+	border: 1px solid var(--pigment-border);
 	border-radius: 6px;
 	padding: 10px;
 	overflow-wrap: anywhere;
 }
 
-.wpigma-token-layers {
+.pigment-token-layers {
 	display: grid;
 	gap: 6px;
 	padding: 10px 0;
-	font-size: var(--wpigma-text-small);
+	font-size: var(--pigment-text-small);
 }
 
-.wpigma-token-layers > div {
+.pigment-token-layers > div {
 	display: grid;
 	gap: 3px;
-	border-left: 2px solid var(--wpigma-border);
+	border-left: 2px solid var(--pigment-border);
 	padding-left: 7px;
 }
 
-.wpigma-token-layers > div:first-of-type {
-	border-color: var(--wpigma-accent);
+.pigment-token-layers > div:first-of-type {
+	border-color: var(--pigment-accent);
 }
 
-.wpigma-token-layers code {
+.pigment-token-layers code {
 	white-space: normal;
 	overflow-wrap: anywhere;
-	font-size: var(--wpigma-text-small);
+	font-size: var(--pigment-text-small);
 }
 
 @media (max-width: 782px) {
 
-	.wpigma-token-grid {
+	.pigment-token-grid {
 		grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
 	}
 
-	.wpigma-token-detail .components-button {
-		min-height: var(--wpigma-touch-height);
+	.pigment-token-detail .components-button {
+		min-height: var(--pigment-touch-height);
 	}
 }

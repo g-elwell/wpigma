@@ -1,18 +1,18 @@
 body.sb-show-main { margin: 0; }
-#wpigma-root { margin: 0; font: var(--wpigma-text) / 1.5 var(--wpigma-font); min-height: 100vh; }
-#wpigma-root *, #wpigma-root *::before, #wpigma-root *::after { box-sizing: border-box; }
-.wpigma-story-demo { max-width: 100%; padding: 24px; }
-.wpigma-story-demo h1 { margin: 0 0 16px; font-size: 20px; }
-.wpigma-story-demo h2 { margin: 16px 0 8px; font-size: 14px; }
-.wpigma-story-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-.wpigma-story-panel { width: min(320px,100%); background: var(--wpigma-surface); border: 1px solid var(--wpigma-border); }
-.wpigma-story-samples { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 12px; }
-.wpigma-story-sample { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--wpigma-border); }
-.wpigma-story-sample span { height: 48px; border: 1px solid var(--wpigma-border); }
-.wpigma-story-layout { height: 100vh; }
-.wpigma-story-layout .wpigma-preview-card { position: absolute; }
-.wpigma-story-layout .wpigma-board { min-width: 1000px; min-height: 750px; }
-.wpigma-story-page { box-sizing: border-box; font: 16px/1.6 Georgia, serif; padding: 36px; height: 100%; overflow: hidden; }
-.wpigma-story-page h2 { font-size: 32px; line-height: 1.1; margin: 12px 0; }
-.wpigma-story-page p { font-size: 14px; margin: 0 0 16px; }
-.wpigma-story-page span { font: 11px/1.5 system-ui,sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+#pigment-root { margin: 0; font: var(--pigment-text) / 1.5 var(--pigment-font); min-height: 100vh; }
+#pigment-root *, #pigment-root *::before, #pigment-root *::after { box-sizing: border-box; }
+.pigment-story-demo { max-width: 100%; padding: 24px; }
+.pigment-story-demo h1 { margin: 0 0 16px; font-size: 20px; }
+.pigment-story-demo h2 { margin: 16px 0 8px; font-size: 14px; }
+.pigment-story-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.pigment-story-panel { width: min(320px,100%); background: var(--pigment-surface); border: 1px solid var(--pigment-border); }
+.pigment-story-samples { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 12px; }
+.pigment-story-sample { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--pigment-border); }
+.pigment-story-sample span { height: 48px; border: 1px solid var(--pigment-border); }
+.pigment-story-layout { height: 100vh; }
+.pigment-story-layout .pigment-preview-card { position: absolute; }
+.pigment-story-layout .pigment-board { min-width: 1000px; min-height: 750px; }
+.pigment-story-page { box-sizing: border-box; font: 16px/1.6 Georgia, serif; padding: 36px; height: 100%; overflow: hidden; }
+.pigment-story-page h2 { font-size: 32px; line-height: 1.1; margin: 12px 0; }
+.pigment-story-page p { font-size: 14px; margin: 0 0 16px; }
+.pigment-story-page span { font: 11px/1.5 system-ui,sans-serif; letter-spacing: .12em; text-transform: uppercase; }

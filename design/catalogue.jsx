@@ -23,12 +23,12 @@ export const fieldArgTypes = {
 	onChange: { control: false },
 };
 export function FieldPreview( { label, source = 'inherited', panelWidth = 320, value, onReset, children } ) {
-	return <div className="wpigma-story-demo wpigma-catalogue-demo">
-		<div className="wpigma-inspector wpigma-catalogue-panel" style={ { width: panelWidth, maxWidth: '100%' } }>
+	return <div className="pigment-story-demo pigment-catalogue-demo">
+		<div className="pigment-inspector pigment-catalogue-panel" style={ { width: panelWidth, maxWidth: '100%' } }>
 			<PropertyRow name={ label } source={ source } onReset={ source === 'override' ? onReset : undefined } wide>{ children }</PropertyRow>
 		</div>
-		<p className="wpigma-catalogue-value-label">Stored fixture value</p>
-		<pre className="wpigma-catalogue-value" data-testid="catalogue-value">{ value === undefined ? 'Not set' : JSON.stringify( value, null, 2 ) }</pre>
+		<p className="pigment-catalogue-value-label">Stored fixture value</p>
+		<pre className="pigment-catalogue-value" data-testid="catalogue-value">{ value === undefined ? 'Not set' : JSON.stringify( value, null, 2 ) }</pre>
 	</div>;
 }
 // Storybook's Controls panel and in-canvas edits share one controlled value.

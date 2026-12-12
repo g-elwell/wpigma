@@ -57,7 +57,7 @@ export function NativeNumber( { label, value, units, onChange, dimension } ) {
 			value={ value }
 			units={ units.map( ( unit ) => ( {
 				value: unit,
-				label: unit || __( 'Unitless', 'wpigma' ),
+				label: unit || __( 'Unitless', 'pigment' ),
 				default: 0,
 				step: unit === 'px' ? 1 : 0.1,
 			} ) ) }
@@ -84,7 +84,7 @@ export function PositionField( { label, value, onChange } ) {
 		positionMap[ value ] ||
 		( value === 'center' ? 'center center' : undefined );
 	return (
-		<div className="wpigma-native-position">
+		<div className="pigment-native-position">
 			<AlignmentMatrixControl
 				label={ label }
 				value={ normalized }
@@ -236,7 +236,7 @@ export function NativeBoxField( {
 		value: unit,
 	} ) );
 	return (
-		<div className="wpigma-native-box wpigma-value-field">
+		<div className="pigment-native-box pigment-value-field">
 			{ radius ? (
 				<BorderRadiusControl
 					values={ draft }
@@ -272,7 +272,7 @@ export function NativeBoxField( {
 					)
 				}
 			>
-				{ __( 'Apply value', 'wpigma' ) }
+				{ __( 'Apply value', 'pigment' ) }
 			</Button>
 		</div>
 	);
@@ -289,7 +289,7 @@ export function NativeDuotoneField( {
 		Array.isArray( value ) ? value : undefined
 	);
 	return (
-		<div className="wpigma-value-field">
+		<div className="pigment-value-field">
 			<DuotonePicker
 				aria-label={ label }
 				colorPalette={ colours }
@@ -307,7 +307,7 @@ export function NativeDuotoneField( {
 				}
 				onClick={ () => onChange( draft ) }
 			>
-				{ __( 'Apply colours', 'wpigma' ) }
+				{ __( 'Apply colours', 'pigment' ) }
 			</Button>
 		</div>
 	);
@@ -356,7 +356,7 @@ export function NativeBorderField( { label, value, own, onChange } ) {
 		onChange( Object.keys( result ).length ? result : undefined );
 	};
 	return (
-		<div className="wpigma-value-field">
+		<div className="pigment-value-field">
 			<BorderControl
 				label={ label }
 				colors={ [] }
@@ -371,7 +371,7 @@ export function NativeBorderField( { label, value, own, onChange } ) {
 				disabled={ ! changed.length }
 				onClick={ apply }
 			>
-				{ __( 'Apply border', 'wpigma' ) }
+				{ __( 'Apply border', 'pigment' ) }
 			</Button>
 		</div>
 	);

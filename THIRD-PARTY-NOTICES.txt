@@ -1,4 +1,4 @@
-WPigma application interface dependencies
+Pigment application interface dependencies
 
 Inter Variable (via @fontsource-variable/inter 5.2.8)
 https://github.com/rsms/inter

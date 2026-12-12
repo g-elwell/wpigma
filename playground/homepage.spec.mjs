@@ -7,7 +7,7 @@ test( 'Playground default board compares native homepages and style guides', asy
 	if ( candidate ) {
 		// Serve the exact CI-built bundle to Playground without publishing an
 		// unmerged branch or relying on a mutable public preview URL.
-		bundle = 'https://wpigma-candidate.invalid/playground.zip';
+		bundle = 'https://pigment-candidate.invalid/playground.zip';
 		await page.context().route( bundle, ( route ) =>
 			route.fulfill( {
 				path: candidate,
@@ -19,7 +19,7 @@ test( 'Playground default board compares native homepages and style guides', asy
 		if ( ! /^[a-f0-9]{40}$/.test( ref || '' ) ) {
 			throw new Error( 'Set PLAYGROUND_BUILD_REF or PLAYGROUND_CANDIDATE_BUNDLE.' );
 		}
-		bundle = `https://raw.githubusercontent.com/g-elwell/wpigma/${ ref }/playground.zip`;
+		bundle = `https://raw.githubusercontent.com/g-elwell/pigment/${ ref }/playground.zip`;
 	}
 	const url = `https://playground.wordpress.net/?blueprint-url=${ encodeURIComponent( bundle ) }`;
 	page.on( 'pageerror', ( error ) => console.log( 'Browser error:', error.message ) );
@@ -31,7 +31,7 @@ test( 'Playground default board compares native homepages and style guides', asy
 	let admin;
 	await expect.poll( async () => {
 		for ( const frame of page.frames() ) {
-			if ( await frame.locator( '#wpigma-root .wpigma-preview-card' ).count().catch( () => 0 ) ) {
+			if ( await frame.locator( '#pigment-root .pigment-preview-card' ).count().catch( () => 0 ) ) {
 				admin = frame;
 				return true;
 			}
@@ -39,11 +39,11 @@ test( 'Playground default board compares native homepages and style guides', asy
 		return false;
 	}, { timeout: 180000, message: 'Pigment must open with a preview frame' } ).toBe( true );
 
-	const cardNamed = ( name ) => admin.locator( '.wpigma-preview-card' ).filter( {
-		has: admin.locator( '.wpigma-frame-name', { hasText: name } ),
+	const cardNamed = ( name ) => admin.locator( '.pigment-preview-card' ).filter( {
+		has: admin.locator( '.pigment-frame-name', { hasText: name } ),
 	} );
 	const card = cardNamed( /^Homepage – Desktop$/ );
-	await expect( admin.locator( '.wpigma-frame-name' ) ).toHaveText( [
+	await expect( admin.locator( '.pigment-frame-name' ) ).toHaveText( [
 		'Homepage – Desktop', 'Homepage – Tablet', 'Homepage – Mobile',
 		'Style guide – Editor', 'Style guide – Front end',
 	] );
@@ -62,7 +62,7 @@ test( 'Playground default board compares native homepages and style guides', asy
 	console.log( 'Template landmarks:', await front.locator( 'body' ).evaluate( ( body ) => ( {
 		headers: body.querySelectorAll( '.wp-site-blocks header' ).length,
 		footers: body.querySelectorAll( '.wp-site-blocks footer' ).length,
-		templateParts: body.querySelectorAll( '[data-wpigma-block="core/template-part"]' ).length,
+		templateParts: body.querySelectorAll( '[data-pigment-block="core/template-part"]' ).length,
 		bodyClass: body.className,
 		viewportHeight: body.ownerDocument.defaultView.innerHeight,
 		documentHeight: body.ownerDocument.documentElement.scrollHeight,
@@ -96,7 +96,7 @@ test( 'Playground default board compares native homepages and style guides', asy
 
 	const editorGuide = cardNamed( /^Style guide – Editor$/ );
 	await editorGuide.scrollIntoViewIfNeeded();
-	const preview = editorGuide.locator( '.wpigma-measured-preview' );
+	const preview = editorGuide.locator( '.pigment-measured-preview' );
 	await expect( preview ).toBeVisible();
 	await expect( preview.locator( 'iframe' ) ).toBeAttached();
 	const editor = preview.frameLocator( 'iframe' );
@@ -118,7 +118,7 @@ test( 'Playground default board compares native homepages and style guides', asy
 				return { ok: false, code: error.code, message: error.message };
 			}
 		},
-		{ path: '/wpigma/v1' + path, method, data }
+		{ path: '/pigment/v1' + path, method, data }
 	);
 	const read = async () => {
 		const result = await api( '/bootstrap' );
@@ -195,8 +195,8 @@ test( 'Playground default board compares native homepages and style guides', asy
 		admin.waitForNavigation( { waitUntil: 'domcontentloaded' } ),
 		admin.evaluate( () => window.location.reload() ),
 	] );
-	const switcher = admin.locator( '.wpigma-design-switcher-toggle' );
-	const breadcrumb = admin.locator( '.wpigma-design-breadcrumb' );
+	const switcher = admin.locator( '.pigment-design-switcher-toggle' );
+	const breadcrumb = admin.locator( '.pigment-design-breadcrumb' );
 	await expect( breadcrumb ).toContainText( 'Live' );
 	await expect.poll( async () => {
 		const result = await api( '/designs' );

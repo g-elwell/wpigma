@@ -70,7 +70,7 @@ function useContent() {
 			),
 			patterns:
 				core.getBlockPatterns?.() ||
-				window.wpigmaSettings?.__experimentalBlockPatterns ||
+				window.pigmentSettings?.__experimentalBlockPatterns ||
 				emptyArray,
 		};
 	}, [] );
@@ -188,14 +188,14 @@ function CompositionEditor( { initial, settings, onApply, onClose } ) {
 	);
 	return (
 		<Modal
-			title={ __( 'Edit preview composition', 'wpigma' ) }
+			title={ __( 'Edit preview composition', 'pigment' ) }
 			onRequestClose={ onClose }
-			className="wpigma-composition-dialog"
+			className="pigment-composition-dialog"
 		>
 			<p>
 				{ __(
 					'This is a private copy of blocks for this frame. It does not edit a post, pattern or template.',
-					'wpigma'
+					'pigment'
 				) }
 			</p>
 			<SlotFillProvider>
@@ -205,7 +205,7 @@ function CompositionEditor( { initial, settings, onApply, onClose } ) {
 					onInput={ setBlocks }
 					onChange={ setBlocks }
 				>
-					<div className="wpigma-composition-toolbar">
+					<div className="pigment-composition-toolbar">
 						<Inserter />
 					</div>
 					<BlockTools>
@@ -217,7 +217,7 @@ function CompositionEditor( { initial, settings, onApply, onClose } ) {
 				variant="primary"
 				onClick={ () => onApply( serialize( blocks ) ) }
 			>
-				{ __( 'Save composition', 'wpigma' ) }
+				{ __( 'Save composition', 'pigment' ) }
 			</Button>
 		</Modal>
 	);
@@ -263,7 +263,7 @@ function Frontend( { request, document, onStatus, reload } ) {
 		<>
 			{ result && (
 				<iframe
-					title={ __( 'Front-end preview', 'wpigma' ) }
+					title={ __( 'Front-end preview', 'pigment' ) }
 					src={ result.url }
 					sandbox="allow-scripts allow-same-origin"
 					referrerPolicy="no-referrer"
@@ -275,7 +275,7 @@ function Frontend( { request, document, onStatus, reload } ) {
 				/>
 			) }
 			{ error ? (
-				<div className="wpigma-preview-error">
+				<div className="pigment-preview-error">
 					<Notice status="error" isDismissible={ false }>
 						{ error }
 					</Notice>
@@ -304,7 +304,7 @@ function usePreviewSelection( ref, callback, enabled ) {
 			// underlying block wrappers from the outer preview surface instead.
 			if (
 				node.ownerDocument === root.ownerDocument &&
-				! node.closest?.( '[data-type], [data-wpigma-block]' )
+				! node.closest?.( '[data-type], [data-pigment-block]' )
 			) {
 				for ( const iframe of root.querySelectorAll( 'iframe' ) ) {
 					const rect = iframe.getBoundingClientRect();
@@ -329,7 +329,7 @@ function usePreviewSelection( ref, callback, enabled ) {
 							rect.height;
 						const nodes = [
 							...iframe.contentDocument.querySelectorAll(
-								'[data-type], [data-wpigma-block], h1,h2,h3,h4,h5,h6,a,button,figcaption,cite'
+								'[data-type], [data-pigment-block], h1,h2,h3,h4,h5,h6,a,button,figcaption,cite'
 							),
 						];
 						node =
@@ -347,10 +347,10 @@ function usePreviewSelection( ref, callback, enabled ) {
 					}
 				}
 			}
-			const block = node.closest?.( '[data-type], [data-wpigma-block]' );
+			const block = node.closest?.( '[data-type], [data-pigment-block]' );
 			const name =
 				block?.getAttribute( 'data-type' ) ||
-				block?.getAttribute( 'data-wpigma-block' );
+				block?.getAttribute( 'data-pigment-block' );
 			const element = node
 				.closest?.( 'h1,h2,h3,h4,h5,h6,a,button,figcaption,cite' )
 				?.tagName.toLowerCase();
@@ -439,7 +439,7 @@ function MeasuredBlockPreview( { blocks, context, width, onMeasure } ) {
 		return () => observer.disconnect();
 	}, [ width ] );
 	return (
-		<div ref={ ref } className="wpigma-measured-preview">
+		<div ref={ ref } className="pigment-measured-preview">
 			<BlockContextProvider value={ context }>
 				<BlockPreview blocks={ blocks } viewportWidth={ width } />
 			</BlockContextProvider>
@@ -507,16 +507,16 @@ function PreviewFrame( {
 	let previewContent;
 	if ( ! visible ) {
 		previewContent = (
-			<div className="wpigma-frame-placeholder">
-				{ __( 'Preview suspended', 'wpigma' ) }
+			<div className="pigment-frame-placeholder">
+				{ __( 'Preview suspended', 'pigment' ) }
 			</div>
 		);
 	} else if ( missing ) {
 		previewContent = (
-			<div className="wpigma-frame-placeholder">
+			<div className="pigment-frame-placeholder">
 				{ __(
 					'Choose available content in frame settings.',
-					'wpigma'
+					'pigment'
 				) }
 			</div>
 		);
@@ -531,10 +531,10 @@ function PreviewFrame( {
 		);
 	} else if ( ! blocks.length ) {
 		previewContent = (
-			<div className="wpigma-frame-placeholder">
+			<div className="pigment-frame-placeholder">
 				{ __(
 					'Empty preview. Use Edit blocks to add content.',
-					'wpigma'
+					'pigment'
 				) }
 			</div>
 		);
@@ -552,7 +552,7 @@ function PreviewFrame( {
 		<article
 			ref={ root }
 			className={
-				'wpigma-preview-card' + ( selected ? ' is-selected' : '' )
+				'pigment-preview-card' + ( selected ? ' is-selected' : '' )
 			}
 			style={ {
 				width,
@@ -614,7 +614,7 @@ function PreviewFrame( {
 				} }
 			/>
 			<div
-				className="wpigma-frame-viewport"
+				className="pigment-frame-viewport"
 				style={ { height } }
 				onPointerDown={ ( event ) => {
 					if ( event.pointerType !== 'touch' ) {
@@ -624,7 +624,7 @@ function PreviewFrame( {
 			>
 				<div
 					ref={ body }
-					className="wpigma-frame-render"
+					className="pigment-frame-render"
 					style={ {
 						width: frame.width,
 						height: frame.height,
@@ -637,8 +637,8 @@ function PreviewFrame( {
 			{ frame.renderer === 'frontend' &&
 				visible &&
 				status === 'updating' && (
-					<span className="wpigma-frame-updating">
-						{ __( 'Updating…', 'wpigma' ) }
+					<span className="pigment-frame-updating">
+						{ __( 'Updating…', 'pigment' ) }
 					</span>
 				) }
 		</article>
@@ -810,7 +810,7 @@ export function FrameNavigator( {
 			onAdd={ () => onRequest( { type: 'add' } ) }
 		>
 			{ !! canvas?.frames.length && (
-				<ul className="wpigma-frame-list">
+				<ul className="pigment-frame-list">
 					{ canvas?.frames.map( ( frame ) => (
 						<FrameLayer
 							key={ frame.id }
@@ -832,10 +832,10 @@ export function FrameNavigator( {
 				</ul>
 			) }
 			{ ! canvas?.frames.length && (
-				<p className="wpigma-layer-empty">
+				<p className="pigment-layer-empty">
 					{ canvas
-						? __( 'Add a preview frame to begin.', 'wpigma' )
-						: __( 'Loading frames…', 'wpigma' ) }
+						? __( 'Add a preview frame to begin.', 'pigment' )
+						: __( 'Loading frames…', 'pigment' ) }
 				</p>
 			) }
 		</FrameSection>
@@ -856,15 +856,15 @@ export function FrameInspector( {
 	const frame = canvas?.frames.find( ( item ) => item.id === selectedId );
 	if ( ! frame ) {
 		return (
-			<p className="wpigma-layer-empty">
-				{ __( 'Select or add a frame.', 'wpigma' ) }
+			<p className="pigment-layer-empty">
+				{ __( 'Select or add a frame.', 'pigment' ) }
 			</p>
 		);
 	}
 	return (
-		<div className="wpigma-frame-inspector">
+		<div className="pigment-frame-inspector">
 			<strong>{ frame.name }</strong>
-			<p className="wpigma-muted">
+			<p className="pigment-muted">
 				{
 					sourceOptions.find(
 						( item ) => item.value === frame.source
@@ -872,7 +872,7 @@ export function FrameInspector( {
 				}{ ' ' }
 				· { frame.width } px ·{ ' ' }
 				{ frame.renderer === 'editor' && frame.heightMode !== 'fixed'
-					? __( 'Fit content', 'wpigma' )
+					? __( 'Fit content', 'pigment' )
 					: frame.height + ' px' }
 			</p>
 			<Button
@@ -881,14 +881,14 @@ export function FrameInspector( {
 					onRequest( { type: 'configure', id: frame.id } )
 				}
 			>
-				{ __( 'Frame settings', 'wpigma' ) }
+				{ __( 'Frame settings', 'pigment' ) }
 			</Button>
 			<Button
 				variant="secondary"
 				disabled={ frame.source === 'url' }
 				onClick={ () => onRequest( { type: 'edit', id: frame.id } ) }
 			>
-				{ __( 'Edit blocks', 'wpigma' ) }
+				{ __( 'Edit blocks', 'pigment' ) }
 			</Button>
 			{ frame.renderer === 'frontend' && (
 				<Button
@@ -897,7 +897,7 @@ export function FrameInspector( {
 						onRequest( { type: 'refresh', id: frame.id } )
 					}
 				>
-					{ __( 'Refresh preview', 'wpigma' ) }
+					{ __( 'Refresh preview', 'pigment' ) }
 				</Button>
 			) }
 			<Button
@@ -917,7 +917,7 @@ export function FrameInspector( {
 					onSelect( id );
 				} }
 			>
-				{ __( 'Duplicate frame', 'wpigma' ) }
+				{ __( 'Duplicate frame', 'pigment' ) }
 			</Button>
 			<Button
 				isDestructive
@@ -927,12 +927,12 @@ export function FrameInspector( {
 					onClear();
 				} }
 			>
-				{ __( 'Remove frame', 'wpigma' ) }
+				{ __( 'Remove frame', 'pigment' ) }
 			</Button>
-			<p className="wpigma-muted">
+			<p className="pigment-muted">
 				{ __(
 					'Frame changes affect the preview only, not the published website.',
-					'wpigma'
+					'pigment'
 				) }
 			</p>
 		</div>
@@ -1024,13 +1024,13 @@ export default function Canvas( {
 	}, [ !! canvas ] );
 	const settings = useMemo(
 		() => ( {
-			...window.wpigmaSettings,
+			...window.pigmentSettings,
 			isPreviewMode: true,
 			__unstableIsPreviewMode: true,
 			__experimentalFeatures:
 				resolved?.config?.settings || bootstrap.base.settings,
 			styles: [
-				...( window.wpigmaSettings?.styles || [] ),
+				...( window.pigmentSettings?.styles || [] ),
 				{ css: resolved?.css || '' },
 			],
 		} ),
@@ -1103,7 +1103,7 @@ export default function Canvas( {
 	}, [ reveal, canvas, renderedFrames ] );
 	if ( ! canvas ) {
 		return (
-			<div className="wpigma-canvas wpigma-loading">
+			<div className="pigment-canvas pigment-loading">
 				{ error ? (
 					<>
 						<Notice status="error">{ error }</Notice>
@@ -1179,13 +1179,13 @@ export default function Canvas( {
 			stage.current.scrollTo( 0, 0 );
 		}
 	};
-	let saveStatus = __( 'Resolving styles…', 'wpigma' );
+	let saveStatus = __( 'Resolving styles…', 'pigment' );
 	if ( status === 'load-error' || status === 'error' ) {
-		saveStatus = __( 'Not saved', 'wpigma' );
+		saveStatus = __( 'Not saved', 'pigment' );
 	} else if ( status === 'saving' ) {
-		saveStatus = __( 'Saving…', 'wpigma' );
+		saveStatus = __( 'Saving…', 'pigment' );
 	} else if ( resolved?.key === key ) {
-		saveStatus = __( 'Saved', 'wpigma' );
+		saveStatus = __( 'Saved', 'pigment' );
 	}
 	const shortcuts = ( event ) => {
 		if (
@@ -1215,19 +1215,19 @@ export default function Canvas( {
 	};
 	return (
 		<section
-			className="wpigma-canvas"
-			aria-label={ __( 'Design canvas', 'wpigma' ) }
+			className="pigment-canvas"
+			aria-label={ __( 'Design canvas', 'pigment' ) }
 		>
 			{ error && (
 				<Notice status="error" isDismissible={ false }>
 					{ status === 'load-error'
 						? __(
 								'The saved canvas must be reloaded. Temporary changes will not be saved; reloading discards them.',
-								'wpigma'
+								'pigment'
 							)
 						: __(
 								'Canvas changes could not be saved.',
-								'wpigma'
+								'pigment'
 							) }{ ' ' }
 					{ error }{ ' ' }
 					<Button
@@ -1241,8 +1241,8 @@ export default function Canvas( {
 						} }
 					>
 						{ status === 'load-error'
-							? __( 'Reload saved canvas', 'wpigma' )
-							: __( 'Retry save', 'wpigma' ) }
+							? __( 'Reload saved canvas', 'pigment' )
+							: __( 'Retry save', 'pigment' ) }
 					</Button>
 				</Notice>
 			) }
@@ -1253,10 +1253,10 @@ export default function Canvas( {
 				ref={ stage }
 				tabIndex={ 0 }
 				role="region"
-				aria-label={ __( 'Preview board', 'wpigma' ) }
+				aria-label={ __( 'Preview board', 'pigment' ) }
 				onKeyDown={ shortcuts }
 				className={
-					'wpigma-stage ' + ( focus ? 'is-focus' : 'is-canvas' )
+					'pigment-stage ' + ( focus ? 'is-focus' : 'is-canvas' )
 				}
 				onPointerDown={ ( event ) => {
 					if ( event.pointerType === 'touch' ) {
@@ -1264,7 +1264,7 @@ export default function Canvas( {
 					}
 					if (
 						event.target.closest(
-							'.wpigma-preview-card, button, input, select'
+							'.pigment-preview-card, button, input, select'
 						)
 					) {
 						return;
@@ -1298,12 +1298,12 @@ export default function Canvas( {
 				} }
 			>
 				{ ! canvas.frames.length && (
-					<div className="wpigma-empty-canvas">
-						<h2>{ __( 'Start with a frame', 'wpigma' ) }</h2>
+					<div className="pigment-empty-canvas">
+						<h2>{ __( 'Start with a frame', 'pigment' ) }</h2>
 						<p>
 							{ __(
 								'Choose blocks, a pattern or an existing page.',
-								'wpigma'
+								'pigment'
 							) }
 						</p>
 						<Button variant="primary" onClick={ newFrame }>
@@ -1319,7 +1319,7 @@ export default function Canvas( {
 						onChange={ noop }
 					>
 						<div
-							className="wpigma-board"
+							className="pigment-board"
 							style={ focus ? {} : bounds }
 						>
 							{ ( focus
@@ -1404,30 +1404,30 @@ export default function Canvas( {
 				onZoomChange={ ( zoom ) => dispatch( { type: 'zoom', zoom } ) }
 				onFit={ fit }
 			/>
-			<div className="wpigma-canvas-footer">
+			<div className="pigment-canvas-footer">
 				<span role="status">{ saveStatus } · </span>
 				{ canvas.frames.length } / { MAX_FRAMES }{ ' ' }
 				{ __(
 					'frames · All previews share the same draft design. Drag frame headers or the canvas background.',
-					'wpigma'
+					'pigment'
 				) }
 			</div>
 			{ confirmReload && (
 				<Modal
-					title={ __( 'Reload saved canvas?', 'wpigma' ) }
+					title={ __( 'Reload saved canvas?', 'pigment' ) }
 					onRequestClose={ () => setConfirmReload( false ) }
 				>
 					<p>
 						{ __(
 							'Temporary frame changes will be discarded.',
-							'wpigma'
+							'pigment'
 						) }
 					</p>
 					<Button
 						variant="secondary"
 						onClick={ () => setConfirmReload( false ) }
 					>
-						{ __( 'Cancel', 'wpigma' ) }
+						{ __( 'Cancel', 'pigment' ) }
 					</Button>{ ' ' }
 					<Button
 						variant="primary"
@@ -1436,7 +1436,7 @@ export default function Canvas( {
 							retry( editor.id );
 						} }
 					>
-						{ __( 'Reload saved canvas', 'wpigma' ) }
+						{ __( 'Reload saved canvas', 'pigment' ) }
 					</Button>
 				</Modal>
 			) }

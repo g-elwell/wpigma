@@ -1,29 +1,29 @@
-# WPigma architecture and delivery plan
+# Pigment architecture and delivery plan
 
 ## Product boundary
 
-WPigma is a WordPress-native visual and programmatic design environment. It improves access to WordPress's existing styling system and fills genuine capability gaps. It is not a replacement Site Editor, CSS renderer, theme format or AI platform.
+Pigment is a WordPress-native visual and programmatic design environment. It improves access to WordPress's existing styling system and fills genuine capability gaps. It is not a replacement Site Editor, CSS renderer, theme format or AI platform.
 
 | Concern | Authority |
 | --- | --- |
 | Theme defaults and style variations | WordPress theme |
 | Live and draft designs, user styles and revisions | WordPress Global Styles |
 | Registered blocks, patterns, templates | WordPress |
-| Preview state | WPigma, until native equivalents exist |
-| Canvas layout and private compositions | WPigma using native block markup |
+| Preview state | Pigment, until native equivalents exist |
+| Canvas layout and private compositions | Pigment using native block markup |
 
 ## Design model
 
 A Pigment design is a native `wp_global_styles` post, associated with the active theme through `wp_theme`. Its native post status is `draft` or `publish`; the interface presents these as Draft and Live. Each document is the complete editable user layer and has its own revision identifier. Creation inserts a native draft with the Global Styles JSON marker, and both draft and live saves use the native REST controller. Publish checks the selected draft and current live revisions, promotes the chosen post, demotes other published posts for the active theme and invalidates native caches. Publication does not copy or rewrite the style document. No custom post type, baseline, migration, lock or resolver is needed. A draft reset deletes a declaration, revealing inherited defaults. Reverting to the published value is a separate operation. Preserve unknown fields, and report any core normalisation on save. Distinguish declared origin data, resolved theme JSON and actual computed CSS; they answer different questions.
 
-Persistent operations belong to shared PHP services. REST controllers and core abilities consume those services; browser-only abilities interact with WordPress data stores. Keep the WPigma namespace stable, but prefer native equivalents as they appear.
+Persistent operations belong to shared PHP services. REST controllers and core abilities consume those services; browser-only abilities interact with WordPress data stores. Keep the Pigment namespace stable, but prefer native equivalents as they appear.
 
 ## First ability slice
 
-- wpigma/get-styles: read published or explicit draft user layer plus native resolved configuration; JSON strings preserve object/array shape.
-- wpigma/list-style-drafts: discover drafts for the active theme.
-- wpigma/create-style-draft: branch from the published user layer.
-- wpigma/update-styles: revision-checked batch set/reset on a saved draft, never live. Paths address object keys beneath settings or styles. Replace arrays as a whole. For set, valueJson is a JSON-encoded value. This initially validates the document envelope, not every native style property.
+- pigment/get-styles: read published or explicit draft user layer plus native resolved configuration; JSON strings preserve object/array shape.
+- pigment/list-style-drafts: discover drafts for the active theme.
+- pigment/create-style-draft: branch from the published user layer.
+- pigment/update-styles: revision-checked batch set/reset on a saved draft, never live. Paths address object keys beneath settings or styles. Replace arrays as a whole. For set, valueJson is a JSON-encoded value. This initially validates the document envelope, not every native style property.
 
 The existing REST save operation uses the same draft persistence service. These abilities use the native registration lifecycle and edit_theme_options permission; they are exposed via the native abilities REST API. They do not create an AI assistant or automatically expose tools to every integration. Publication is intentionally not an AI ability yet.
 
@@ -63,9 +63,9 @@ Saved drafts can start a separate frontend preview via a nonce-protected browser
 
 ## Persistent canvas abilities
 
-`wpigma/get-canvas` reads the current authenticated user's canvas for an explicit saved draft. `wpigma/update-canvas` applies an ordered batch of add-frame, update-frame, remove-frame or set-view operations against that canvas revision. Composition frames use the existing native block markup field. No additional composition store, native post/pattern writes or publishing are introduced. Reusable cross-draft composition entities remain a separate design decision; existing compositions can be copied through markup or native pattern references.
+`pigment/get-canvas` reads the current authenticated user's canvas for an explicit saved draft. `pigment/update-canvas` applies an ordered batch of add-frame, update-frame, remove-frame or set-view operations against that canvas revision. Composition frames use the existing native block markup field. No additional composition store, native post/pattern writes or publishing are introduced. Reusable cross-draft composition entities remain a separate design decision; existing compositions can be copied through markup or native pattern references.
 
-Both UI and abilities use the shared user-meta persistence service. The browser requests `GET /wpigma/v1/canvas/{id}?snapshot=1` and sends `expectedRevision` on writes; old unversioned writes are rejected rather than overwriting changes made by an agent. The legacy GET shape is preserved. A conflict stops queued writes and uses the existing explicit reload/discard interaction. An open tab is not automatically refreshed by server-side changes. Existing user-meta writes use WordPress's previous-value condition; first creation is optimistic because user metadata has no unique database constraint. No database-wide atomicity is claimed. Composition markup from agents must pass native WordPress post sanitisation; the operation rejects unsafe content rather than silently rewriting it. URL frames require a public same-site URL and frontend renderer.
+Both UI and abilities use the shared user-meta persistence service. The browser requests `GET /pigment/v1/canvas/{id}?snapshot=1` and sends `expectedRevision` on writes; old unversioned writes are rejected rather than overwriting changes made by an agent. The legacy GET shape is preserved. A conflict stops queued writes and uses the existing explicit reload/discard interaction. An open tab is not automatically refreshed by server-side changes. Existing user-meta writes use WordPress's previous-value condition; first creation is optimistic because user metadata has no unique database constraint. No database-wide atomicity is claimed. Composition markup from agents must pass native WordPress post sanitisation; the operation rejects unsafe content rather than silently rewriting it. URL frames require a public same-site URL and frontend renderer.
 
 Example (after reading a canvas revision):
 
@@ -81,7 +81,7 @@ Example (after reading a canvas revision):
 }
 ```
 
-Validation: deterministic frame operations, preservation, invalid frame rejection, missing-state reads and stale revision handling are smoke-tested. Live WordPress tests must cover permissions, native block rendering, current-user isolation, concurrent writes, queued browser saves, reload after conflict and ability schemas. The next client abilities should reuse wpigma/selection and wpigma/canvas stores, not introduce another selection model.
+Validation: deterministic frame operations, preservation, invalid frame rejection, missing-state reads and stale revision handling are smoke-tested. Live WordPress tests must cover permissions, native block rendering, current-user isolation, concurrent writes, queued browser saves, reload after conflict and ability schemas. The next client abilities should reuse pigment/selection and pigment/canvas stores, not introduce another selection model.
 
 An initial canvas read is non-persistent. Draft canvas copying checks that the destination is still unsaved rather than replacing a concurrently created canvas. A stale read from before a copy cannot replace the copy's revision. Reload waits for queued writes to settle.
 
@@ -91,10 +91,10 @@ Browser persistence tests exercise the real save queue and reducer against a sub
 
 The native WordPress 7.0+ JavaScript Abilities API is loaded as a core script module on the Pigment page. The existing WordPress Scripts bundle dynamically imports the registered module, without bundling a separate abilities registry or introducing a dependency lockfile change.
 
-- `wpigma/get-editor-context`: current draft ID (zero for an unsaved draft), dirty state, explicit native document JSON, current selection, canvas status and frame summaries.
-- `wpigma/select-editor-target`: select a loaded frame or design-system section through the existing selection store. Does not change active preview or pan the canvas.
-- `wpigma/edit-local-styles`: apply an explicit set/reset batch to unsaved user-layer styles with the existing immutable editor operations; one undo entry, no save or publish.
-- `wpigma/undo-editor-change`: use the editor's existing undo history.
+- `pigment/get-editor-context`: current draft ID (zero for an unsaved draft), dirty state, explicit native document JSON, current selection, canvas status and frame summaries.
+- `pigment/select-editor-target`: select a loaded frame or design-system section through the existing selection store. Does not change active preview or pan the canvas.
+- `pigment/edit-local-styles`: apply an explicit set/reset batch to unsaved user-layer styles with the existing immutable editor operations; one undo entry, no save or publish.
+- `pigment/undo-editor-change`: use the editor's existing undo history.
 
 Mutations require the draft ID and page-local `expectedContext` returned by the latest context read. They reject busy, changed or switched editor state. Tokens are not server revisions, authentication credentials or cross-page identifiers. Browser abilities do not directly invoke persistent server tools or synchronize externally modified drafts; server-side revision checks remain authoritative. Use the server abilities for saved canvas and composition operations. Current block selection is readable, but direct block-instance mutation, canvas scrolling and arbitrary block selection require a separate validated integration. No proprietary assistant or browser-to-server execution bridge is introduced.
 
@@ -102,4 +102,4 @@ Source: https://make.wordpress.org/core/2026/03/24/client-side-abilities-api-in-
 
 ## Native lifecycle verification
 
-The pre-release implementation uses native WordPress APIs and optimistic revision checks. Promotion precedes demotion, and success is returned only when core resolves the chosen post and exactly one published record remains for that theme. Multiple writes are not an atomic database operation; simultaneous publishers or a failed demotion can require a reload and recovery. No custom lock or REST interception is installed. Test the native Site Editor's stale-ID behaviour before considering any additional guard. Candidate Playground checks cover draft creation, target isolation, stale confirmation, promotion, direct live save, repromotion, and cancellation; review native REST permissions, caching, cross-theme isolation and deactivation before release. Existing pre-release wpigma_design data is not migrated.
+The pre-release implementation uses native WordPress APIs and optimistic revision checks. Promotion precedes demotion, and success is returned only when core resolves the chosen post and exactly one published record remains for that theme. Multiple writes are not an atomic database operation; simultaneous publishers or a failed demotion can require a reload and recovery. No custom lock or REST interception is installed. Test the native Site Editor's stale-ID behaviour before considering any additional guard. Candidate Playground checks cover draft creation, target isolation, stale confirmation, promotion, direct live save, repromotion, and cancellation; review native REST permissions, caching, cross-theme isolation and deactivation before release. Existing pre-release pigment_design data is not migrated.

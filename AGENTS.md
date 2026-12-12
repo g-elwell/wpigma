@@ -1,18 +1,18 @@
-# WPigma engineering instructions
+# Pigment engineering instructions
 
 - Prefer WordPress public APIs, packages and standards. Use @wordpress/scripts with default dependency extraction. Do not introduce a second production build pipeline.
 - Use @wordpress/data descriptors, selectors, resolvers and thunks. Use core-data for native entities. Components must not perform direct REST calls.
 - Keep the editable user layer independent of resolved styles. Never copy inherited values into overrides unless explicitly requested. Preserve unknown fields in workspace documents.
 - Use native PHP resolution as the authoritative renderer. Do not implement a second theme.json interpreter. Isolate optional/private WordPress API access behind adapters.
 - A design is a native wp_global_styles post scoped by wp_theme. Save edits the explicitly selected design in its existing status. Draft saves must never mutate live styles. Publication changes post statuses, not document contents, and checks both the selected and current live revisions.
-- Use WordPress coding standards, native components, i18n and accessibility conventions. Keep custom UI CSS scoped to WPigma.
+- Use WordPress coding standards, native components, i18n and accessibility conventions. Keep custom UI CSS scoped to Pigment.
 - Add tests for changes, especially document preservation, render parity, preview isolation and publication. Treat network/build/runtime restrictions as blockers, not successful validation.
 
 - Keep preview frames and personal canvas preferences independent from the design document. Only the native user layer is published. Use native read-only BlockPreview where possible, share resolved styles, mount visible previews only and allow a single interactive composition editor. Do not introduce a drawing library.
 
 ## Architectural contract
 
-- WPigma exposes and extends WordPress design capabilities; it must not compete with WordPress as a rendering engine, editor, theme format or published source of truth.
+- Pigment exposes and extends WordPress design capabilities; it must not compete with WordPress as a rendering engine, editor, theme format or published source of truth.
 - Before adding a capability, inspect installed public WordPress APIs and the core roadmap. Reuse first, extend second, introduce replaceable adapters only for real gaps. Retire redundant implementations as core evolves while protecting existing public contracts.
 - Use **design**, **draft**, **live**, **revisions**, **preview**, and native **style variations** in user-facing language. Pre-release storage does not require migration or compatibility adapters.
 - Published output must survive plugin deactivation. Keep native Global Styles, presets, patterns and templates native. Never write theme files as a side effect of publishing styles.
@@ -25,7 +25,7 @@
 
 See [architecture and delivery plan](docs/ARCHITECTURE.md).
 
-- Maintain a single transient `wpigma/selection` store for canvas, frame, block and design-system selection. The inspector is derived from selection; Global and block selections expose Styles/Settings tabs; the global selection identifiers remain distinct ability navigation targets behind a single Global row. Tokens remain a separate design-system entry. Keep Tokens and Global under an accessible but visually unheaded navigation group, with the same neutral selected treatment as frame rows. The Frames heading has only an accessible icon-only add action and no count. Frame trees and inspector sections start collapsed and retain disclosure state in memory. Frame and block disclosure is exclusively manual; use nested lists with named native disclosure buttons and aria-controls, and no expansion controls for leaves. Use one subtle selection highlight, never a separate active-preview marker. Do not reintroduce a second navigation hierarchy or a separate Assets panel. Frame creation uses the shared frame dialog; draft management belongs in the header. Distinguish an active preview from a selected object.
+- Maintain a single transient `pigment/selection` store for canvas, frame, block and design-system selection. The inspector is derived from selection; Global and block selections expose Styles/Settings tabs; the global selection identifiers remain distinct ability navigation targets behind a single Global row. Tokens remain a separate design-system entry. Keep Tokens and Global under an accessible but visually unheaded navigation group, with the same neutral selected treatment as frame rows. The Frames heading has only an accessible icon-only add action and no count. Frame trees and inspector sections start collapsed and retain disclosure state in memory. Frame and block disclosure is exclusively manual; use nested lists with named native disclosure buttons and aria-controls, and no expansion controls for leaves. Use one subtle selection highlight, never a separate active-preview marker. Do not reintroduce a second navigation hierarchy or a separate Assets panel. Frame creation uses the shared frame dialog; draft management belongs in the header. Distinguish an active preview from a selected object.
 
 ## Interface design and review
 
@@ -35,7 +35,7 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 
 - The approved UI direction is Pigment (see PRODUCT.md and DESIGN.md). Use Impeccable's Operate/polish guidance when refining interface work; keep preview and production styling shared. Do not introduce a new style direction or approve new screenshot baselines without explicit review. Keep desktop sidebar visibility controls in the header overflow View group; never add permanent panel-toggle buttons beside the logo or a second bar. Keep the theme and status outside the design-name dropdown trigger. Preserve the approved fluid-P mark and native technical identifiers.
 
-- Use the shared `ColourField` for all WPigma solid-colour editing. Preserve preset references by slug and never collapse them into literal hex values. Use literal-only mode when defining palette or duotone entries. Keep reset and inheritance with the parent field.
+- Use the shared `ColourField` for all Pigment solid-colour editing. Preserve preset references by slug and never collapse them into literal hex values. Use literal-only mode when defining palette or duotone entries. Keep reset and inheritance with the parent field.
 
 - Consult docs/design/field-audit.md and reuse the shared property field registry (`fieldDefinition`, `ValueField`, `BoxField`, `ColourField`, `UnitsField`) for settable values. Prefer native preset references and constrained choices; preserve unsupported values with advanced editing rather than coercing them.
 
@@ -54,7 +54,7 @@ See [architecture and delivery plan](docs/ARCHITECTURE.md).
 
 - Persistent canvas abilities and REST writes must share the same revision-checked service. Use explicit saved draft IDs and stable frame IDs, preserve unrelated frame properties, and never let a stale browser overwrite a newer agent change. Compositions currently use native serialized markup within frames; do not introduce a second format or prematurely duplicate the native pattern system. Browser-only selection belongs in the existing selection store.
 
-- Client abilities must use the native WordPress script-module registry and existing wpigma/design, wpigma/canvas and wpigma/selection stores. Contextual writes must be explicit, reject stale or busy editor context, and reuse existing undo; never implicitly save or publish. Keep persisted server operations separate.
+- Client abilities must use the native WordPress script-module registry and existing pigment/design, pigment/canvas and pigment/selection stores. Contextual writes must be explicit, reject stale or busy editor context, and reuse existing undo; never implicitly save or publish. Keep persisted server operations separate.
 
 - Every shared UI component and meaningful supported variant must be independently inspectable in Storybook, under Foundations, Primitives, Property fields, Compositions or Workspace. Provide controlled args where meaningful, representative narrow inspector widths, native and fallback cases, preset and custom values, and source/reset states. Keep production components shared; register every story in the review manifest and maintain interaction coverage. Do not mark new shared UI complete without catalogue coverage.
 

@@ -76,14 +76,14 @@ function JSONModal( { document, version, onApply, onClose } ) {
 	const [ error, setError ] = useState( '' );
 	return (
 		<Modal
-			title={ __( 'Design document', 'wpigma' ) }
+			title={ __( 'Design document', 'pigment' ) }
 			onRequestClose={ onClose }
-			className="wpigma-code-modal"
+			className="pigment-code-modal"
 		>
 			<p>
 				{ __(
 					'Native Global Styles overrides. Theme file metadata is not editable here.',
-					'wpigma'
+					'pigment'
 				) }
 			</p>
 			<TextareaControl
@@ -108,7 +108,7 @@ function JSONModal( { document, version, onApply, onClose } ) {
 					}
 				} }
 			>
-				{ __( 'Apply document', 'wpigma' ) }
+				{ __( 'Apply document', 'pigment' ) }
 			</Button>
 		</Modal>
 	);
@@ -180,7 +180,7 @@ function ScopeOptions( {
 	];
 
 	return (
-		<div className="wpigma-scope-options">
+		<div className="pigment-scope-options">
 			{ mode === 'styles' && (
 				<>
 					{ block && (
@@ -188,12 +188,12 @@ function ScopeOptions( {
 							<SelectControl
 								label={ __(
 									'Block style variation',
-									'wpigma'
+									'pigment'
 								) }
 								value={ variation }
 								options={ [
 									{
-										label: __( 'Default', 'wpigma' ),
+										label: __( 'Default', 'pigment' ),
 										value: '',
 									},
 									...variations.map( ( item ) => ( {
@@ -206,7 +206,7 @@ function ScopeOptions( {
 								}
 							/>
 							<TextControl
-								label={ __( 'Other variation slug', 'wpigma' ) }
+								label={ __( 'Other variation slug', 'pigment' ) }
 								value={ customVariation }
 								onChange={ setCustomVariation }
 							/>
@@ -224,15 +224,15 @@ function ScopeOptions( {
 									)
 								}
 							>
-								{ __( 'Select variation', 'wpigma' ) }
+								{ __( 'Select variation', 'pigment' ) }
 							</Button>
 						</>
 					) }
 					<SelectControl
-						label={ __( 'Element', 'wpigma' ) }
+						label={ __( 'Element', 'pigment' ) }
 						value={ element }
 						options={ [
-							{ label: __( 'Default', 'wpigma' ), value: '' },
+							{ label: __( 'Default', 'pigment' ), value: '' },
 							...knownElements.map( ( item ) => ( {
 								label: item,
 								value: item,
@@ -245,7 +245,7 @@ function ScopeOptions( {
 					{ ( block || element ) &&
 						schema?.breakpoints?.length > 0 && (
 							<SelectControl
-								label={ __( 'Responsive style', 'wpigma' ) }
+								label={ __( 'Responsive style', 'pigment' ) }
 								value={ breakpoint }
 								options={ [
 									{ label: 'All viewports', value: '' },
@@ -267,10 +267,10 @@ function ScopeOptions( {
 						) }
 					{ states.length > 0 && ( block || ! breakpoint ) && (
 						<SelectControl
-							label={ __( 'Interaction state', 'wpigma' ) }
+							label={ __( 'Interaction state', 'pigment' ) }
 							value={ state }
 							options={ [
-								{ label: __( 'Default', 'wpigma' ), value: '' },
+								{ label: __( 'Default', 'pigment' ), value: '' },
 								...states.map( ( item ) => ( {
 									label: item,
 									value: item,
@@ -318,11 +318,11 @@ function ContextInspector( {
 	if ( mode === 'canvas' ) {
 		return (
 			<>
-				<InspectorHeading title={ __( 'Canvas', 'wpigma' ) } />
-				<p className="wpigma-inspector-empty">
+				<InspectorHeading title={ __( 'Canvas', 'pigment' ) } />
+				<p className="pigment-inspector-empty">
 					{ __(
 						'Select a frame or a block to inspect it, or choose a design system item to edit site-wide styles.',
-						'wpigma'
+						'pigment'
 					) }
 				</p>
 			</>
@@ -332,8 +332,8 @@ function ContextInspector( {
 		return (
 			<>
 				<InspectorHeading
-					title={ __( 'Frame', 'wpigma' ) }
-					description={ __( 'Preview only', 'wpigma' ) }
+					title={ __( 'Frame', 'pigment' ) }
+					description={ __( 'Preview only', 'pigment' ) }
 				/>
 				<FrameInspector
 					editor={ editor }
@@ -350,9 +350,9 @@ function ContextInspector( {
 		selection.blockName ||
 		selection.element;
 	const titles = {
-		tokens: __( 'Tokens', 'wpigma' ),
-		'global-styles': __( 'Global', 'wpigma' ),
-		'global-settings': __( 'Global', 'wpigma' ),
+		tokens: __( 'Tokens', 'pigment' ),
+		'global-styles': __( 'Global', 'pigment' ),
+		'global-settings': __( 'Global', 'pigment' ),
 	};
 	return (
 		<>
@@ -366,9 +366,9 @@ function ContextInspector( {
 					selection.type === 'block'
 						? __(
 								'Applies to matching blocks or elements site-wide',
-								'wpigma'
+								'pigment'
 							)
-						: __( 'Active theme', 'wpigma' )
+						: __( 'Active theme', 'pigment' )
 				}
 			/>
 			{ context.tabs.length > 0 && (
@@ -389,7 +389,7 @@ function ContextInspector( {
 			<fieldset disabled={ busy }>
 				{ mode === 'styles' && (
 					<details
-						className="wpigma-inspector-scope"
+						className="pigment-inspector-scope"
 						open={ !! panelExpansion[ 'styles:scope' ] }
 						onToggle={ ( event ) => {
 							const opened = event.currentTarget.open;
@@ -399,7 +399,7 @@ function ContextInspector( {
 							} ) );
 						} }
 					>
-						<summary>{ __( 'Style scope', 'wpigma' ) }</summary>
+						<summary>{ __( 'Style scope', 'pigment' ) }</summary>
 						<ScopeOptions
 							mode={ mode }
 							target={ target }
@@ -436,7 +436,7 @@ function readPanelWidths() {
 	const defaults = { left: 240, right: 320 };
 	try {
 		const saved = JSON.parse(
-			window.localStorage.getItem( 'wpigma-panel-widths-v1' ) || '{}'
+			window.localStorage.getItem( 'pigment-panel-widths-v1' ) || '{}'
 		);
 		return Object.fromEntries(
 			Object.entries( defaults ).map( ( [ side, fallback ] ) => [
@@ -455,8 +455,8 @@ function PanelResizer( { side, width, onResize } ) {
 	const [ min, max ] = panelLimits[ side ];
 	const label =
 		side === 'left'
-			? __( 'Resize navigation sidebar', 'wpigma' )
-			: __( 'Resize inspector sidebar', 'wpigma' );
+			? __( 'Resize navigation sidebar', 'pigment' )
+			: __( 'Resize inspector sidebar', 'pigment' );
 	const resize = ( value ) => onResize( clampPanelWidth( side, value ) );
 	// A focusable ARIA separator is a keyboard-operable window splitter, not a static divider.
 	return (
@@ -469,7 +469,7 @@ function PanelResizer( { side, width, onResize } ) {
 			aria-valuemax={ max }
 			aria-valuenow={ width }
 			tabIndex={ 0 }
-			className={ 'wpigma-panel-resizer is-' + side }
+			className={ 'pigment-panel-resizer is-' + side }
 			onPointerDown={ ( event ) => {
 				if ( event.button !== 0 ) {
 					return;
@@ -562,7 +562,7 @@ function App() {
 	useEffect( () => {
 		try {
 			window.localStorage.setItem(
-				'wpigma-panel-widths-v1',
+				'pigment-panel-widths-v1',
 				JSON.stringify( panelWidths )
 			);
 		} catch {
@@ -621,7 +621,7 @@ function App() {
 	}, [ isDirty, canvasPending ] );
 	if ( ! data.bootstrap || ! data.editor ) {
 		return (
-			<div className="wpigma-loading">
+			<div className="pigment-loading">
 				{ data.error ? (
 					<>
 						<Notice status="error" isDismissible={ false }>
@@ -669,7 +669,7 @@ function App() {
 		);
 		actions.openDesign(
 			record || bootstrap.live,
-			record ? undefined : __( 'Untitled design', 'wpigma' )
+			record ? undefined : __( 'Untitled design', 'pigment' )
 		);
 		setMessage( '' );
 		setFrameRequest( null );
@@ -718,7 +718,7 @@ function App() {
 				setMessage(
 					__(
 						'Saved. WordPress normalised some style properties.',
-						'wpigma'
+						'pigment'
 					)
 				);
 			} else {
@@ -727,7 +727,7 @@ function App() {
 		}
 	};
 	return (
-		<div className="wpigma-app" aria-busy={ data.busy }>
+		<div className="pigment-app" aria-busy={ data.busy }>
 			<DesignHeader
 				themeName={ bootstrap.themeName }
 				design={ editor }
@@ -735,7 +735,7 @@ function App() {
 				drafts={ data.designs }
 				dirty={ isDirty }
 				busy={ data.busy }
-				backUrl={ window.wpigmaAdminUrl || 'themes.php' }
+				backUrl={ window.pigmentAdminUrl || 'themes.php' }
 				sidebars={
 					<SidebarToggles
 						leftCollapsed={ leftCollapsed }
@@ -938,10 +938,10 @@ function App() {
 				<Modal
 					title={
 						draftConfirmation.action === 'switch'
-							? __( 'Discard unsaved changes?', 'wpigma' )
+							? __( 'Discard unsaved changes?', 'pigment' )
 							: __(
 									'Duplicate current unsaved changes?',
-									'wpigma'
+									'pigment'
 								)
 					}
 					onRequestClose={ () => setDraftConfirmation( null ) }
@@ -950,7 +950,7 @@ function App() {
 						variant="secondary"
 						onClick={ () => setDraftConfirmation( null ) }
 					>
-						{ __( 'Cancel', 'wpigma' ) }
+						{ __( 'Cancel', 'pigment' ) }
 					</Button>{ ' ' }
 					<Button
 						variant="primary"
@@ -964,7 +964,7 @@ function App() {
 							}
 						} }
 					>
-						{ __( 'Continue', 'wpigma' ) }
+						{ __( 'Continue', 'pigment' ) }
 					</Button>
 				</Modal>
 			) }
@@ -982,7 +982,7 @@ function App() {
 							setMessage(
 								__(
 									'Design is now live. The previous live design is a draft.',
-									'wpigma'
+									'pigment'
 								)
 							);
 						}
@@ -1018,7 +1018,7 @@ function App() {
 }
 
 domReady( () => {
-	const root = document.getElementById( 'wpigma-root' );
+	const root = document.getElementById( 'pigment-root' );
 	if ( root ) {
 		if ( ! getBlockType( 'core/paragraph' ) ) {
 			registerCoreBlocks();

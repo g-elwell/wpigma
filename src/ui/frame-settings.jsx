@@ -16,21 +16,21 @@ export const title = ( item ) =>
 	item.slug ||
 	String( item.id );
 const options = ( items ) => [
-	{ label: __( 'Choose…', 'wpigma' ), value: '' },
+	{ label: __( 'Choose…', 'pigment' ), value: '' },
 	...items.map( ( item ) => ( {
 		label: title( item ),
 		value: String( item.id ),
 	} ) ),
 ];
 export const sourceOptions = [
-	{ value: 'style-book', label: __( 'Style book', 'wpigma' ) },
-	{ value: 'block', label: __( 'Individual block', 'wpigma' ) },
-	{ value: 'composition', label: __( 'Custom block composition', 'wpigma' ) },
-	{ value: 'pattern', label: __( 'Pattern', 'wpigma' ) },
-	{ value: 'template', label: __( 'Template', 'wpigma' ) },
-	{ value: 'part', label: __( 'Template part', 'wpigma' ) },
-	{ value: 'post', label: __( 'Post or page', 'wpigma' ) },
-	{ value: 'url', label: __( 'Site URL', 'wpigma' ) },
+	{ value: 'style-book', label: __( 'Style book', 'pigment' ) },
+	{ value: 'block', label: __( 'Individual block', 'pigment' ) },
+	{ value: 'composition', label: __( 'Custom block composition', 'pigment' ) },
+	{ value: 'pattern', label: __( 'Pattern', 'pigment' ) },
+	{ value: 'template', label: __( 'Template', 'pigment' ) },
+	{ value: 'part', label: __( 'Template part', 'pigment' ) },
+	{ value: 'post', label: __( 'Post or page', 'pigment' ) },
+	{ value: 'url', label: __( 'Site URL', 'pigment' ) },
 ];
 export function sourceRecords( source, data ) {
 	const collections = {
@@ -58,19 +58,19 @@ export function FrameSettings( {
 		<Modal
 			title={
 				adding
-					? __( 'Add frame', 'wpigma' )
-					: __( 'Edit frame', 'wpigma' )
+					? __( 'Add frame', 'pigment' )
+					: __( 'Edit frame', 'pigment' )
 			}
 			onRequestClose={ onClose }
-			className="wpigma-frame-dialog"
+			className="pigment-frame-dialog"
 		>
 			<TextControl
-				label={ __( 'Name', 'wpigma' ) }
+				label={ __( 'Name', 'pigment' ) }
 				value={ draft.name }
 				onChange={ ( name ) => update( { name } ) }
 			/>
 			<SelectControl
-				label={ __( 'Source', 'wpigma' ) }
+				label={ __( 'Source', 'pigment' ) }
 				value={ draft.source }
 				options={ sourceOptions }
 				onChange={ ( source ) => {
@@ -85,7 +85,7 @@ export function FrameSettings( {
 			{ draft.source === 'block' && (
 				<SearchSelect
 					key="block"
-					label={ __( 'Block', 'wpigma' ) }
+					label={ __( 'Block', 'pigment' ) }
 					value={ draft.block }
 					options={ blockTypes.map( ( item ) => ( {
 						label: item.title || item.name,
@@ -97,7 +97,7 @@ export function FrameSettings( {
 			{ records && (
 				<SearchSelect
 					key={ draft.source }
-					label={ __( 'Content', 'wpigma' ) }
+					label={ __( 'Content', 'pigment' ) }
 					value={ draft.record }
 					options={ options( records ).filter(
 						( item ) => item.value
@@ -123,7 +123,7 @@ export function FrameSettings( {
 			].includes( draft.source ) && (
 				<SearchSelect
 					allowReset
-					label={ __( 'Post context (optional)', 'wpigma' ) }
+					label={ __( 'Post context (optional)', 'pigment' ) }
 					value={ draft.post }
 					options={ options( data.posts ).filter(
 						( item ) => item.value
@@ -133,20 +133,20 @@ export function FrameSettings( {
 			) }
 			{ draft.source === 'url' && (
 				<TextControl
-					label={ __( 'Same-site URL', 'wpigma' ) }
+					label={ __( 'Same-site URL', 'pigment' ) }
 					value={ draft.url || home }
 					onChange={ ( url ) => update( { url } ) }
 				/>
 			) }
 			<div
-				className="wpigma-frame-viewport-presets"
+				className="pigment-frame-viewport-presets"
 				role="group"
-				aria-label={ __( 'Viewport presets', 'wpigma' ) }
+				aria-label={ __( 'Viewport presets', 'pigment' ) }
 			>
 				{ [
-					[ 390, __( 'Mobile', 'wpigma' ) ],
-					[ 768, __( 'Tablet', 'wpigma' ) ],
-					[ 1200, __( 'Desktop', 'wpigma' ) ],
+					[ 390, __( 'Mobile', 'pigment' ) ],
+					[ 768, __( 'Tablet', 'pigment' ) ],
+					[ 1200, __( 'Desktop', 'pigment' ) ],
 				].map( ( [ width, label ] ) => (
 					<Button
 						key={ width }
@@ -165,23 +165,23 @@ export function FrameSettings( {
 				type="number"
 				min={ 240 }
 				max={ 1920 }
-				label={ __( 'Viewport width (px)', 'wpigma' ) }
+				label={ __( 'Viewport width (px)', 'pigment' ) }
 				value={ String( draft.width ) }
 				onChange={ ( width ) => update( { width } ) }
 				help={ __(
 					'The theme and blocks lay themselves out within this width.',
-					'wpigma'
+					'pigment'
 				) }
 			/>
 			{ draft.source !== 'url' && (
 				<SelectControl
-					label={ __( 'Editor preview height', 'wpigma' ) }
+					label={ __( 'Editor preview height', 'pigment' ) }
 					value={ draft.heightMode }
 					options={ [
-						{ value: 'auto', label: __( 'Fit content', 'wpigma' ) },
+						{ value: 'auto', label: __( 'Fit content', 'pigment' ) },
 						{
 							value: 'fixed',
-							label: __( 'Fixed viewport', 'wpigma' ),
+							label: __( 'Fixed viewport', 'pigment' ),
 						},
 					] }
 					onChange={ ( heightMode ) => update( { heightMode } ) }
@@ -194,21 +194,21 @@ export function FrameSettings( {
 					type="number"
 					min={ 120 }
 					max={ 2400 }
-					label={ __( 'Viewport height (px)', 'wpigma' ) }
+					label={ __( 'Viewport height (px)', 'pigment' ) }
 					value={ String( draft.height ) }
 					onChange={ ( height ) => update( { height } ) }
 				/>
 			) }
-			<p className="wpigma-muted">
+			<p className="pigment-muted">
 				{ __(
 					'Editor previews can fit their rendered content. Front-end previews use a fixed viewport height to preserve browser layout.',
-					'wpigma'
+					'pigment'
 				) }
 			</p>
-			<p className="wpigma-muted">
+			<p className="pigment-muted">
 				{ __(
 					'Frame content and viewport are independent of the live site. URL previews are front-end only.',
-					'wpigma'
+					'pigment'
 				) }
 			</p>
 			<Button
@@ -219,8 +219,8 @@ export function FrameSettings( {
 				onClick={ () => onApply( draft ) }
 			>
 				{ adding
-					? __( 'Add frame', 'wpigma' )
-					: __( 'Save changes', 'wpigma' ) }
+					? __( 'Add frame', 'pigment' )
+					: __( 'Save changes', 'pigment' ) }
 			</Button>
 		</Modal>
 	);

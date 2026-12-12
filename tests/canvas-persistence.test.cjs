@@ -28,11 +28,11 @@ async function harness() {
 		}
 		requests.push( { id, ...structuredClone( request.data ) } );
 		if ( request.data.expectedRevision !== read( id ).revision ) {
-			throw Object.assign( new Error( 'Conflict' ), { code: 'wpigma_canvas_conflict' } );
+			throw Object.assign( new Error( 'Conflict' ), { code: 'pigment_canvas_conflict' } );
 		}
 		return write( id, request.data.canvas );
 	};
-	const key = '__wpigmaCanvasHarness' + ++counter;
+	const key = '__pigmentCanvasHarness' + ++counter;
 	globalThis[key] = { apiFetch, createReduxStore: ( name, config ) => config, register: () => {} };
 	const source = storeSource
 		.replace( "import apiFetch from '@wordpress/api-fetch';", "const { apiFetch, createReduxStore, register } = globalThis[" + JSON.stringify( key ) + "];" )

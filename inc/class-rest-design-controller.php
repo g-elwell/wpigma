@@ -2,10 +2,10 @@
 /**
  * Authenticated design workspace REST endpoints.
  *
- * @package wpigma
+ * @package pigment
  */
 
-namespace WPigma;
+namespace Pigment;
 
 use WP_Error;
 use WP_REST_Controller;
@@ -20,7 +20,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 	 * Initialise the REST namespace.
 	 */
 	public function __construct() {
-		$this->namespace = 'wpigma/v1';
+		$this->namespace = 'pigment/v1';
 	}
 
 	/**
@@ -131,10 +131,10 @@ class REST_Design_Controller extends WP_REST_Controller {
 			return $design;
 		}
 		if ( $design['revision'] !== $request['revision'] ) {
-			return new WP_Error( 'wpigma_conflict', __( 'This draft has changed. Reload it before deleting.', 'wpigma' ), array( 'status' => 409 ) );
+			return new WP_Error( 'pigment_conflict', __( 'This draft has changed. Reload it before deleting.', 'pigment' ), array( 'status' => 409 ) );
 		}
 		if ( ! wp_trash_post( $design['id'] ) ) {
-			return new WP_Error( 'wpigma_delete_failed', __( 'Could not delete the design.', 'wpigma' ), array( 'status' => 500 ) );
+			return new WP_Error( 'pigment_delete_failed', __( 'Could not delete the design.', 'pigment' ), array( 'status' => 500 ) );
 		}
 		return rest_ensure_response( array( 'deleted' => true ) );
 	}
@@ -153,7 +153,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 		}
 		$live = live_design();
 		if ( ! $live['id'] || $design['revision'] !== $request['revision'] || $live['revision'] !== $request['liveRevision'] ) {
-			return new WP_Error( 'wpigma_conflict', __( 'The draft or live design changed. Review the latest designs before publishing.', 'wpigma' ), array( 'status' => 409 ) );
+			return new WP_Error( 'pigment_conflict', __( 'The draft or live design changed. Review the latest designs before publishing.', 'pigment' ), array( 'status' => 409 ) );
 		}
 		// Promote before demoting so failure to promote leaves live styles intact.
 		$promoted = wp_update_post(
@@ -166,7 +166,7 @@ class REST_Design_Controller extends WP_REST_Controller {
 			true
 		);
 		if ( is_wp_error( $promoted ) || ! $promoted || 'publish' !== get_post_status( $design['id'] ) ) {
-			return new WP_Error( 'wpigma_publish_failed', __( 'Could not publish the design.', 'wpigma' ), array( 'status' => 500 ) );
+			return new WP_Error( 'pigment_publish_failed', __( 'Could not publish the design.', 'pigment' ), array( 'status' => 500 ) );
 		}
 		foreach ( native_design_posts( 'publish' ) as $post ) {
 			if ( $post->ID === $design['id'] ) {
@@ -181,13 +181,13 @@ class REST_Design_Controller extends WP_REST_Controller {
 			);
 			if ( is_wp_error( $changed ) || ! $changed || 'draft' !== get_post_status( $post->ID ) ) {
 				wp_clean_theme_json_cache();
-				return new WP_Error( 'wpigma_publish_failed', __( 'Could not demote an earlier design. Reload and verify the live design.', 'wpigma' ), array( 'status' => 500 ) );
+				return new WP_Error( 'pigment_publish_failed', __( 'Could not demote an earlier design. Reload and verify the live design.', 'pigment' ), array( 'status' => 500 ) );
 			}
 		}
 		wp_clean_theme_json_cache();
 		$updated = live_design();
 		if ( $updated['id'] !== $design['id'] || 1 !== count( native_design_posts( 'publish' ) ) ) {
-			return new WP_Error( 'wpigma_publish_conflict', __( 'Could not verify the live design. Reload before making further changes.', 'wpigma' ), array( 'status' => 409 ) );
+			return new WP_Error( 'pigment_publish_conflict', __( 'Could not verify the live design. Reload before making further changes.', 'pigment' ), array( 'status' => 409 ) );
 		}
 		return rest_ensure_response(
 			array(

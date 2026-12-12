@@ -29,15 +29,15 @@ function FixtureLayer( { item, selection, onSelect, parent = '', frame = false, 
 function Navigation( { selection, onSelect } ) {
 	const [ expansion, setExpansion ] = useState( {} );
 	const toggle = ( id ) => setExpansion( ( current ) => ( { ...current, [ id ]: ! current[ id ] } ) );
-	return <><DesignSystemNavigation selection={ selection } onSelect={ onSelect } /><FrameSection canAdd={ false }><ul className="wpigma-frame-list">{ fixtureLayers.map( ( item ) => <FixtureLayer key={ item.name } item={ item } frame expansion={ expansion } onToggle={ toggle } selection={ selection } onSelect={ onSelect } /> ) }</ul></FrameSection></>;
+	return <><DesignSystemNavigation selection={ selection } onSelect={ onSelect } /><FrameSection canAdd={ false }><ul className="pigment-frame-list">{ fixtureLayers.map( ( item ) => <FixtureLayer key={ item.name } item={ item } frame expansion={ expansion } onToggle={ toggle } selection={ selection } onSelect={ onSelect } /> ) }</ul></FrameSection></>;
 }
 
 export const NavigationPanel = { render: function Render() {
 	const [ selection, setSelection ] = useState( { type: 'tokens' } );
-	return <div className="wpigma-story-demo"><div className="wpigma-story-panel wpigma-left"><Navigation selection={ selection } onSelect={ setSelection } /></div></div>;
+	return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-left"><Navigation selection={ selection } onSelect={ setSelection } /></div></div>;
 } };
-export const DesignTokens = { render: () => <div className="wpigma-story-demo"><div className="wpigma-story-panel wpigma-inspector"><TokenInspector /></div></div> };
-export const Properties = { render: function Render() { const [ mode, setMode ] = useState( 'styles' ); return <div className="wpigma-story-demo"><div className="wpigma-story-panel wpigma-inspector"><TokenInspector mode={ mode } onModeChange={ setMode } /></div></div>; } };
+export const DesignTokens = { render: () => <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector"><TokenInspector /></div></div> };
+export const Properties = { render: function Render() { const [ mode, setMode ] = useState( 'styles' ); return <div className="pigment-story-demo"><div className="pigment-story-panel pigment-inspector"><TokenInspector mode={ mode } onModeChange={ setMode } /></div></div>; } };
 
 const fixtureFrames = [
 	{ name: 'Home · desktop', left: 40, width: 480, height: 385, renderer: 'editor', source: 'blocks' },
@@ -52,14 +52,14 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 	const selected = frames.find( ( frame ) => frame.name === selection.type ) || frames[ 0 ];
 	const scale = zoom / 100;
 	return (
-		<div className="wpigma-canvas">
-			<div className={ 'wpigma-stage is-' + mode }>
-				<div className="wpigma-board">
+		<div className="pigment-canvas">
+			<div className={ 'pigment-stage is-' + mode }>
+				<div className="pigment-board">
 					{ ( mode === 'focus' ? [ selected ] : frames ).map( ( frame ) => (
-						<article key={ frame.name } className={ 'wpigma-preview-card' + ( ( selection.type === frame.name || selection.type.startsWith( frame.name + '/' ) ) ? ' is-selected' : '' ) } style={ { top: 40, left: ( mode === 'focus' ? 40 : frame.left ) * scale, width: frame.width * scale } }>
+						<article key={ frame.name } className={ 'pigment-preview-card' + ( ( selection.type === frame.name || selection.type.startsWith( frame.name + '/' ) ) ? ' is-selected' : '' ) } style={ { top: 40, left: ( mode === 'focus' ? 40 : frame.left ) * scale, width: frame.width * scale } }>
 							<FrameHeader frame={ frame } onPointerDown={ ( event ) => { if ( ! event.target.closest( 'button' ) ) { onSelect( { type: frame.name } ); } } } onConfigure={ () => setEditing( frame.name ) } onToggleRenderer={ () => setFrames( ( current ) => current.map( ( item ) => item.name === frame.name ? { ...item, renderer: item.renderer === 'editor' ? 'frontend' : 'editor' } : item ) ) } />
-							<div className="wpigma-frame-viewport" style={ { height: frame.height * scale } } onClick={ () => onSelect( { type: frame.name } ) }>
-								<div className="wpigma-story-page" style={ { width: frame.width, height: frame.height, transform: 'scale(' + scale + ')', transformOrigin: 'top left', background: '#faf8f1', color: '#20252c' } }>
+							<div className="pigment-frame-viewport" style={ { height: frame.height * scale } } onClick={ () => onSelect( { type: frame.name } ) }>
+								<div className="pigment-story-page" style={ { width: frame.width, height: frame.height, transform: 'scale(' + scale + ')', transformOrigin: 'top left', background: '#faf8f1', color: '#20252c' } }>
 									<span>Field notes / Issue 01</span><h2 onClick={ ( event ) => { if ( frame.name === fixtureFrames[ 0 ].name ) { event.stopPropagation(); onSelect( { type: frame.name + '/Hero/Heading' } ); } } }>Make room for what matters.</h2><p>Thoughtful spaces, good materials and everyday rituals.</p><div style={ { height: 150, background: '#44644a', marginTop: 24 } } />
 								</div>
 							</div>
@@ -68,7 +68,7 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 				</div>
 			</div>
 			<CanvasToolbar canAdd={ false } focus={ mode === 'focus' } zoom={ zoom } hasSelection={ !! frames.find( ( frame ) => frame.name === selection.type ) } onModeChange={ setMode } onZoomChange={ setZoom } onFit={ ( onlySelection ) => setZoom( onlySelection ? 100 : 60 ) } />
-			<div className="wpigma-canvas-footer">{ frames.length } frames · Visual fixture, not live WordPress rendering</div>
+			<div className="pigment-canvas-footer">{ frames.length } frames · Visual fixture, not live WordPress rendering</div>
 			{ editing && <Modal title="Edit frame" onRequestClose={ () => setEditing( null ) }><p>{ editing }</p><p>Frame source and dimensions are managed by WordPress in the application.</p><Button variant="primary" onClick={ () => setEditing( null ) }>Close</Button></Modal> }
 		</div>
 	);
@@ -76,7 +76,7 @@ function CanvasFixture( { selection, onSelect, initialZoom = 100 } ) {
 
 export const CanvasTools = { render: function Render() {
 	const [ selection, setSelection ] = useState( { type: 'Home · desktop' } );
-	return <div className="wpigma-app wpigma-story-layout"><CanvasFixture selection={ selection } onSelect={ setSelection } /></div>;
+	return <div className="pigment-app pigment-story-layout"><CanvasFixture selection={ selection } onSelect={ setSelection } /></div>;
 } };
 
 function WorkspaceDemo( { initialSelection = 'tokens', initialZoom = 80 } ) {
@@ -94,7 +94,7 @@ function WorkspaceDemo( { initialSelection = 'tokens', initialZoom = 80 } ) {
 	const design = designId === 0 ? newDesign : designId === live.id ? live : draft;
 	const newFrom = ( name ) => { setNewDesign( { id: 0, name, status: 'draft' } ); setDesignId( 0 ); };
 	const choose = ( next, revealInspector = true ) => { if ( next.type !== selection.type ) { setBlockTab( 'styles' ); } setSelection( next ); setRight( false ); if ( revealInspector ) { setMobile( 'inspector' ); } };
-	return <div className="wpigma-app wpigma-story-layout"><DesignHeader themeName="Twenty Twenty-Five" design={ design } live={ live } drafts={ [ draft ] } sidebars={ <SidebarToggles leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } onToggleLeft={ () => setLeft( ! leftCollapsed ) } onToggleRight={ () => setRight( ! rightCollapsed ) } /> } onSwitch={ ( id ) => setDesignId( Number( id ) ) } onRename={ ( name ) => designId === 0 ? setNewDesign( { ...newDesign, name } ) : designId === live.id ? setLive( { ...live, name } ) : setDraft( { ...draft, name } ) } onNew={ () => newFrom( 'Untitled design' ) } onDuplicate={ () => newFrom( design.name + ' copy' ) } onPublish={ () => setPublication( true ) } />{ publication && <PublicationDialog design={ design } live={ live } onClose={ () => setPublication( false ) } onPublish={ () => { setLive( { ...draft, status: 'live' } ); setDraft( { ...live, status: 'draft' } ); setPublication( false ); } } /> }<MobileTabs active={ mobile } onChange={ setMobile } /><WorkspaceLayout leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } mobilePanel={ mobile } onMobilePanelChange={ setMobile } left={ <Navigation selection={ selection } onSelect={ choose } /> } canvas={ <CanvasFixture selection={ selection } onSelect={ ( next ) => choose( next, false ) } initialZoom={ initialZoom } /> } inspector={ selection.type === 'tokens' || selection.type === 'global-styles' || selection.type === 'global-settings' || selection.type.includes( '/' ) ? <TokenInspector key={ selection.type.startsWith( 'global-' ) ? 'global' : selection.type } panelExpansion={ panelExpansion } setPanelExpansion={ setPanelExpansion } onModeChange={ selection.type.includes( '/' ) ? setBlockTab : ( next ) => choose( { type: 'global-' + next } ) } mode={ selection.type === 'tokens' ? 'tokens' : selection.type === 'global-settings' ? 'settings' : selection.type.includes( '/' ) ? blockTab : 'styles' } selectionTitle={ selection.type.includes( '/' ) ? selection.type.split( '/' ).at( -1 ) : undefined } target={ selection.type.includes( '/' ) ? [ 'blocks', selection.type.endsWith( '/Heading' ) ? 'core/heading' : 'core/group' ] : [] } /> : <InspectorHeading title={ selection.type } description="Preview fixture" /> } /></div>;
+	return <div className="pigment-app pigment-story-layout"><DesignHeader themeName="Twenty Twenty-Five" design={ design } live={ live } drafts={ [ draft ] } sidebars={ <SidebarToggles leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } onToggleLeft={ () => setLeft( ! leftCollapsed ) } onToggleRight={ () => setRight( ! rightCollapsed ) } /> } onSwitch={ ( id ) => setDesignId( Number( id ) ) } onRename={ ( name ) => designId === 0 ? setNewDesign( { ...newDesign, name } ) : designId === live.id ? setLive( { ...live, name } ) : setDraft( { ...draft, name } ) } onNew={ () => newFrom( 'Untitled design' ) } onDuplicate={ () => newFrom( design.name + ' copy' ) } onPublish={ () => setPublication( true ) } />{ publication && <PublicationDialog design={ design } live={ live } onClose={ () => setPublication( false ) } onPublish={ () => { setLive( { ...draft, status: 'live' } ); setDraft( { ...live, status: 'draft' } ); setPublication( false ); } } /> }<MobileTabs active={ mobile } onChange={ setMobile } /><WorkspaceLayout leftCollapsed={ leftCollapsed } rightCollapsed={ rightCollapsed } mobilePanel={ mobile } onMobilePanelChange={ setMobile } left={ <Navigation selection={ selection } onSelect={ choose } /> } canvas={ <CanvasFixture selection={ selection } onSelect={ ( next ) => choose( next, false ) } initialZoom={ initialZoom } /> } inspector={ selection.type === 'tokens' || selection.type === 'global-styles' || selection.type === 'global-settings' || selection.type.includes( '/' ) ? <TokenInspector key={ selection.type.startsWith( 'global-' ) ? 'global' : selection.type } panelExpansion={ panelExpansion } setPanelExpansion={ setPanelExpansion } onModeChange={ selection.type.includes( '/' ) ? setBlockTab : ( next ) => choose( { type: 'global-' + next } ) } mode={ selection.type === 'tokens' ? 'tokens' : selection.type === 'global-settings' ? 'settings' : selection.type.includes( '/' ) ? blockTab : 'styles' } selectionTitle={ selection.type.includes( '/' ) ? selection.type.split( '/' ).at( -1 ) : undefined } target={ selection.type.includes( '/' ) ? [ 'blocks', selection.type.endsWith( '/Heading' ) ? 'core/heading' : 'core/group' ] : [] } /> : <InspectorHeading title={ selection.type } description="Preview fixture" /> } /></div>;
 }
 export const Desktop = { render: () => <WorkspaceDemo /> };
 export const Mobile = { render: () => <WorkspaceDemo /> };

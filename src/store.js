@@ -10,7 +10,7 @@ const initial = {
 	busy: false,
 	resolved: null,
 };
-const route = '/wpigma/v1';
+const route = '/pigment/v1';
 const actions = {
 	receiveBootstrap: ( bootstrap ) => ( { type: 'BOOTSTRAP', bootstrap } ),
 	receiveDesigns: ( designs ) => ( { type: 'DESIGNS', designs } ),
@@ -183,7 +183,7 @@ function change( state, document ) {
 		},
 	};
 }
-export const store = createReduxStore( 'wpigma/design', {
+export const store = createReduxStore( 'pigment/design', {
 	reducer( state = initial, action ) {
 		switch ( action.type ) {
 			case 'BOOTSTRAP':
