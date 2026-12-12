@@ -12,7 +12,8 @@ on:
       - '.npmrc'
       - 'vercel.json'
       - '.github/workflows/design.yml'
-  # Always report the review check on PRs, including when no design inputs changed.
+  # Keep the required review check stable: PRs run only the critical merge smoke tests.
+  # The full catalogue and cross-browser evidence run on main or manual dispatch.
   pull_request:
   workflow_dispatch:
 permissions:
@@ -23,6 +24,7 @@ concurrency:
 jobs:
   review:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -82,18 +84,33 @@ jobs:
         id: browser-cache
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright-version.outputs.image }}-playwright-${{ steps.playwright-version.outputs.version }}
-      - run: pnpm exec playwright install --with-deps chromium webkit
-        if: steps.changes.outputs.review == 'true'
+          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright-version.outputs.image }}-playwright-${{ steps.playwright-version.outputs.version }}-${{ github.event_name == 'pull_request' && 'chromium' || 'full' }}
+      - name: Install Chromium for PR smoke checks
+        if: steps.changes.outputs.review == 'true' && github.event_name == 'pull_request'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Install browsers for full review
+        if: steps.changes.outputs.review == 'true' && github.event_name != 'pull_request'
+        run: pnpm exec playwright install --with-deps chromium webkit
       - uses: actions/cache/save@v4
         if: steps.changes.outputs.review == 'true' && steps.browser-cache.outputs.cache-hit != 'true'
         with:
           path: ~/.cache/ms-playwright
           key: ${{ steps.browser-cache.outputs.cache-primary-key }}
-      - run: pnpm run design:test
-        if: steps.changes.outputs.review == 'true'
+      - name: Run critical UI merge checks (no catalogue screenshots)
+        if: steps.changes.outputs.review == 'true' && github.event_name == 'pull_request'
+        run: pnpm run design:test --project=chromium --grep @merge
+      - name: Run full cross-browser design review and capture catalogue
+        if: steps.changes.outputs.review == 'true' && github.event_name != 'pull_request'
+        run: pnpm run design:test
+      - name: Upload PR failure evidence only
+        if: ${{ failure() && github.event_name == 'pull_request' && steps.changes.outputs.review == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-smoke-failure
+          path: design-results/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && steps.changes.outputs.review == 'true' }}
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.changes.outputs.review == 'true' }}
         with:
           name: design-review
           path: |
