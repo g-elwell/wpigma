@@ -173,8 +173,6 @@
 	font-size: var(--pigment-text);
 }
 
-
-
 .pigment-frame-placeholder {
 	font-size: var(--pigment-text-heading);
 	padding: var(--pigment-space-4);

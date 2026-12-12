@@ -28,12 +28,7 @@ import {
 import { __ } from '@wordpress/i18n';
 import { store } from './store';
 import { canvasStore } from './canvas-store';
-import {
-	makeFrame,
-	nextPosition,
-	MAX_FRAMES,
-	frameHeight,
-} from './frames';
+import { makeFrame, nextPosition, MAX_FRAMES, frameHeight } from './frames';
 import { stableJSON } from './document';
 import { fitViewport } from './canvas-view';
 import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
@@ -1166,7 +1161,10 @@ export default function Canvas( {
 			return;
 		}
 		dispatch( { type: 'mode', mode: 'canvas' } );
-		dispatch( { type: 'zoom', zoom: fitViewport( frames, stage.current ) } );
+		dispatch( {
+			type: 'zoom',
+			zoom: fitViewport( frames, stage.current ),
+		} );
 		if ( frames.length === 1 ) {
 			setReveal( { id: frames[ 0 ].id } );
 		} else {
@@ -1395,7 +1393,9 @@ export default function Canvas( {
 				hasSelection={ !! active }
 				onAdd={ newFrame }
 				onModeChange={ ( mode ) => dispatch( { type: 'mode', mode } ) }
-				onZoomChange={ ( zoom ) => dispatch( { type: 'zoom', zoom } ) }
+				onZoomChange={ ( nextZoom ) =>
+					dispatch( { type: 'zoom', zoom: nextZoom } )
+				}
 				onFit={ fit }
 			/>
 			{ confirmReload && (

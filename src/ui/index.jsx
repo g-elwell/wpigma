@@ -1063,7 +1063,7 @@ export function CanvasToolbar( {
 						disabled={ zoom <= MIN_CANVAS_ZOOM }
 						onClick={ () =>
 							onZoomChange( Math.max( MIN_CANVAS_ZOOM, zoom - 10 ) )
-						} }
+						}
 					>
 						<ChromeIcon name="minus" />
 					</Button>
