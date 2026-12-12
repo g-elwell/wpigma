@@ -1024,7 +1024,11 @@ export function CanvasToolbar( {
 					{ __( 'Canvas', 'pigment' ) }
 				</Button>
 				{ canIsolate && (
-					<Button aria-pressed={ isolate } className={ isolate ? 'is-active' : '' } onClick={ () => onModeChange( 'isolate' ) }>
+					<Button
+						aria-pressed={ isolate }
+						className={ isolate ? 'is-active' : '' }
+						onClick={ () => onModeChange( 'isolate' ) }
+					>
 						{ __( 'Isolate', 'pigment' ) }
 					</Button>
 				) }

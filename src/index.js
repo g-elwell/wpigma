@@ -357,6 +357,8 @@ function ContextInspector( {
 		selection.blockName ||
 		selection.element;
 	const titles = {
+		block: blockTitle,
+		'style-target': targetName( selection.target || [], blocks ),
 		tokens: __( 'Tokens', 'pigment' ),
 		'global-styles': __( 'Global', 'pigment' ),
 		'global-settings': __( 'Global', 'pigment' ),
@@ -364,13 +366,7 @@ function ContextInspector( {
 	return (
 		<>
 			<InspectorHeading
-				title={
-					selection.type === 'style-target'
-						? targetName( selection.target, blocks )
-						: selection.type === 'block'
-						? blockTitle
-						: titles[ selection.type ]
-				}
+				title={ titles[ selection.type ] }
 				description={
 					[ 'block', 'style-target' ].includes( selection.type )
 						? __(
@@ -387,7 +383,11 @@ function ContextInspector( {
 						if ( next === mode ) {
 							return;
 						}
-						if ( [ 'block', 'style-target' ].includes( selection.type ) ) {
+						if (
+							[ 'block', 'style-target' ].includes(
+								selection.type
+							)
+						) {
 							setBlockTab( next );
 						} else {
 							chooseSelection( { type: 'global-' + next } );
@@ -546,7 +546,10 @@ function App() {
 	const { selectItem } = useDispatch( selectionStore );
 	const [ scopedTarget, setScopedTarget ] = useState( null );
 	const selectedKey = selectionKey( selection );
-	const styleTarget = scopedTarget?.key === selectedKey ? scopedTarget.target : inspectorContext( selection ).target;
+	const styleTarget =
+		scopedTarget?.key === selectedKey
+			? scopedTarget.target
+			: inspectorContext( selection ).target;
 	const setStyleTarget = ( target ) => {
 		if ( selection.type === 'style-target' && target.length ) {
 			selectItem( draftId, { type: 'style-target', target } );
@@ -866,7 +869,9 @@ function App() {
 							base={ bootstrap.base }
 							document={ editor.document }
 							selection={ selection }
-							onSelect={ ( item ) => chooseSelection( item, false ) }
+							onSelect={ ( item ) =>
+								chooseSelection( item, false )
+							}
 						/>
 						<FrameNavigator
 							key={ editor.id }
@@ -895,7 +900,12 @@ function App() {
 						blockTypes={ blocks }
 						selection={ selection }
 						styleTarget={ styleTarget }
-						onStyleTarget={ ( target ) => chooseSelection( { type: 'style-target', target }, false ) }
+						onStyleTarget={ ( target ) =>
+							chooseSelection(
+								{ type: 'style-target', target },
+								false
+							)
+						}
 						onInspect={ ( id, name, element, path ) =>
 							inspect( id, name, element, path, false )
 						}
