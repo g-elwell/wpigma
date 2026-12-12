@@ -579,7 +579,7 @@ function PreviewFrame( {
 						return;
 					}
 					onSelect();
-					if ( focus ) {
+					if ( focus || event.pointerType === 'touch' ) {
 						return;
 					}
 					event.currentTarget.setPointerCapture( event.pointerId );
@@ -616,7 +616,11 @@ function PreviewFrame( {
 			<div
 				className="wpigma-frame-viewport"
 				style={ { height } }
-				onPointerDown={ onSelect }
+				onPointerDown={ ( event ) => {
+					if ( event.pointerType !== 'touch' ) {
+						onSelect();
+					}
+				} }
 			>
 				<div
 					ref={ body }
@@ -1255,6 +1259,9 @@ export default function Canvas( {
 					'wpigma-stage ' + ( focus ? 'is-focus' : 'is-canvas' )
 				}
 				onPointerDown={ ( event ) => {
+					if ( event.pointerType === 'touch' ) {
+						return;
+					}
 					if (
 						event.target.closest(
 							'.wpigma-preview-card, button, input, select'

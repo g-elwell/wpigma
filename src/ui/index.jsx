@@ -14,7 +14,7 @@ import {
 	ColorIndicator,
 	CustomSelectControl,
 } from '@wordpress/components';
-import { useId, useState } from '@wordpress/element';
+import { useId, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	ArrowLeft,
@@ -771,24 +771,134 @@ export function SidebarToggles( {
 	);
 }
 
-export function MobileTabs( { active, onChange } ) {
+export function MobileTabs( { active, onChange, onAdd, canAdd = false } ) {
 	const items = [
-		[ 'layers', __( 'Layers', 'wpigma' ) ],
-		[ 'canvas', __( 'Canvas', 'wpigma' ) ],
-		[ 'inspector', __( 'Inspector', 'wpigma' ) ],
+		[ 'layers', __( 'Layers', 'wpigma' ), 'layers' ],
+		[ 'canvas', __( 'Canvas', 'wpigma' ), 'frame' ],
+		[ 'inspector', __( 'Inspect', 'wpigma' ), 'styles' ],
 	];
 	return (
-		<div className="wpigma-mobile-tabs">
-			{ items.map( ( [ value, label ] ) => (
+		<div
+			className="wpigma-mobile-tabs"
+			data-has-add={ !! onAdd }
+			role="group"
+			aria-label={ __( 'Workspace tools', 'wpigma' ) }
+		>
+			{ items.map( ( [ value, label, icon ] ) => (
 				<Button
 					key={ value }
+					data-mobile-tool={ value }
 					aria-pressed={ active === value }
 					className={ active === value ? 'is-active' : '' }
-					onClick={ () => onChange( value ) }
+					onClick={ () =>
+						onChange( active === value ? 'canvas' : value )
+					}
 				>
+					<ChromeIcon name={ icon } />
 					{ label }
 				</Button>
 			) ) }
+			{ onAdd && (
+				<Button disabled={ ! canAdd } onClick={ onAdd }>
+					<ChromeIcon name="plus" />
+					{ __( 'Add frame', 'wpigma' ) }
+				</Button>
+			) }
+		</div>
+	);
+}
+
+const sheetStops = [ 32, 55, 90 ];
+
+function MobileSheetControls( { panel, height, onHeight, onDrag, onClose } ) {
+	const drag = useRef( null );
+	const moved = useRef( false );
+	const nextHeight = () =>
+		onHeight(
+			sheetStops[
+				( sheetStops.indexOf( height ) + 1 ) % sheetStops.length
+			]
+		);
+	return (
+		<div className="wpigma-mobile-sheet-controls">
+			<Button
+				className="wpigma-sheet-grabber"
+				label={ __( 'Resize panel', 'wpigma' ) }
+				onPointerDown={ ( event ) => {
+					if ( event.button !== 0 ) {
+						return;
+					}
+					const layout =
+						event.currentTarget.closest( '.wpigma-layout' );
+					drag.current = {
+						y: event.clientY,
+						height: layout.clientHeight,
+					};
+					moved.current = false;
+					event.currentTarget.setPointerCapture( event.pointerId );
+				} }
+				onPointerMove={ ( event ) => {
+					if ( ! drag.current?.height ) {
+						return;
+					}
+					const delta = drag.current.y - event.clientY;
+					if ( Math.abs( delta ) > 5 ) {
+						moved.current = true;
+					}
+					if ( moved.current ) {
+						onDrag(
+							Math.max(
+								25,
+								Math.min(
+									95,
+									height +
+										( delta / drag.current.height ) * 100
+								)
+							)
+						);
+					}
+				} }
+				onPointerUp={ ( event ) => {
+					if ( moved.current && drag.current?.height ) {
+						const target =
+							height +
+							( ( drag.current.y - event.clientY ) /
+								drag.current.height ) *
+								100;
+						onHeight(
+							sheetStops.reduce( ( best, stop ) =>
+								Math.abs( stop - target ) <
+								Math.abs( best - target )
+									? stop
+									: best
+							)
+						);
+					}
+					drag.current = null;
+					onDrag( null );
+				} }
+				onPointerCancel={ () => {
+					drag.current = null;
+					moved.current = false;
+					onDrag( null );
+				} }
+				onClick={ () => {
+					if ( ! moved.current ) {
+						nextHeight();
+					}
+					moved.current = false;
+				} }
+			>
+				<span aria-hidden="true" />
+			</Button>
+			<span className="wpigma-sheet-label">
+				{ panel === 'layers'
+					? __( 'Layers', 'wpigma' )
+					: __( 'Inspector', 'wpigma' ) }
+			</span>
+			<Button className="wpigma-sheet-close" onClick={ onClose }>
+				{ __( 'Done', 'wpigma' ) }
+			</Button>
 		</div>
 	);
 }
@@ -801,24 +911,54 @@ export function WorkspaceLayout( {
 	leftCollapsed = false,
 	rightCollapsed = false,
 	mobilePanel = 'canvas',
+	onMobilePanelChange,
 	panelWidths = { left: 240, right: 320 },
 } ) {
+	const [ height, setHeight ] = useState( 55 );
+	const [ dragHeight, setDragHeight ] = useState( null );
+	const layout = useRef();
+	const close = () => {
+		onMobilePanelChange?.( 'canvas' );
+		layout.current
+			?.closest( '.wpigma-app' )
+			?.querySelector( '[data-mobile-tool="canvas"]' )
+			?.focus();
+	};
+	const controls = ( panel ) =>
+		onMobilePanelChange && (
+			<MobileSheetControls
+				panel={ panel }
+				height={ height }
+				onHeight={ setHeight }
+				onDrag={ setDragHeight }
+				onClose={ close }
+			/>
+		);
 	return (
 		<div
+			ref={ layout }
 			className={
 				'wpigma-layout' +
 				( leftCollapsed ? ' is-left-collapsed' : '' ) +
 				( rightCollapsed ? ' is-right-collapsed' : '' )
 			}
 			data-panel={ mobilePanel }
+			data-sheet-dragging={ dragHeight !== null ? 'true' : undefined }
 			style={ {
 				'--left-preferred': panelWidths.left + 'px',
 				'--right-preferred': panelWidths.right + 'px',
+				'--wpigma-sheet-height': ( dragHeight ?? height ) + '%',
 			} }
 		>
-			<aside className="wpigma-left">{ left }</aside>
+			<aside className="wpigma-left">
+				{ controls( 'layers' ) }
+				{ left }
+			</aside>
 			{ canvas }
-			<aside className="wpigma-inspector">{ inspector }</aside>
+			<aside className="wpigma-inspector">
+				{ controls( 'inspector' ) }
+				{ inspector }
+			</aside>
 			{ handles }
 		</div>
 	);

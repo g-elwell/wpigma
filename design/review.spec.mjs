@@ -191,7 +191,7 @@ test( 'midnight navigation has independent colours and meaningful state indicato
 	await expect( nav.locator( '.wpigma-layer-row.is-active, .wpigma-layer-row.contains-selection' ) ).toHaveCount( 0 );
 } );
 
-test( 'Pigment mobile navigation preserves touch targets', async ( { page } ) => {
+test( 'Pigment mobile sheets preserve canvas and touch targets', { tag: '@merge' }, async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
 	await expect( page.locator( '.wpigma-sidebar-toggles' ) ).toBeHidden();
@@ -200,7 +200,17 @@ test( 'Pigment mobile navigation preserves touch targets', async ( { page } ) =>
 	await expect( row ).toBeVisible();
 	expect( ( await row.boundingBox() ).height ).toBeGreaterThanOrEqual( 44 );
 	await row.click();
-	await expect( page.locator( '.wpigma-inspector' ).getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
+	const inspector = page.locator( '.wpigma-inspector' );
+	await expect( inspector.getByRole( 'heading', { name: 'Global', exact: true } ) ).toBeVisible();
+	const canvas = page.locator( '.wpigma-canvas' );
+	await expect( canvas ).toBeVisible();
+	const initial = await inspector.boundingBox();
+	await inspector.getByRole( 'button', { name: 'Resize panel' } ).click();
+	await expect.poll( async () => ( await inspector.boundingBox() ).height ).toBeGreaterThan( initial.height );
+	await inspector.getByRole( 'button', { name: 'Done', exact: true } ).click();
+	await expect( inspector ).toBeHidden();
+	await expect( canvas ).toBeVisible();
+	await expect( page.locator( '.wpigma-mobile-tabs' ).getByRole( 'button', { name: 'Canvas', exact: true } ) ).toBeFocused();
 } );
 
 test( 'native dialog retains focus and can be dismissed', { tag: '@merge' }, async ( { page } ) => {

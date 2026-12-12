@@ -1592,3 +1592,166 @@ body:has(#wpigma-root) .components-modal__frame:not(.wpigma-composition-dialog) 
 		min-height: var(--wpigma-control-large);
 	}
 }
+
+/* Mobile workspace: canvas remains mounted behind a single non-modal sheet. */
+.wpigma-mobile-sheet-controls {
+	display: none;
+}
+
+@media (max-width: 900px) {
+
+	.wpigma-app > .wpigma-mobile-tabs {
+		order: 1;
+		gap: var(--wpigma-space-1);
+		padding: var(--wpigma-space-1) var(--wpigma-space-2) max(var(--wpigma-space-1), env(safe-area-inset-bottom));
+		border-top: 1px solid var(--wpigma-border);
+		border-bottom: 0;
+	}
+
+	.wpigma-mobile-tabs .components-button {
+		flex-direction: column;
+		gap: var(--wpigma-space-1);
+		font-size: var(--wpigma-text-caption);
+		min-height: 52px;
+		height: auto;
+		min-width: 0;
+		padding: var(--wpigma-space-1);
+	}
+
+	.wpigma-mobile-tabs .wpigma-chrome-icon {
+		width: var(--wpigma-icon-large);
+		height: var(--wpigma-icon-large);
+	}
+
+	.wpigma-mobile-tabs .components-button.is-active {
+		background: var(--wpigma-selected);
+		color: var(--wpigma-accent-ink);
+		box-shadow: none;
+	}
+
+	.wpigma-layout {
+		position: relative;
+		isolation: isolate;
+	}
+
+	.wpigma-layout[data-panel] > .wpigma-canvas {
+		visibility: visible;
+		pointer-events: auto;
+	}
+
+	.wpigma-layout > :is(.wpigma-left, .wpigma-inspector) {
+		position: absolute;
+		inset: auto 0 0;
+		z-index: 4;
+		height: var(--wpigma-sheet-height, 55%);
+		max-height: 95%;
+		min-width: 0;
+		box-sizing: border-box;
+		border: 1px solid var(--wpigma-border);
+		border-bottom: 0;
+		border-radius: 16px 16px 0 0;
+		box-shadow: 0 -6px 28px #11152b24;
+		overscroll-behavior: contain;
+		transition: height 160ms ease-out;
+	}
+
+	.wpigma-layout[data-sheet-dragging="true"] > :is(.wpigma-left, .wpigma-inspector) {
+		transition: none;
+	}
+
+	.wpigma-mobile-sheet-controls {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+		align-items: center;
+		position: sticky;
+		top: 0;
+		z-index: 5;
+		background: var(--wpigma-surface);
+		border-bottom: 1px solid var(--wpigma-border);
+		padding-inline: var(--wpigma-space-3);
+	}
+
+	.wpigma-left .wpigma-mobile-sheet-controls {
+		background: var(--wpigma-surface);
+		color: var(--wpigma-ink);
+	}
+
+	.wpigma-sheet-label {
+		grid-column: 1;
+		grid-row: 1;
+		font-weight: var(--wpigma-weight-semibold);
+	}
+
+	.wpigma-sheet-grabber.components-button {
+		grid-column: 2;
+		grid-row: 1;
+		justify-content: center;
+		touch-action: none;
+	}
+
+	.wpigma-sheet-grabber span {
+		width: 32px;
+		height: 4px;
+		background: var(--wpigma-muted);
+		opacity: 0.6;
+		border-radius: 4px;
+	}
+
+	.wpigma-sheet-close.components-button {
+		grid-column: 3;
+		grid-row: 1;
+		justify-self: end;
+		min-width: 44px;
+	}
+
+	.wpigma-layout > .wpigma-inspector > .wpigma-inspector-heading {
+		position: static;
+	}
+
+	.wpigma-layout .wpigma-stage.is-canvas {
+		touch-action: pan-x pan-y;
+	}
+
+	.wpigma-layout .wpigma-stage {
+		overscroll-behavior: contain;
+	}
+
+	.wpigma-app:has(.wpigma-mobile-tabs[data-has-add="true"]) .wpigma-floating-tools > .is-primary {
+		display: none;
+	}
+
+	.wpigma-layout .wpigma-floating-tools {
+		bottom: 8px;
+		gap: var(--wpigma-space-1);
+	}
+
+	.wpigma-layout .wpigma-canvas-footer {
+		padding-block: var(--wpigma-space-1);
+		font-size: var(--wpigma-text-caption);
+		line-height: 1.4;
+	}
+
+	.wpigma-design-header {
+		padding-inline: max(var(--wpigma-space-1), env(safe-area-inset-left)) max(var(--wpigma-space-1), env(safe-area-inset-right));
+	}
+
+	.wpigma-design-header .wpigma-brand {
+		display: flex;
+		margin: 0;
+	}
+
+	.wpigma-design-header .wpigma-brand > div {
+		display: none;
+	}
+
+	.wpigma-design-header .wpigma-site-action {
+		display: none;
+	}
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+
+	.wpigma-layout > :is(.wpigma-left, .wpigma-inspector) {
+		transition: none;
+	}
+}

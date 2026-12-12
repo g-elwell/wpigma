@@ -21,6 +21,7 @@ import Inspector from './inspector';
 import Canvas, { FrameNavigator, FrameInspector } from './canvas';
 import { canvasStore } from './canvas-store';
 import { selectionStore } from './selection-store';
+import { MAX_FRAMES } from './frames';
 import { inspectorContext, selectionKey } from './selection';
 import {
 	DesignHeader,
@@ -568,21 +569,32 @@ function App() {
 			/* Preferences are optional in restricted browsers. */
 		}
 	}, [ panelWidths ] );
-	const chooseSelection = ( item ) => {
+	const chooseSelection = ( item, revealInspector = true ) => {
 		selectItem( draftId, item );
 		setRightCollapsed( false );
-		setMobilePanel( 'inspector' );
+		if ( revealInspector ) {
+			setMobilePanel( 'inspector' );
+		}
 	};
-	const inspect = ( frameId, blockName, element, blockPath = null ) =>
-		chooseSelection( {
-			type: 'block',
-			frameId,
-			blockName,
-			element,
-			blockPath,
-		} );
-	const selectFrame = ( frameId ) =>
-		chooseSelection( { type: 'frame', frameId } );
+	const inspect = (
+		frameId,
+		blockName,
+		element,
+		blockPath = null,
+		revealInspector = true
+	) =>
+		chooseSelection(
+			{
+				type: 'block',
+				frameId,
+				blockName,
+				element,
+				blockPath,
+			},
+			revealInspector
+		);
+	const selectFrame = ( frameId, revealInspector = true ) =>
+		chooseSelection( { type: 'frame', frameId }, revealInspector );
 	const requestFrame = ( next ) => {
 		setFrameRequest( next );
 		setMobilePanel( 'canvas' );
@@ -808,11 +820,19 @@ function App() {
 					{ message }
 				</Notice>
 			) }
-			<MobileTabs active={ mobilePanel } onChange={ setMobilePanel } />
+			<MobileTabs
+				active={ mobilePanel }
+				onChange={ setMobilePanel }
+				onAdd={ () => requestFrame( { type: 'add' } ) }
+				canAdd={
+					!! currentCanvas && currentCanvas.frames.length < MAX_FRAMES
+				}
+			/>
 			<WorkspaceLayout
 				leftCollapsed={ leftCollapsed }
 				rightCollapsed={ rightCollapsed }
 				mobilePanel={ mobilePanel }
+				onMobilePanelChange={ setMobilePanel }
 				panelWidths={ panelWidths }
 				left={
 					<>
@@ -846,8 +866,10 @@ function App() {
 						resolved={ data.resolved }
 						blockTypes={ blocks }
 						selection={ selection }
-						onInspect={ inspect }
-						onFrameSelect={ selectFrame }
+						onInspect={ ( id, name, element, path ) =>
+							inspect( id, name, element, path, false )
+						}
+						onFrameSelect={ ( id ) => selectFrame( id, false ) }
 						onClear={ clearSelection }
 						request={ frameRequest }
 						onRequestHandled={ () => setFrameRequest( null ) }
