@@ -55,7 +55,7 @@ export function normalizeFrame( frame ) {
 export function initialCanvas() {
 	return {
 		version: 1,
-		mode: 'canvas',
+		mode: 'focus',
 		zoom: 35,
 		active: 'homepage',
 		frames: [

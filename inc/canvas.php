@@ -68,7 +68,7 @@ function validate_canvas( $canvas ) {
 function initial_canvas(): array {
 	return array(
 		'version' => 1,
-		'mode'    => 'canvas',
+		'mode'    => 'focus',
 		'zoom'    => 35,
 		'active'  => 'homepage',
 		'frames'  => array(

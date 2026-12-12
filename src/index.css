@@ -307,13 +307,6 @@
 	border: 0;
 }
 
-.pigment-canvas-footer {
-	background: var(--pigment-subtle);
-	padding: 8px 12px;
-	color: var(--pigment-muted);
-	font-size: var(--pigment-text-small);
-	border-top: 1px solid var(--pigment-border);
-}
 
 .pigment-code-modal {
 	width: min(760px, 95vw);

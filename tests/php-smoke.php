@@ -74,7 +74,7 @@ check( Pigment\declared_value( $source, array( 'styles', 'color', 'background' )
 check( Pigment\declared_value( $source, array( 'styles', 'color', 'missing' ) ) === array( 'present' => false, 'valueJson' => 'null' ), 'Missing declaration distinguished' );
 
 $initial = Pigment\initial_canvas();
-check( $initial['active'] === 'homepage' && $initial['mode'] === 'canvas' && $initial['zoom'] === 35 && count( $initial['frames'] ) === 5, 'Server initial canvas selects the responsive board' );
+check( $initial['active'] === 'homepage' && $initial['mode'] === 'focus' && $initial['zoom'] === 35 && count( $initial['frames'] ) === 5, 'Server initial canvas selects the responsive board' );
 $expected_frames = array(
 	array_replace( Pigment\canvas_frame( 'homepage' ), array( 'name' => 'Homepage – Desktop', 'source' => 'url', 'renderer' => 'frontend', 'width' => 1280, 'height' => 900, 'x' => 32, 'y' => 32, 'heightMode' => 'fixed' ) ),
 	array_replace( Pigment\canvas_frame( 'homepage-tablet' ), array( 'name' => 'Homepage – Tablet', 'source' => 'url', 'renderer' => 'frontend', 'width' => 768, 'height' => 1024, 'x' => 1376, 'y' => 32, 'heightMode' => 'fixed' ) ),

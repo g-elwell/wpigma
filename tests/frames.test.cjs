@@ -80,7 +80,7 @@ test( 'a missing canvas defaults to responsive homepages and paired style guides
 	const { initialCanvas, normalizeCanvas } = await modulePromise;
 	const canvas = initialCanvas();
 	assert.equal( canvas.active, 'homepage' );
-	assert.equal( canvas.mode, 'canvas' );
+	assert.equal( canvas.mode, 'focus' );
 	assert.equal( canvas.zoom, 35 );
 	assert.deepEqual( canvas.frames.map( ( { id, name, source, renderer, width, height, x, y } ) => ( { id, name, source, renderer, width, height, x, y } ) ), [{"id":"homepage","name":"Homepage – Desktop","source":"url","renderer":"frontend","width":1280,"height":900,"x":32,"y":32},{"id":"homepage-tablet","name":"Homepage – Tablet","source":"url","renderer":"frontend","width":768,"height":1024,"x":1376,"y":32},{"id":"homepage-mobile","name":"Homepage – Mobile","source":"url","renderer":"frontend","width":390,"height":844,"x":2208,"y":32},{"id":"style-guide-editor","name":"Style guide – Editor","source":"style-book","renderer":"editor","width":960,"height":1500,"x":32,"y":1152},{"id":"style-guide-frontend","name":"Style guide – Front end","source":"style-book","renderer":"frontend","width":960,"height":1500,"x":1056,"y":1152}] );
 	assert.ok( canvas.frames.every( ( frame ) => frame.heightMode === 'fixed' && frame.url === '' ) );

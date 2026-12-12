@@ -173,16 +173,7 @@
 	font-size: var(--pigment-text);
 }
 
-.pigment-canvas-footer {
-	background: var(--pigment-surface);
-	color: var(--pigment-muted);
-	padding: var(--pigment-space-1) var(--pigment-space-3);
-}
 
-.pigment-canvas-footer {
-	background: transparent;
-	border-color: transparent;
-}
 
 .pigment-frame-placeholder {
 	font-size: var(--pigment-text-heading);
@@ -1713,11 +1704,6 @@ body:has(#pigment-root) .pigment-frame-dialog .pigment-renderer-option.component
 		gap: var(--pigment-space-1);
 	}
 
-	.pigment-layout .pigment-canvas-footer {
-		padding-block: var(--pigment-space-1);
-		font-size: var(--pigment-text-caption);
-		line-height: 1.4;
-	}
 
 	.pigment-design-header {
 		padding-inline: max(var(--pigment-space-1), env(safe-area-inset-left)) max(var(--pigment-space-1), env(safe-area-inset-right));

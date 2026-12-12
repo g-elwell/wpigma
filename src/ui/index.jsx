@@ -22,6 +22,7 @@ import {
 	Check,
 	Component,
 	ChevronDown,
+	ChevronLeft,
 	ChevronRight,
 	Ellipsis,
 	ExternalLink,
@@ -66,6 +67,7 @@ const chromeIcons = {
 	external: ExternalLink,
 	check: Check,
 	chevronDown: ChevronDown,
+	chevronLeft: ChevronLeft,
 	chevronRight: ChevronRight,
 	frame: Frame,
 	block: Square,
@@ -993,6 +995,9 @@ export function FrameHeader( {
 export function CanvasToolbar( {
 	canAdd,
 	focus,
+	frameIndex = -1,
+	frameCount = 0,
+	onCycleFrame,
 	zoom,
 	hasSelection,
 	onAdd,
@@ -1021,6 +1026,36 @@ export function CanvasToolbar( {
 					{ __( 'Canvas', 'pigment' ) }
 				</Button>
 			</div>
+			{ focus && frameCount > 0 && (
+				<div
+					className="pigment-segment pigment-zoom"
+					role="group"
+					aria-label={ __( 'Frame navigation', 'pigment' ) }
+				>
+					<Button
+						label={ __( 'Previous frame', 'pigment' ) }
+						disabled={ frameCount < 2 }
+						onClick={ () => onCycleFrame( -1 ) }
+					>
+						<ChromeIcon name="chevronLeft" />
+					</Button>
+					<span aria-live="polite">
+						{ sprintf(
+							/* translators: %1$d: Current frame number, %2$d: Total frames. */
+							__( '%1$d / %2$d', 'pigment' ),
+							frameIndex + 1,
+							frameCount
+						) }
+					</span>
+					<Button
+						label={ __( 'Next frame', 'pigment' ) }
+						disabled={ frameCount < 2 }
+						onClick={ () => onCycleFrame( 1 ) }
+					>
+						<ChromeIcon name="chevronRight" />
+					</Button>
+				</div>
+			) }
 			{ ! focus && (
 				<div className="pigment-segment pigment-zoom">
 					<Button
@@ -1028,7 +1063,7 @@ export function CanvasToolbar( {
 						disabled={ zoom <= MIN_CANVAS_ZOOM }
 						onClick={ () =>
 							onZoomChange( Math.max( MIN_CANVAS_ZOOM, zoom - 10 ) )
-						}
+						} }
 					>
 						<ChromeIcon name="minus" />
 					</Button>

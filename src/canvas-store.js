@@ -201,7 +201,10 @@ export const canvasStore = createReduxStore( 'pigment/canvas', {
 					return persist( id, value, dispatch );
 				}
 				try {
-					dispatch.loaded( id, await loadSnapshot( id ) );
+					dispatch.loaded( id, {
+						...( await loadSnapshot( id ) ),
+						mode: 'focus',
+					} );
 				} catch ( error ) {
 					dispatch.loadFailed( id, error.message );
 				}
@@ -215,7 +218,10 @@ export const canvasStore = createReduxStore( 'pigment/canvas', {
 					if ( select.getStatus( id ) || writes.has( id ) ) {
 						return;
 					}
-					dispatch.loaded( id, await loadSnapshot( id ) );
+					dispatch.loaded( id, {
+						...( await loadSnapshot( id ) ),
+						mode: 'focus',
+					} );
 				} catch ( error ) {
 					dispatch.loadFailed( id, error.message );
 				}

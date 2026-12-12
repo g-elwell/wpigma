@@ -96,3 +96,14 @@ test( 'copying an unsaved canvas cannot replace an independently created destina
 	assert.equal( h.select.getStatus( 2 ), 'load-error' );
 	assert.equal( h.requests.filter( ( request ) => request.id === 2 ).length, 0 );
 } );
+
+test( 'opening an existing canvas starts in focus without saving and permits manual canvas mode', async () => {
+	const h = await harness();
+	h.write( 1, { ...h.initialCanvas(), mode: 'canvas' } );
+	await h.load( 1 );
+	assert.equal( h.select.getCanvas( 1 ).mode, 'focus' );
+	assert.equal( h.requests.length, 0 );
+	assert.equal( h.read( 1 ).canvas.mode, 'canvas' );
+	await h.dispatch.change( 1, { type: 'mode', mode: 'canvas' } );
+	assert.equal( h.select.getCanvas( 1 ).mode, 'canvas' );
+} );

@@ -82,9 +82,11 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 	await frame.getByRole( 'button', { name: 'Edit frame' } ).click();
 	await expect( frontend ).toHaveAttribute( 'aria-pressed', 'true' );
 	await page.keyboard.press( 'Escape' );
-	await page.locator( '.pigment-preview-card' ).last().getByRole( 'button', { name: 'Edit frame' } ).click();
+	await page.getByRole( 'button', { name: 'Next frame' } ).click();
+	await page.locator( '.pigment-preview-card' ).first().getByRole( 'button', { name: 'Edit frame' } ).click();
 	await expect( renderer ).toHaveCount( 0 );
 	await page.keyboard.press( 'Escape' );
+	await page.getByRole( 'button', { name: 'Canvas', exact: true } ).click();
 	const zoom = page.locator( '.pigment-zoom span' );
 	const initial = parseInt( await zoom.innerText(), 10 );
 	await page.getByRole( 'button', { name: 'Zoom out' } ).click();
@@ -94,26 +96,43 @@ test( 'shared frame header and canvas toolbar are interactive', { tag: '@merge' 
 } );
 
 
-test( 'initial canvas fits both viewport sizes and leaves manual zoom alone', { tag: '@merge' }, async ( { page } ) => {
+test( 'focus is initial on desktop and mobile and frames cycle in both directions', { tag: '@merge' }, async ( { page } ) => {
 	for ( const [ width, height ] of [ [ 390, 844 ], [ 1000, 844 ], [ 852, 393 ] ] ) {
 		await page.setViewportSize( { width, height } );
 		await page.goto( '/iframe.html?id=patterns-workspace--canvas-tools&viewMode=story' );
 		const stage = page.locator( '.pigment-stage' );
-		const zoom = page.locator( '.pigment-zoom span' );
-		await expect.poll( async () => stage.evaluate( ( node ) => {
-			const bounds = node.getBoundingClientRect();
-			const toolbar = node.parentElement.querySelector( '.pigment-floating-tools' ).getBoundingClientRect();
-			return [ ...node.querySelectorAll( '.pigment-preview-card' ) ].every( ( card ) => {
-				const rect = card.getBoundingClientRect();
-				return rect.left >= bounds.left && rect.right <= bounds.right && rect.bottom <= toolbar.top;
-			} );
-		} ) ).toBe( true );
-		await page.getByRole( 'button', { name: 'Zoom out' } ).click();
-		const manual = await zoom.innerText();
-		await page.setViewportSize( { width: width + 20, height } );
-		await expect( zoom ).toHaveText( manual );
+		const navigation = page.getByRole( 'group', { name: 'Frame navigation' } );
+		await expect( stage ).toHaveClass( /is-focus/ );
+		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 1 );
+		await expect( navigation ).toContainText( '1 / 2' );
+		await expect.poll( async () => stage.evaluate( ( node ) => node.querySelector( '.pigment-preview-card' ).getBoundingClientRect().width <= node.clientWidth ) ).toBe( true );
+		await navigation.getByRole( 'button', { name: 'Previous frame' } ).click();
+		await expect( navigation ).toContainText( '2 / 2' );
+		await expect( stage.locator( '.pigment-frame-name' ) ).toHaveText( 'Home · mobile' );
+		await navigation.getByRole( 'button', { name: 'Next frame' } ).click();
+		await expect( navigation ).toContainText( '1 / 2' );
+		await page.getByRole( 'button', { name: 'Canvas', exact: true } ).click();
+		await expect( navigation ).toHaveCount( 0 );
+		await expect( stage.locator( '.pigment-preview-card' ) ).toHaveCount( 2 );
 	}
 } );
+
+test( 'mobile layer selection leaves the Layers panel open', { tag: '@merge' }, async ( { page } ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( '/iframe.html?id=patterns-workspace--mobile&viewMode=story' );
+	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Layers', exact: true } ).click();
+	const layers = page.locator( '.pigment-left' );
+	await layers.getByRole( 'button', { name: 'Home · desktop', exact: true } ).click();
+	await expect( layers ).toBeVisible();
+	await expect( page.locator( '.pigment-inspector' ) ).toBeHidden();
+	await layers.getByRole( 'button', { name: /Expand Home · desktop/ } ).click();
+	await layers.getByRole( 'button', { name: 'Hero', exact: true } ).click();
+	await expect( layers ).toBeVisible();
+	await expect( page.locator( '.pigment-inspector' ) ).toBeHidden();
+	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspector', exact: true } ).click();
+	await expect( page.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Hero', exact: true } ) ).toBeVisible();
+} );
+
 
 test( 'Pigment keeps chrome flat and canvas content isolated', async ( { page } ) => {
 	await page.setViewportSize( { width: 1440, height: 900 } );

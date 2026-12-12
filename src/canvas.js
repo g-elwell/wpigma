@@ -35,7 +35,7 @@ import {
 	frameHeight,
 } from './frames';
 import { stableJSON } from './document';
-import { fitViewport, useInitialCanvasFit } from './canvas-view';
+import { fitViewport } from './canvas-view';
 import { sameBlockPath, isPathAncestor, uniqueBlockPath } from './selection';
 import { getDefaultPreview, getBlockPreview } from './block-previews';
 
@@ -998,21 +998,7 @@ export default function Canvas( {
 		[ canvas, measurements ]
 	);
 	const [ stageWidth, setStageWidth ] = useState( 700 );
-	const [ initialZoom, setInitialZoom ] = useState( null );
-	const zoom = initialZoom ?? canvas?.zoom;
-	useInitialCanvasFit(
-		stage,
-		renderedFrames,
-		canvas?.mode === 'canvas',
-		( fittedZoom ) => {
-			// Opening a canvas must not write viewport-specific preferences to
-			// the shared, revision-checked canvas document.
-			setInitialZoom( fittedZoom );
-			if ( renderedFrames.length === 1 ) {
-				setReveal( { id: renderedFrames[ 0 ].id } );
-			}
-		}
-	);
+	const zoom = canvas?.zoom;
 	const key = stableJSON( editor.document );
 	useEffect( () => {
 		const controller = new AbortController();
@@ -1130,12 +1116,7 @@ export default function Canvas( {
 			</div>
 		);
 	}
-	const dispatch = ( action ) => {
-		if ( action.type === 'zoom' ) {
-			setInitialZoom( null );
-		}
-		return change( editor.id, action );
-	};
+	const dispatch = ( action ) => change( editor.id, action );
 	const focus = canvas.mode === 'focus';
 	const scale = focus
 		? Math.min(
@@ -1192,14 +1173,19 @@ export default function Canvas( {
 			stage.current.scrollTo( 0, 0 );
 		}
 	};
-	let saveStatus = __( 'Resolving styles…', 'pigment' );
-	if ( status === 'load-error' || status === 'error' ) {
-		saveStatus = __( 'Not saved', 'pigment' );
-	} else if ( status === 'saving' ) {
-		saveStatus = __( 'Saving…', 'pigment' );
-	} else if ( resolved?.key === key ) {
-		saveStatus = __( 'Saved', 'pigment' );
-	}
+	const activeIndex = canvas.frames.findIndex(
+		( frame ) => frame.id === canvas.active
+	);
+	const cycleFrame = ( direction ) => {
+		const count = canvas.frames.length;
+		if ( count < 2 ) {
+			return;
+		}
+		const frame =
+			canvas.frames[ ( activeIndex + direction + count ) % count ];
+		selectFrame( frame.id );
+		setReveal( { id: frame.id } );
+	};
 	const shortcuts = ( event ) => {
 		if (
 			event.target !== event.currentTarget ||
@@ -1402,6 +1388,9 @@ export default function Canvas( {
 			<CanvasToolbar
 				canAdd={ canvas.frames.length < MAX_FRAMES }
 				focus={ focus }
+				frameIndex={ activeIndex }
+				frameCount={ canvas.frames.length }
+				onCycleFrame={ cycleFrame }
 				zoom={ zoom }
 				hasSelection={ !! active }
 				onAdd={ newFrame }
@@ -1409,14 +1398,6 @@ export default function Canvas( {
 				onZoomChange={ ( zoom ) => dispatch( { type: 'zoom', zoom } ) }
 				onFit={ fit }
 			/>
-			<div className="pigment-canvas-footer">
-				<span role="status">{ saveStatus } · </span>
-				{ canvas.frames.length } / { MAX_FRAMES }{ ' ' }
-				{ __(
-					'frames · All previews share the same draft design. Drag frame headers or the canvas background.',
-					'pigment'
-				) }
-			</div>
 			{ confirmReload && (
 				<Modal
 					title={ __( 'Reload saved canvas?', 'pigment' ) }
