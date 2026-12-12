@@ -32,6 +32,7 @@ import {
 	MobileTabs,
 	WorkspaceLayout,
 } from './ui';
+import '@fontsource-variable/inter';
 import './ui/foundations.css';
 import './index.css';
 import './shell.css';

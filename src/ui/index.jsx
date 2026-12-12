@@ -1,5 +1,6 @@
 import {
 	Button,
+	Icon,
 	Dropdown,
 	ColorPicker,
 	Modal,
@@ -16,6 +17,30 @@ import {
 import { useId, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
+	ArrowLeft,
+	ArrowLeftRight,
+	Check,
+	Component,
+	ChevronDown,
+	ChevronRight,
+	Ellipsis,
+	ExternalLink,
+	Frame,
+	Globe,
+	Grid2X2,
+	Group,
+	Image,
+	Minus,
+	PanelLeft,
+	PanelRight,
+	Plus,
+	RotateCcw,
+	Settings,
+	SlidersHorizontal,
+	Square,
+	Type,
+} from 'lucide-react';
+import {
 	NativeNumber,
 	PositionField,
 	FontPresetField,
@@ -25,97 +50,41 @@ import {
 } from './native';
 export { SearchSelect } from './native';
 
-const paths = {
-	tokens: (
-		<path d="m12 3 4 4-4 4-4-4zM3 12l4-4 4 4-4 4zm10 0 4-4 4 4-4 4zm-5 5 4-4 4 4-4 4z" />
-	),
-	global: (
-		<>
-			<circle cx="12" cy="12" r="9" />
-			<ellipse cx="12" cy="12" rx="4" ry="9" />
-			<path d="M3 12h18" />
-		</>
-	),
-	palette: (
-		<>
-			<rect x="4" y="4" width="7" height="7" rx="1.2" />
-			<rect x="13" y="4" width="7" height="7" rx="1.2" />
-			<rect x="4" y="13" width="7" height="7" rx="1.2" />
-			<rect x="13" y="13" width="7" height="7" rx="1.2" />
-		</>
-	),
-	styles: (
-		<>
-			<path d="M5 7h14M5 12h14M5 17h14" />
-			<circle cx="9" cy="7" r="2" fill="var(--wpigma-surface)" />
-			<circle cx="15" cy="12" r="2" fill="var(--wpigma-surface)" />
-			<circle cx="10" cy="17" r="2" fill="var(--wpigma-surface)" />
-		</>
-	),
-	settings: (
-		<>
-			<circle cx="12" cy="12" r="3" />
-			<path d="m10 4-1 2-3 1-2 3 1 2-1 2 2 3 3 1 1 2h4l1-2 3-1 2-3-1-2 1-2-2-3-3-1-1-2z" />
-		</>
-	),
-	layers: (
-		<>
-			<path d="M4 5h16v14H4zM9 5v14" />
-		</>
-	),
-	inspector: (
-		<>
-			<path d="M4 5h16v14H4zM15 5v14" />
-		</>
-	),
-	plus: <path d="M12 5v14M5 12h14" />,
-	minus: <path d="M5 12h14" />,
-	swap: <path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4" />,
-	chevronDown: <path d="m6 9 6 6 6-6" />,
-	chevronRight: <path d="m9 6 6 6-6 6" />,
-	frame: <path d="M8 3v18M16 3v18M3 8h18M3 16h18" />,
-	block: <rect x="4" y="4" width="16" height="16" rx="1.5" />,
-	text: <path d="M5 5h14M5 5v3M19 5v3M12 5v14M9 19h6" />,
-	image: (
-		<>
-			<rect x="3" y="3" width="18" height="18" rx="1.5" />
-			<circle cx="8.5" cy="8.5" r="1.5" />
-			<path d="m3 17 5-5 4 4 4-5 5 6" />
-		</>
-	),
-	group: (
-		<>
-			<path d="M9 3H4a1 1 0 0 0-1 1v5m12-6h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m12-6v5a1 1 0 0 1-1 1h-5" />
-			<rect x="8" y="8" width="8" height="8" rx="1" />
-		</>
-	),
-	reset: <path d="M4 11a8 8 0 1 1 2 6M4 5v6h6" />,
-	more: (
-		<>
-			<circle cx="5" cy="12" r="1" />
-			<circle cx="12" cy="12" r="1" />
-			<circle cx="19" cy="12" r="1" />
-		</>
-	),
+const chromeIcons = {
+	tokens: Component,
+	global: Globe,
+	palette: Grid2X2,
+	styles: SlidersHorizontal,
+	settings: Settings,
+	layers: PanelLeft,
+	inspector: PanelRight,
+	plus: Plus,
+	minus: Minus,
+	back: ArrowLeft,
+	swap: ArrowLeftRight,
+	external: ExternalLink,
+	check: Check,
+	chevronDown: ChevronDown,
+	chevronRight: ChevronRight,
+	frame: Frame,
+	block: Square,
+	text: Type,
+	image: Image,
+	group: Group,
+	reset: RotateCcw,
+	more: Ellipsis,
 };
 
 export function ChromeIcon( { name } ) {
+	const Glyph = chromeIcons[ name ] || Square;
 	return (
-		<svg
+		<Glyph
 			aria-hidden="true"
 			focusable="false"
 			className="wpigma-chrome-icon"
-			width="16"
-			height="16"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth="1.6"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		>
-			{ paths[ name ] }
-		</svg>
+			size={ 16 }
+			strokeWidth={ 1.8 }
+		/>
 	);
 }
 
@@ -175,17 +144,7 @@ export function DesignHeader( {
 				label={ __( 'Back to WordPress', 'wpigma' ) }
 				disabled={ ! backUrl }
 			>
-				<svg
-					aria-hidden="true"
-					width="16"
-					height="16"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="1.8"
-				>
-					<path d="M14 5l-7 7 7 7M7 12h13" />
-				</svg>
+				<ChromeIcon name="back" />
 			</Button>
 			<Brand />
 			<div className="wpigma-design-breadcrumb">
@@ -210,18 +169,7 @@ export function DesignHeader( {
 							>
 								{ design.name }
 							</span>
-							<svg
-								aria-hidden="true"
-								className="wpigma-design-chevron"
-								width="12"
-								height="12"
-								viewBox="0 0 12 12"
-								fill="none"
-								stroke="currentColor"
-								strokeWidth="1.4"
-							>
-								<path d="M2 4l4 4 4-4" />
-							</svg>
+							<ChromeIcon name="chevronDown" />
 						</Button>
 					) }
 					renderContent={ ( { onClose } ) => (
@@ -274,9 +222,7 @@ export function DesignHeader( {
 													: __( 'Draft', 'wpigma' ) }
 											</span>
 											{ design.id === record.id && (
-												<span aria-hidden="true">
-													✓
-												</span>
+												<ChromeIcon name="check" />
 											) }
 										</Button>
 									) ) }
@@ -293,7 +239,7 @@ export function DesignHeader( {
 										onClose();
 									} }
 								>
-									<span aria-hidden="true">+</span>
+									<ChromeIcon name="plus" />
 									{ __( 'New design', 'wpigma' ) }
 								</Button>
 							</div>
@@ -316,18 +262,7 @@ export function DesignHeader( {
 					label={ previewLabel }
 				>
 					<span>{ previewLabel }</span>
-					<svg
-						aria-hidden="true"
-						width="16"
-						height="16"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="1.6"
-						strokeLinejoin="round"
-					>
-						<path d="M13 4h7v7M20 4l-9 9M10 5H4v15h15v-6" />
-					</svg>
+					<ChromeIcon name="external" />
 				</Button>
 				<Button
 					variant="primary"
@@ -605,6 +540,7 @@ export function LayerRow( {
 	onSelect,
 	name,
 	icon = 'block',
+	nativeIcon,
 	kind = 'block',
 	containsSelection = false,
 	children,
@@ -672,7 +608,16 @@ export function LayerRow( {
 					onClick={ onSelect }
 					title={ name }
 				>
-					<ChromeIcon name={ icon } />
+					{ nativeIcon ? (
+						<span
+							className="wpigma-native-block-icon"
+							aria-hidden="true"
+						>
+							<Icon icon={ nativeIcon } size={ 16 } />
+						</span>
+					) : (
+						<ChromeIcon name={ icon } />
+					) }
 					<span className="wpigma-layer-label">{ name }</span>
 				</Button>
 				{ containsSelection && (
@@ -811,7 +756,7 @@ export function SidebarToggles( {
 			>
 				<ChromeIcon name="layers" />
 				<span>{ __( 'Layers', 'wpigma' ) }</span>
-				{ ! leftCollapsed && <span aria-hidden="true">✓</span> }
+				{ ! leftCollapsed && <ChromeIcon name="check" /> }
 			</Button>
 			<Button
 				label={ __( 'Inspector', 'wpigma' ) }
@@ -820,7 +765,7 @@ export function SidebarToggles( {
 			>
 				<ChromeIcon name="inspector" />
 				<span>{ __( 'Inspector', 'wpigma' ) }</span>
-				{ ! rightCollapsed && <span aria-hidden="true">✓</span> }
+				{ ! rightCollapsed && <ChromeIcon name="check" /> }
 			</Button>
 		</div>
 	);

@@ -24,6 +24,7 @@
     "design:approve": "playwright test --config design/playwright.config.mjs --update-snapshots=all"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "5.2.8",
     "@wordpress/api-fetch": "wp-6.9",
     "@wordpress/block-editor": "wp-6.9",
     "@wordpress/block-library": "wp-6.9",
@@ -33,7 +34,8 @@
     "@wordpress/data": "wp-6.9",
     "@wordpress/dom-ready": "wp-6.9",
     "@wordpress/element": "wp-6.9",
-    "@wordpress/i18n": "wp-6.9"
+    "@wordpress/i18n": "wp-6.9",
+    "lucide-react": "0.468.0"
   },
   "devDependencies": {
     "@wordpress/scripts": "latest",
@@ -51,6 +53,7 @@
     "inc",
     "build",
     "LICENSE.txt",
+    "THIRD-PARTY-NOTICES.txt",
     "readme.txt"
   ],
   "packageManager": "pnpm@10.28.2"
