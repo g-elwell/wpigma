@@ -25,7 +25,10 @@ const options = ( items ) => [
 export const sourceOptions = [
 	{ value: 'style-book', label: __( 'Style book', 'pigment' ) },
 	{ value: 'block', label: __( 'Individual block', 'pigment' ) },
-	{ value: 'composition', label: __( 'Custom block composition', 'pigment' ) },
+	{
+		value: 'composition',
+		label: __( 'Custom block composition', 'pigment' ),
+	},
 	{ value: 'pattern', label: __( 'Pattern', 'pigment' ) },
 	{ value: 'template', label: __( 'Template', 'pigment' ) },
 	{ value: 'part', label: __( 'Template part', 'pigment' ) },
@@ -178,7 +181,10 @@ export function FrameSettings( {
 					label={ __( 'Editor preview height', 'pigment' ) }
 					value={ draft.heightMode }
 					options={ [
-						{ value: 'auto', label: __( 'Fit content', 'pigment' ) },
+						{
+							value: 'auto',
+							label: __( 'Fit content', 'pigment' ),
+						},
 						{
 							value: 'fixed',
 							label: __( 'Fixed viewport', 'pigment' ),

@@ -206,7 +206,10 @@ function ScopeOptions( {
 								}
 							/>
 							<TextControl
-								label={ __( 'Other variation slug', 'pigment' ) }
+								label={ __(
+									'Other variation slug',
+									'pigment'
+								) }
 								value={ customVariation }
 								onChange={ setCustomVariation }
 							/>
@@ -270,7 +273,10 @@ function ScopeOptions( {
 							label={ __( 'Interaction state', 'pigment' ) }
 							value={ state }
 							options={ [
-								{ label: __( 'Default', 'pigment' ), value: '' },
+								{
+									label: __( 'Default', 'pigment' ),
+									value: '',
+								},
 								...states.map( ( item ) => ( {
 									label: item,
 									value: item,

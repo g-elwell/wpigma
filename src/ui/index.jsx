@@ -1235,7 +1235,10 @@ function ColourChooser( { value, tokens, onChange, allowTokens, onClose } ) {
 						) ) }
 						{ ! matches.length && (
 							<p className="pigment-muted">
-								{ __( 'No matching colour tokens.', 'pigment' ) }
+								{ __(
+									'No matching colour tokens.',
+									'pigment'
+								) }
 							</p>
 						) }
 					</div>
@@ -1788,7 +1791,9 @@ function ShadowLayers( { value, text, onChange } ) {
 				<div key={ index } className="pigment-shadow-layer">
 					<TextControl
 						label={
-							__( 'Shadow layer', 'pigment' ) + ' ' + ( index + 1 )
+							__( 'Shadow layer', 'pigment' ) +
+							' ' +
+							( index + 1 )
 						}
 						value={ layer }
 						onChange={ ( next ) =>
@@ -2333,7 +2338,11 @@ function AdvancedBoxField( {
 	);
 	return (
 		<div className="pigment-box-field">
-			<div className="pigment-box-modes" role="group" aria-label={ label }>
+			<div
+				className="pigment-box-modes"
+				role="group"
+				aria-label={ label }
+			>
 				<Button
 					aria-pressed={ ! split }
 					onClick={ () => setSplit( false ) }

@@ -529,7 +529,10 @@ function TokenPreview( { type, item } ) {
 		content = <span style={ { fontSize: size, lineHeight: 1.1 } }>Aa</span>;
 	} else if ( type.field === 'size' ) {
 		content = (
-			<span className="pigment-spacing-sample" style={ { width: size } } />
+			<span
+				className="pigment-spacing-sample"
+				style={ { width: size } }
+			/>
 		);
 	} else if ( type.field === 'shadow' ) {
 		content = (
@@ -732,7 +735,9 @@ function Tokens( { type, document, base, onChange, panel } ) {
 							/>
 						) }
 						<div className="pigment-token-layers">
-							<strong>{ __( 'Source layers', 'pigment' ) }</strong>
+							<strong>
+								{ __( 'Source layers', 'pigment' ) }
+							</strong>
 							{ [ ...row.layers ].reverse().map( ( layer ) => (
 								<div key={ layer.origin }>
 									<span>
@@ -761,7 +766,10 @@ function Tokens( { type, document, base, onChange, panel } ) {
 								} }
 							>
 								{ inherited
-									? __( 'Reset to inherited value', 'pigment' )
+									? __(
+											'Reset to inherited value',
+											'pigment'
+										)
 									: __( 'Remove token', 'pigment' ) }
 							</Button>
 						) }
