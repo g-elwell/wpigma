@@ -129,7 +129,7 @@ test( 'mobile layer selection leaves the Layers panel open', { tag: '@merge' }, 
 	await layers.getByRole( 'button', { name: 'Hero', exact: true } ).click();
 	await expect( layers ).toBeVisible();
 	await expect( page.locator( '.pigment-inspector' ) ).toBeHidden();
-	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspector', exact: true } ).click();
+	await page.locator( '.pigment-mobile-tabs' ).getByRole( 'button', { name: 'Inspect', exact: true } ).click();
 	await expect( page.locator( '.pigment-inspector' ).getByRole( 'heading', { name: 'Hero', exact: true } ) ).toBeVisible();
 } );
 

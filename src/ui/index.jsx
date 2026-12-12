@@ -968,11 +968,7 @@ export function WorkspaceLayout( {
 }
 
 /* Shared frame chrome. Canvas retains ownership of drag and selection state. */
-export function FrameHeader( {
-	frame,
-	onConfigure,
-	...events
-} ) {
+export function FrameHeader( { frame, onConfigure, ...events } ) {
 	return (
 		<header className="pigment-frame-bar" { ...events }>
 			<span className="pigment-frame-name" title={ frame.name }>
@@ -1062,7 +1058,9 @@ export function CanvasToolbar( {
 						label={ __( 'Zoom out', 'pigment' ) }
 						disabled={ zoom <= MIN_CANVAS_ZOOM }
 						onClick={ () =>
-							onZoomChange( Math.max( MIN_CANVAS_ZOOM, zoom - 10 ) )
+							onZoomChange(
+								Math.max( MIN_CANVAS_ZOOM, zoom - 10 )
+							)
 						}
 					>
 						<ChromeIcon name="minus" />
@@ -1071,7 +1069,9 @@ export function CanvasToolbar( {
 					<Button
 						label={ __( 'Zoom in', 'pigment' ) }
 						disabled={ zoom >= 100 }
-						onClick={ () => onZoomChange( Math.min( 100, zoom + 10 ) ) }
+						onClick={ () =>
+							onZoomChange( Math.min( 100, zoom + 10 ) )
+						}
 					>
 						<ChromeIcon name="plus" />
 					</Button>
